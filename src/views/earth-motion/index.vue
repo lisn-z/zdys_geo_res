@@ -431,7 +431,7 @@ import {
 } from './season-calendar'
 import { createSolarAltitudeDemo, solarAltitudeFrame } from './solar-altitude-demo'
 import { createObliquityHelper } from './obliquity-helper'
-import { MAX_OBLIQUITY_MINUTES } from './obliquity'
+import { MAX_OBLIQUITY_MINUTES } from '@/components/common/astronomy/obliquity'
 import {
   formatDegrees, formatLatitude, formatLongitude, formatSignedDegrees,
 } from '@/hooks/useDegreeFormat'

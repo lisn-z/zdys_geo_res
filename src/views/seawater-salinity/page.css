@@ -1,0 +1,172 @@
+/* The scene owns the viewport. All styles, including the common card theme,
+   stay in this view when navigating between lessons. */
+:global(.app-container:has(> .salinity-page) > .back-home-btn) { display: none !important; }
+.salinity-page {
+  --sal-ink: #254c62;
+  --sal-muted: #536f7e;
+  --sal-teal: #15899f;
+  --sal-line: #d4e3ea;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  background: #103848;
+  font: 15px/1.5 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  color: var(--sal-ink);
+  user-select: none;
+}
+.salinity-page :deep(:is(button, input, select, summary):focus-visible) { outline: 2px solid #1eabc4; outline-offset: 3px; }
+.sal-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 21px 27px 45px;
+  background: linear-gradient(180deg, #092331a3, #09233142 54%, transparent);
+  color: #fff7e7;
+  pointer-events: none;
+}
+.sal-heading, .sal-actions, .sal-presets, .sal-glass, .sal-dialog header, .sal-dialog nav { display: flex; align-items: center; }
+.sal-heading { gap: 24px; text-shadow: 0 2px 13px #041b27c9; }
+.sal-heading img { width: 170px; height: 60px; object-fit: contain; transform: scale(1.28); pointer-events: none; }
+.sal-heading > div { border-left: 1px solid #e8ddbe55; padding-left: 25px; white-space: nowrap; }
+.sal-heading p { font-size: 11px; letter-spacing: 5px; color: #ddede6; }
+.sal-heading h1 { margin: 3px 0; font: 500 29px/1.3 'STZhongsong', 'SimSun', serif; letter-spacing: 4px; }
+.sal-heading span { display: block; font-size: 11px; letter-spacing: 2px; color: #f2e9d6; }
+.sal-actions, .sal-presets { gap: 9px; pointer-events: auto; margin-top: 2px; }
+.sal-glass {
+  height: 42px;
+  gap: 8px;
+  justify-content: center;
+  white-space: nowrap;
+  background: #213333e8;
+  border: 1px solid #e9d5ac45;
+  border-radius: 9px;
+  box-shadow: 0 8px 25px #001b2721;
+  backdrop-filter: blur(13px);
+  padding: 0 14px;
+  color: #fff2dc;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sal-glass:hover { background: #384b46ee; border-color: #f7deaa70; }
+.sal-icon { width: 42px; padding: 0; }
+.sal-picker { position: relative; padding: 0 0 0 14px; gap: 0; }
+.sal-picker > span { padding-right: 12px; border-right: 1px solid #ffffff38; font-size: 13px; color: #d2e4df; }
+.sal-picker select { width: 211px; height: 100%; cursor: pointer; appearance: none; color: inherit; background: transparent; padding: 0 30px 0 12px; font: inherit; border: none; }
+.sal-picker option { color: #fdf2dc; background: #263735; }
+.sal-picker > svg { position: absolute; right: 11px; pointer-events: none; }
+.salinity-page .sal-card {
+  --feature-bg: rgba(247,251,253,.952);
+  --feature-head-bg: rgba(230,242,248,.8);
+  --feature-title: var(--sal-ink);
+  --feature-text: var(--sal-ink);
+  --feature-divider: var(--sal-line);
+  --feature-border: #ffffffb3;
+  --feature-button-border: #bed7e0;
+  --feature-button-bg: #e4f0f5;
+  --feature-muted: var(--sal-muted);
+  max-width: calc(100vw - 24px);
+  border-radius: 15px;
+  box-shadow: 0 10px 37px #08273825;
+}
+.sal-card:not(.collapsed) { height: calc(100dvh - var(--sal-top) - 20px); }
+.sal-controls:not(.collapsed) { width: clamp(281px, 22vw, 330px); }
+.sal-data:not(.collapsed) { width: clamp(288px, 22.5vw, 335px); }
+.salinity-page .sal-card :deep(.feature-card-title-label) { font-size: 19px; letter-spacing: 1px; font-weight: 700; }
+.sal-card :deep(.feature-card-head) { padding: 10px 16px; }
+.sal-card :deep(.feature-card-content) { scrollbar-width: thin; scrollbar-color: #bacdd6 transparent; overscroll-behavior: contain; }
+.sal-card :deep(.feature-resize-handle) { --feature-title: #507d8d; }
+.sal-toast { position: absolute; z-index: 80; bottom: 26px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 30px); min-height: 42px; height: auto; padding: 10px 16px; white-space: normal; pointer-events: none; }
+.sal-fade-enter-active, .sal-fade-leave-active { transition: opacity .2s; }
+.sal-fade-enter-from, .sal-fade-leave-to { opacity: 0; }
+.sal-dialog { position: fixed; inset: 0; margin: auto; width: min(725px, calc(100vw - 30px)); max-height: calc(100dvh - 38px); padding: 0; border: none; border-radius: 16px; color: var(--sal-ink); background: #f6fbfc; font-size: 15px; line-height: 1.8; user-select: text; }
+.sal-dialog::backdrop { background: #071d26a6; backdrop-filter: blur(4px); }
+.sal-dialog-inner { padding: 22px 28px 28px; }
+.sal-dialog header { justify-content: space-between; }
+.sal-dialog h2 { font: 600 23px/1.4 'STZhongsong', 'SimSun', serif; letter-spacing: 2px; }
+.sal-dialog nav { gap: 5px; margin: 16px 0; border-bottom: 1px solid var(--sal-line); }
+.sal-dialog button { padding: 7px 12px; border-radius: 7px; background: transparent; cursor: pointer; color: var(--sal-muted); }
+.sal-dialog nav button { border-radius: 7px 7px 0 0; }
+.sal-dialog button:hover, .sal-dialog button[aria-pressed=true] { background: #d7eff1; color: #126b7a; }
+.sal-dialog h3 { font-weight: 700; margin-top: 18px; }
+.sal-dialog p + p { margin-top: 12px; }
+.sal-dialog table { width: 100%; border-collapse: collapse; margin-block: 14px; text-align: left; }
+.sal-dialog td, .sal-dialog th { padding: 8px 10px; border: 1px solid var(--sal-line); }
+.sal-dialog th { background: #e1f0f3; }
+.sal-dialog th:first-child { width: 19%; }
+.sal-dialog th:nth-child(2) { width: 32%; }
+.sal-sources { display: flex; flex-wrap: wrap; gap: 8px 18px; color: #117485; }
+@media (max-width: 1410px) {
+  .sal-panel-switch span { display: none; }
+  .sal-panel-switch { width: 42px; padding: 0; }
+  .sal-heading img { width: 135px; }
+  .sal-heading { gap: 15px; }
+  .sal-heading > div { padding-left: 18px; }
+}
+@media (max-width: 1270px) {
+  .sal-header { padding: 19px 22px 42px; gap: 12px; }
+  .sal-heading h1 { font-size: 25px; letter-spacing: 2px; }
+  .sal-actions, .sal-presets { gap: 6px; }
+  .sal-heading { gap: 12px; }
+  .sal-heading > div { padding-left: 13px; }
+  .sal-glass { font-size: 13px; padding: 0 10px; }
+  .sal-picker { padding-right: 0; }
+  .sal-picker select { width: 187px; padding-left: 10px; }
+}
+@media (max-width: 1080px) {
+  .sal-picker > span { display: none; }
+  .sal-picker { padding-left: 0; }
+  .sal-heading img { width: 115px; }
+  .sal-heading h1 { font-size: 23px; }
+  .sal-glass { height: 38px; }
+  .sal-icon { width: 38px; }
+  .sal-controls:not(.collapsed), .sal-data:not(.collapsed) { width: 263px; }
+}
+@media (min-width: 930px) and (max-width: 1005px) {
+  .sal-factors { display: none; }
+}
+@media (max-width: 929px) {
+  .sal-header { padding: 13px 16px 30px; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .sal-heading span { display: none; }
+  .sal-presets { order: 3; margin: 0; width: 100%; justify-content: center; }
+  .sal-picker > span { display: block; padding-left: 12px; }
+  .sal-picker select { width: 210px; }
+  .sal-controls:not(.collapsed), .sal-data:not(.collapsed) { width: min(310px, calc(100vw - 24px)); }
+  .salinity-page .sal-card.collapsed { width: min(151px, calc(50vw - 18px)); }
+  .salinity-page .sal-card.collapsed :deep(.feature-card-title-label) { font-size: 16px; }
+}
+@media (max-width: 655px) {
+  .sal-header { padding: 13px 12px 30px; gap: 9px 4px; }
+  .sal-heading { gap: 7px; }
+  .sal-heading > div { padding-left: 8px; }
+  .sal-heading h1 { font-size: 18px; letter-spacing: 0; margin: 1px 0; }
+  .sal-heading p { font-size: 9px; letter-spacing: 3px; }
+  .sal-heading img { width: 76px; height: 42px; }
+  .sal-factors, .sal-picker > span { display: none; }
+  .sal-actions { gap: 4px; }
+  .sal-actions button { width: 32px; height: 34px; padding: 0; }
+  .sal-actions svg { width: 16px; }
+  .sal-presets { justify-content: space-between; }
+  .sal-picker { flex: 1; min-width: 0; }
+  .sal-picker select { width: 100%; }
+  .sal-dialog-inner { padding: 17px 15px; }
+  .sal-dialog, .sal-dialog button { font-size: 13px; }
+  .sal-dialog h2 { font-size: 19px; }
+  .sal-dialog td, .sal-dialog th { padding: 6px; }
+}
+@media (max-width: 430px) {
+  .sal-heading img { width: 64px; }
+  .sal-heading h1 { font-size: 16px; }
+  .sal-actions button { width: 30px; }
+}
+@media (max-width: 380px) {
+  .sal-header { padding-inline: 8px; }
+  .sal-heading img { width: 55px; }
+  .sal-heading h1 { font-size: 14px; }
+  .sal-actions button { width: 26px; }
+}

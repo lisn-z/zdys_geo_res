@@ -35,6 +35,10 @@ export default defineConfig({
     },
   ],
   server: {
+    // 生成物和复制记录不参与开发预览，避免批量写入触发文件监听与热更新。
+    watch: {
+      ignored: ['**/output/**', '**/logs/**'],
+    },
     proxy: {
       '/geo-resources-folder': {
         target: 'https://zdys.szjx.ai-study.net/',

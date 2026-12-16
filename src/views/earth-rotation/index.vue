@@ -20,6 +20,14 @@
       <h1 class="page-title">地球自转与时区</h1>
 
       <div class="toolbar-actions">
+        <div class="realtime-controls">
+          <label class="realtime-toggle">
+            <span>实时</span>
+            <el-switch :model-value="realtimeEnabled" aria-label="实时模式"
+              @change="setRealtimeMode($event === true)" />
+          </label>
+          <span class="shanghai-clock" title="上海区时（UTC+8）"><span>上海</span> <time>{{ shanghaiClock }}</time></span>
+        </div>
         <button type="button" class="theme-btn toolbar-btn panels-visibility-btn" @click="togglePanelsVisibility">
           {{ panelsVisible ? '隐藏面板' : '显示面板' }}
         </button>
@@ -67,21 +75,32 @@
               </div>
             </section>
 
+            <section class="geo-card control-section control-card control-card-date">
+              <div class="ctrl-title">📅 日期</div>
+              <label class="simulation-date-field">
+                <span>上海日期（UTC+8）</span>
+                <input type="date" :value="simulationShanghaiDate" :min="`${calendarYear}-01-01`"
+                  :max="`${calendarYear}-12-31`" :disabled="realtimeEnabled" @change="onSimulationDateChange" />
+              </label>
+              <p class="simulation-date-hint">{{ realtimeEnabled ? '实时模式下日期自动同步' : `可选 ${calendarYear} 年内的日期` }}</p>
+            </section>
+
             <section class="geo-card control-section control-card control-card-solar-terms">
-              <div class="ctrl-title">🌿 24 节气</div>
+              <div class="ctrl-title">🌿 {{ calendarYear }} 年 24 节气</div>
               <div class="solar-term-overview">
                 <div class="solar-term-current">
-                  <span>当前节气</span>
-                  <strong>{{ currentSolarTerm.name }}</strong>
+                  <span>光照节气</span>
+                  <strong>{{ currentSolarTerm?.name ?? '按日期估算' }}</strong>
                 </div>
                 <div class="solar-term-meta">
-                  <span>约 {{ currentSolarTerm.date }}</span>
+                  <span v-if="currentSolarTerm">{{ currentSolarTerm.date.slice(5) }}（估算）</span>
                   <b>太阳直射 {{ formatSolarDeclination(solarDeclinationDeg) }}</b>
                 </div>
               </div>
               <div class="solar-term-grid" aria-label="切换二十四节气">
-                <button v-for="term in solarTerms" :key="term.name" type="button" class="theme-btn solar-term-btn"
-                  :class="{ active: currentSolarTerm.name === term.name }" :title="`${term.name} · 约${term.date}`"
+                <button v-for="term in calendarSolarTerms" :key="term.name" type="button" class="theme-btn solar-term-btn"
+                  :class="{ active: currentSolarTerm?.name === term.name }" :disabled="realtimeEnabled"
+                  :title="realtimeEnabled ? '关闭实时模式后可切换节气' : `${term.name} · ${term.date}（估算）`"
                   @click="selectSolarTerm(term)">
                   {{ term.name }}
                 </button>
@@ -128,11 +147,13 @@
         <div class="stage-content rotation-stage-content">
           <div id="earth-3d-container" ref="containerRef" class="scene-host rotation-scene-host">
             <div class="city-labels-overlay">
-              <div v-for="c in cityScreenData" :key="c.name" v-show="c.visible && layers.cities" class="city-label"
-                :class="{ active: selectedCity?.name === c.name }" :style="{ left: c.x + 'px', top: c.y + 'px' }"
+              <button v-for="c in cityScreenData" :key="c.name" v-show="c.visible && layers.cities" class="city-label"
+                type="button" :aria-pressed="activeCityNames.has(c.name)"
+                :title="activeCityNames.has(c.name) ? '再次点击关闭城市卡片' : '打开城市卡片'"
+                :class="{ active: activeCityNames.has(c.name) }" :style="{ left: c.x + 'px', top: c.y + 'px' }"
                 @click="selectCityByName(c.name)">
                 <span class="city-label-text">{{ c.name }}</span>
-              </div>
+              </button>
             </div>
 
             <div class="grid-labels-overlay">
@@ -146,7 +167,7 @@
 
             <div class="grid-labels-overlay">
               <div v-for="(t, i) in tzLabelScreenData" :key="'tz' + i" :ref="el => registerOverlayLabel('tz-' + i, el)"
-                v-show="t.visible" class="grid-label tz-label" title="教学模拟：理想时区中央经线的地方时；城市法定区时（含夏令时）请查看城市信息。"
+                v-show="t.visible" class="grid-label tz-label" title="教学模拟：理想时区中央经线的地方时；城市法定时间（适用时含夏令时）请查看城市信息。"
                 :class="{ 'tz-label-with-time': layers.tzTimes }" :style="{ left: t.x + 'px', top: t.y + 'px' }">
                 <i class="tz-label-dot" aria-hidden="true"></i>
                 <span class="tz-label-copy">
@@ -161,26 +182,25 @@
           <div id="earth-bottom-axis-dock" v-show="panelsVisible && bottomAxisVisible" class="bottom-dock-stack">
             <section class="bottom-axis-unified" aria-label="自转与 A/B 经度控制">
               <div class="rotation-time-dock rotation-dock-bottom">
-                <button class="timeline-icon-btn" :class="{ active: isPlaying }" :aria-label="isPlaying ? '暂停' : '播放'"
-                  @click="isPlaying = !isPlaying">
-                  <svg v-if="isPlaying" class="play-state-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7 5h4v14H7z"></path>
-                    <path d="M13 5h4v14h-4z"></path>
-                  </svg>
-                  <svg v-else class="play-state-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 5v14l11-7z"></path>
-                  </svg>
+                <button class="timeline-icon-btn" :class="{ active: realtimeEnabled || isPlaying }"
+                  :aria-label="realtimeEnabled ? '实时同步中' : isPlaying ? '暂停' : '播放'"
+                  :title="realtimeEnabled ? '实时同步中，关闭实时后可控制播放' : isPlaying ? '暂停演示' : '播放演示'"
+                  :disabled="realtimeEnabled" @click="isPlaying = !isPlaying">
+                  <VideoPause v-if="realtimeEnabled || isPlaying" class="play-state-icon" aria-hidden="true" />
+                  <VideoPlay v-else class="play-state-icon" aria-hidden="true" />
                 </button>
                 <div class="rotation-control-copy">
                   <span>地球自转</span>
-                  <strong>{{ isPlaying ? '运行中' : '已暂停' }}</strong>
+                  <strong>{{ realtimeEnabled ? '实时同步' : isPlaying ? '运行中' : '已暂停' }}</strong>
                 </div>
                 <div class="rotation-speed-wrap">
                   <div class="rotation-speed-meta">
                     <span>演示速度</span>
-                    <strong>{{ rotSpeed.toFixed(1) }}×</strong>
+                    <strong>{{ realtimeEnabled ? '1×' : rotSpeed.toFixed(1) + '×' }}</strong>
                   </div>
-                  <el-slider v-model="rotSpeed" :min="0.1" :max="10" :step="0.1" size="small" :show-tooltip="false" />
+                  <el-slider :model-value="realtimeEnabled ? 1 : rotSpeed" :min="0.1" :max="10" :step="0.1" size="small"
+                    :disabled="realtimeEnabled" :show-tooltip="false"
+                    @update:model-value="value => { if (!realtimeEnabled && typeof value === 'number') rotSpeed = value }" />
                 </div>
               </div>
 
@@ -248,6 +268,8 @@
           </div>
           <div class="panel-rotation-legend-item"><span class="legend-line"
               style="background:#ef4444"></span>国际日界线（现代制图近似）</div>
+          <div class="panel-rotation-legend-item"><span class="legend-line"
+              :style="{ background: HEMISPHERE_BOUNDARY_COLOR }"></span>东西半球分界（20°W / 160°E）</div>
           <div class="panel-rotation-legend-item"><span class="legend-line" style="background:#2dd4bf"></span>时区线
           </div>
           <div class="panel-rotation-legend-item"><span class="legend-line"
@@ -269,56 +291,68 @@
       </FloatingFeatureCard>
 
       <!-- 卡片二：选中城市的信息预览 -->
-      <FloatingFeatureCard v-if="selectedCity" v-show="panelsVisible" class="city-preview-floating-card"
-        :title="selectedCity.name" subtitle="城市信息预览" variant="data" :initial-top="228" :initial-right="18"
-        :bottom-inset="112" :initial-collapsed="true" :min-width="300" :min-height="200"
-        v-model:collapsed="cityPreviewCardCollapsed">
-        <div class="right-panel floating-card-body">
+      <FloatingFeatureCard v-for="panel in openCityPanels" :key="panel.city.name" v-show="panelsVisible"
+        class="city-preview-floating-card" :title="panel.city.name" subtitle="城市信息预览" variant="data"
+        closable @close="closeCityPanel(panel.city.name)"
+        :initial-top="panel.top" :initial-right="panel.right"
+        :bottom-inset="112" :initial-collapsed="false" :min-width="300" :min-height="200"
+        v-model:collapsed="panel.collapsed">
+        <div class="floating-card-body">
           <div class="geo-card city-preview-panel right-info-card">
             <div class="preview-body">
               <div class="city-preview-summary">
                 <div class="city-preview-time">
-                  <span :title="simulationModelDescription">模拟地方时</span>
-                  <strong>{{ formatLocalTime(getCityLocalHour(selectedCity)) }}</strong>
-                  <small class="simulation-date">{{ getPointLocalDate(selectedCity.lon) }}</small>
+                  <span title="按经度每 15° 分区，使用该区中央经线的地方时，不含夏令时">理论区时</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.theoretical.time }}</strong>
+                  <small class="simulation-date">{{ cityClocks.get(panel.city.name)?.theoretical.date }}</small>
                 </div>
                 <div class="city-preview-day-state"
-                  :class="{ day: isCityDaytime(selectedCity), night: !isCityDaytime(selectedCity) }">
+                  :class="{ day: isCityDaytime(panel.city), night: !isCityDaytime(panel.city) }">
                   <i></i>
                   <div>
-                    <strong>{{ isCityDaytime(selectedCity) ? '白昼' : '黑夜' }}</strong>
-                    <small>当前昼夜状态</small>
+                    <strong>{{ isCityDaytime(panel.city) ? '白昼' : '黑夜' }}</strong>
+                    <small>{{ realtimeEnabled ? '当前昼夜状态' : '模拟昼夜状态' }}</small>
                   </div>
                 </div>
               </div>
 
               <div class="city-preview-details">
-                <div class="city-preview-detail city-preview-zone-clock">
-                  <span title="同一模拟日期时刻，按城市法定时区规则换算，包含夏令时；并非现实此刻。">模拟区时</span>
-                  <strong>{{ selectedCityZoneClock?.time }}<small>{{ selectedCityZoneClock?.date }}</small></strong>
-                </div>
-                <div class="city-preview-detail">
-                  <span>国家 / 地区</span>
-                  <strong>{{ selectedCity.country }}</strong>
-                </div>
-                <div class="city-preview-detail">
-                  <span>该模拟日期的时区</span>
-                  <strong>{{ getCityTimezoneInfo(selectedCity).label }}</strong>
-                </div>
-                <div class="city-preview-detail city-preview-coordinate">
-                  <span>地理坐标</span>
-                  <strong>
-                    {{ Math.abs(selectedCity.lat) }}°{{ selectedCity.lat >= 0 ? 'N' : 'S' }}
-                    <em>·</em>
-                    {{ Math.abs(selectedCity.lon) }}°{{ selectedCity.lon >= 0 ? 'E' : 'W' }}
+                <div class="city-preview-detail city-preview-geographic-zone">
+                  <span>地理时区（按经度）</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.theoretical.zoneName }}
+                    <small>{{ cityClocks.get(panel.city.name)?.theoretical.offsetLabel }} · 中央经线 {{ cityClocks.get(panel.city.name)?.theoretical.meridianLabel }}</small>
                   </strong>
                 </div>
                 <div class="city-preview-detail city-preview-beijing-diff">
-                  <span>区时与北京时间差</span>
-                  <strong>{{ getCityTimezoneInfo(selectedCity).beijingDiff }}</strong>
+                  <span>理论区时与北京差</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.theoretical.beijingDiff }}</strong>
+                </div>
+                <div class="city-preview-detail city-preview-legal-clock">
+                  <span title="依据城市实际采用的时区规则，适用时包含夏令时">当地法定时间</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.legal.time }}
+                    <small>{{ cityClocks.get(panel.city.name)?.legal.date }}</small>
+                  </strong>
+                </div>
+                <div class="city-preview-detail city-preview-legal-zone">
+                  <span>采用的法定时区</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.legal.offsetLabel }}
+                    <small>{{ cityClocks.get(panel.city.name)?.legal.beijingDiff }}</small>
+                  </strong>
+                </div>
+                <div class="city-preview-detail city-preview-local-clock">
+                  <span title="按城市所在经度计算的地方平太阳时，不含均时差">地方时</span>
+                  <strong>{{ cityClocks.get(panel.city.name)?.local.time }}
+                    <small>{{ cityClocks.get(panel.city.name)?.local.date }}</small>
+                  </strong>
+                </div>
+                <div class="city-preview-detail city-preview-coordinate">
+                  <span>国家 / 地理坐标</span>
+                  <strong>{{ panel.city.country }}
+                    <small>{{ formatLatitude(panel.city.lat) }}<em>·</em>{{ formatLongitude(panel.city.lon) }}</small>
+                  </strong>
                 </div>
               </div>
-              <p class="simulation-time-note" :title="simulationModelDescription">地方时按经度；区时按城市时区规则</p>
+              <p class="simulation-time-note" :title="simulationModelDescription">理论区时按中央经线计算；法定时间按当地规定，适用时含夏令时。实时开关只控制时间同步。</p>
             </div>
           </div>
         </div>
@@ -340,7 +374,7 @@
             <div v-if="currentProblem" class="problem-card">
               <div class="problem-text">{{ currentProblem.text }}</div>
             </div>
-            <button class="theme-btn reset-scene-btn" @click="generateProblem" style="margin-bottom:12px;">🔄
+            <button class="theme-btn reset-scene-btn" @click="generateProblem()" style="margin-bottom:12px;">🔄
               换一题</button>
 
             <!-- 答题区 -->
@@ -465,7 +499,7 @@
             <input v-model="citySearch" class="city-search" placeholder="🔍 搜索城市..." />
             <div class="city-list">
               <div v-for="city in filteredCities" :key="city.name" class="city-item compact"
-                :class="{ active: selectedCity?.name === city.name, day: isCityDaytime(city) }"
+                :class="{ active: activeCityNames.has(city.name), day: isCityDaytime(city) }"
                 @click="selectCityByName(city.name)">
                 <span class="city-item-name">{{ city.name }}</span>
                 <span class="city-item-time">{{ formatLocalTime(getCityLocalHour(city)) }}</span>
@@ -492,6 +526,7 @@ import {
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { ElSwitch, ElSlider } from 'element-plus'
+import { VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import 'element-plus/es/components/switch/style/css'
 import 'element-plus/es/components/slider/style/css'
 import '@/styles/geo-page-template.css'
@@ -499,16 +534,24 @@ import {
   useGeoPanelLayout,
 } from '@/hooks/useGeoPanelLayout'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
+import { formatLatitude, formatLongitude } from '@/hooks/useDegreeFormat'
+import { MAX_OBLIQUITY_DEGREES } from '@/components/common/astronomy/obliquity'
 import {
   formatBeijingDifference,
   formatClockHour,
   formatHourDifference,
   formatRelativeDay,
   formatUtcOffset,
-  getSimulationUtcMs,
+  getCalendarSolarDeclination,
+  getRotationAngleForUtcMs,
+  getShanghaiDate,
   getSolarClock,
   getSolarTermDeclination,
+  getSolarTermShanghaiDate,
+  getTheoreticalZoneClock,
+  getUtcMsAtRotation,
   getZonedClock,
+  moveToShanghaiDate,
   normalizeHours,
   splitDayHour,
 } from './time-model'
@@ -518,9 +561,12 @@ import AbTimeComparison from './AbTimeComparison.vue'
 
 // ===================== 常量 =====================
 const EARTH_RADIUS = 2
-const TILT = 23.5 * Math.PI / 180
+const TILT = THREE.MathUtils.degToRad(MAX_OBLIQUITY_DEGREES)
+const POLAR_CIRCLE_LATITUDE = 90 - MAX_OBLIQUITY_DEGREES
 const POINT_LATITUDE = 20
 const NIGHT_ARC_COLOR = '#8d86ff' // 与 earth-motion 保持一致。
+const HEMISPHERE_BOUNDARY_COLOR = '#a3e635'
+const HEMISPHERE_BOUNDARY_LONGITUDES = [-20, 160] as const
 
 const TEXTURE_BASE = '/geo-resources-folder/images'
 const RAW_TEXTURES = {
@@ -530,14 +576,8 @@ const RAW_TEXTURES = {
 }
 const GALAXY_SKYBOX_URL = `${TEXTURE_BASE}/milky-way-6k.jpg`
 
-type SolarTerm = {
-  name: string
-  date: string
-  day: number
-}
-
-// 日期采用教学中常用的平年近似值；赤纬由节气太阳黄经计算，统一使用地轴倾角。
-const solarTerms: SolarTerm[] = [
+// 平年日序用于定位求解区间，实际展示日期按当年太阳黄经估算。
+const solarTermHints = [
   { name: '立春', date: '2月4日', day: 35 },
   { name: '雨水', date: '2月19日', day: 50 },
   { name: '惊蛰', date: '3月5日', day: 64 },
@@ -596,6 +636,7 @@ const layerDefs = [
   { key: 'graticule', label: '经纬网' },
   { key: 'gridLabels', label: '经纬标注' },
   { key: 'dateLine', label: '日界线/本初子午线' },
+  { key: 'hemisphereBoundary', label: '东西半球分界' },
   { key: 'terminator', label: '晨昏线' },
   { key: 'nightArc', label: '夜弧' },
   { key: 'timeZones', label: '时区线' },
@@ -614,7 +655,7 @@ type GridLabelDefinition = {
   lon: number
   kind: 'latitude' | 'longitude'
   special?: boolean
-  tone?: 'equator' | 'tropic' | 'polar'
+  tone?: 'equator' | 'tropic' | 'polar' | 'hemisphere'
 }
 const gridLabelDefs: GridLabelDefinition[] = (() => {
   const labels: GridLabelDefinition[] = []
@@ -638,10 +679,13 @@ const gridLabelDefs: GridLabelDefinition[] = (() => {
   }
   // 特殊纬线
   labels.push({ text: '赤道 0°', lat: 0, lon: 40, special: true, kind: 'latitude', tone: 'equator' })
-  labels.push({ text: '北回归线 23.5°N', lat: 23.5, lon: 90, special: true, kind: 'latitude', tone: 'tropic' })
-  labels.push({ text: '南回归线 23.5°S', lat: -23.5, lon: 90, special: true, kind: 'latitude', tone: 'tropic' })
-  labels.push({ text: '北极圈 66.5°N', lat: 66.5, lon: 30, special: true, kind: 'latitude', tone: 'polar' })
-  labels.push({ text: '南极圈 66.5°S', lat: -66.5, lon: 30, special: true, kind: 'latitude', tone: 'polar' })
+  labels.push({ text: `北回归线 ${formatLatitude(MAX_OBLIQUITY_DEGREES)}`, lat: MAX_OBLIQUITY_DEGREES, lon: 90, special: true, kind: 'latitude', tone: 'tropic' })
+  labels.push({ text: `南回归线 ${formatLatitude(-MAX_OBLIQUITY_DEGREES)}`, lat: -MAX_OBLIQUITY_DEGREES, lon: 90, special: true, kind: 'latitude', tone: 'tropic' })
+  labels.push({ text: `北极圈 ${formatLatitude(POLAR_CIRCLE_LATITUDE)}`, lat: POLAR_CIRCLE_LATITUDE, lon: 30, special: true, kind: 'latitude', tone: 'polar' })
+  labels.push({ text: `南极圈 ${formatLatitude(-POLAR_CIRCLE_LATITUDE)}`, lat: -POLAR_CIRCLE_LATITUDE, lon: 30, special: true, kind: 'latitude', tone: 'polar' })
+  for (const lon of HEMISPHERE_BOUNDARY_LONGITUDES) {
+    labels.push({ text: `${formatLongitude(lon)} · 半球分界`, lat: 35, lon, special: true, kind: 'longitude', tone: 'hemisphere' })
+  }
   return labels
 })()
 
@@ -656,7 +700,6 @@ const bottomAxisVisible =
 const panelsVisible = ref(true)
 const controlCardCollapsed = ref(true)
 const abCardCollapsed = ref(true)
-const cityPreviewCardCollapsed = ref(true)
 const trainingCardCollapsed = ref(true)
 const cityShortcutCardCollapsed = ref(true)
 
@@ -682,27 +725,9 @@ textureLoadingManager.onError = (url) => {
   console.warn('贴图加载失败:', url)
 }
 
-const selectedSolarTermName = ref('冬至')
-const currentSolarTerm = computed(() => (
-  solarTerms.find(term => term.name === selectedSolarTermName.value) ?? solarTerms[21]!
-))
-
-function getSolarDeclination(term: SolarTerm): number {
-  return getSolarTermDeclination(solarTerms.indexOf(term), THREE.MathUtils.radToDeg(TILT))
-}
-
-const solarDeclinationDeg = computed(() => getSolarDeclination(currentSolarTerm.value))
-
 function formatSolarDeclination(declination: number): string {
-  if (Math.abs(declination) < 0.05) return '赤道（0°）'
-  return `${Math.abs(declination).toFixed(1)}°${declination > 0 ? 'N' : 'S'}`
-}
-
-function selectSolarTerm(term: SolarTerm) {
-  if (selectedSolarTermName.value === term.name) return
-  // 切换节气时保留地球朝向与钟面相位，但不要把上个节气已演示的天数累加到新日期。
-  simulationDayOffset.value = Math.floor(rotationAngle / (2 * Math.PI) + 0.5)
-  selectedSolarTermName.value = term.name
+  const label = formatLatitude(declination)
+  return label === '0°' ? '赤道（0°）' : label
 }
 
 let sceneResizeObserver:
@@ -860,14 +885,23 @@ function scheduleSceneResize(
 }
 
 
-const isPlaying = ref(true)
+const isPlaying = ref(false)
+const realtimeEnabled = ref(true)
 const rotSpeed = ref(2)
 const brightness = ref(1.2)
 const nightMapPower = ref(1.8)
 const nightLightPower = ref(0.3)
 const darkSideSurfacePower = ref(0.05)
 const currentView = ref('equator')
-const selectedCity = ref<typeof cityData[0] | null>(null)
+type CityPanel = {
+  city: typeof cityData[0]
+  collapsed: boolean
+  slot: number
+  top: number
+  right: number
+}
+const openCityPanels = ref<CityPanel[]>([])
+const activeCityNames = computed(() => new Set(openCityPanels.value.map(panel => panel.city.name)))
 const citySearch = ref('')
 const cityFilter = ref<'all' | 'north' | 'south' | 'day' | 'night'>('all')
 
@@ -937,6 +971,7 @@ const layers = reactive({
   graticule: true,
   gridLabels: true,
   dateLine: true,
+  hemisphereBoundary: true,
   terminator: true,
   nightArc: true,
   timeZones: false,
@@ -1013,9 +1048,11 @@ let sunLight: THREE.DirectionalLight
 let ambientLight: THREE.AmbientLight
 let raycaster: THREE.Raycaster
 let mouse: THREE.Vector2
-let cityMarkers: THREE.Mesh[] = []
+const cityMarkers: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[] = []
+const cityRipples = new Map<string, PointRipple[]>()
 let graticuleGroup: THREE.Group
 let dateLineGroup: THREE.Group
+let hemisphereBoundaryGroup: THREE.Group
 let timeZoneGroup: THREE.Group
 let timeZoneRangeGroup: THREE.Group
 let nightArcMesh: THREE.Group | null
@@ -1026,28 +1063,91 @@ let galaxySkyDome: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> | null
 let axisLine: THREE.Line
 let subsolarMarker: THREE.Mesh
 
-let rotationAngle = 0
-const displayRotationAngle = ref(0)
-const simulationDayOffset = ref(0)
-const simulationYear = new Date().getFullYear()
-const simulationModelDescription = '教学模拟：以本年所选节气的近似日期 UTC 12:00 为起点，每转一圈推进一天；太阳赤纬保持所选节气，不含均时差修正，不代表现实此刻。'
+const initialUtcMs = Date.now()
+let rotationAngle = getRotationAngleForUtcMs(initialUtcMs)
+const displayRotationAngle = ref(rotationAngle)
+const simulationAnchor = ref({ utcMs: initialUtcMs, rotation: rotationAngle })
+const realtimeUtcMs = ref(initialUtcMs)
+const wallClockSecond = computed(() => Math.floor(realtimeUtcMs.value / 1000))
+const calendarYear = computed(() => getShanghaiDate(wallClockSecond.value * 1000).slice(0, 4))
+const calendarSolarTerms = computed(() => solarTermHints.map((term, index) => ({
+  name: term.name,
+  index,
+  date: getSolarTermShanghaiDate(Number(calendarYear.value), index, term.day),
+})))
+const simulationModelDescription = '打开页面时采用设备当前时间。实时模式跟随设备时钟。演示播放后每自转一圈推进一天，也可切换至指定节气的近似日期。'
 const sunEventModelDescription = '几何日出/日落：太阳中心高度为 0° 的模拟地方时，不含大气折射、太阳半径及地形影响，不是实际钟表日出日落预报。'
-const simulationUtcMs = computed(() => getSimulationUtcMs(
-  simulationYear, currentSolarTerm.value.day, displayRotationAngle.value - simulationDayOffset.value * 2 * Math.PI,
-))
-const selectedCityZoneClock = computed(() => selectedCity.value
-  ? getZonedClock(simulationUtcMs.value, selectedCity.value.timeZone)
-  : null)
+const simulationUtcMs = computed(() => realtimeEnabled.value
+  ? realtimeUtcMs.value
+  : getUtcMsAtRotation(simulationAnchor.value.utcMs, displayRotationAngle.value - simulationAnchor.value.rotation))
+const simulationUtcSecond = computed(() => Math.floor(simulationUtcMs.value / 1000))
+const shanghaiClock = computed(() => getZonedClock(simulationUtcSecond.value * 1000, 'Asia/Shanghai').timeWithSeconds)
+const simulationShanghaiDate = computed(() => getShanghaiDate(simulationUtcSecond.value * 1000))
+const currentSolarTerm = computed(() => calendarSolarTerms.value.find(term => term.date === simulationShanghaiDate.value))
+const solarDateHour = computed(() => Math.floor(simulationUtcMs.value / 3_600_000))
+const solarDeclinationDeg = computed(() => {
+  const term = currentSolarTerm.value
+  return term && !realtimeEnabled.value
+    ? getSolarTermDeclination(term.index, MAX_OBLIQUITY_DEGREES)
+    : getCalendarSolarDeclination(solarDateHour.value * 3_600_000, MAX_OBLIQUITY_DEGREES)
+})
+const cityClocks = computed(() => new Map(openCityPanels.value.map(({ city }) => {
+  const utcMs = simulationUtcSecond.value * 1000
+  const theoretical = getTheoreticalZoneClock(utcMs, city.lon)
+  const legal = getZonedClock(utcMs, city.timeZone)
+  return [city.name, {
+    theoretical: {
+      ...theoretical,
+      offsetLabel: formatUtcOffset(theoretical.offsetMinutes),
+      meridianLabel: formatLongitude(theoretical.centralMeridian),
+      beijingDiff: formatBeijingDifference(theoretical.offsetMinutes),
+    },
+    legal: {
+      ...legal,
+      offsetLabel: formatUtcOffset(legal.offsetMinutes),
+      beijingDiff: formatBeijingDifference(legal.offsetMinutes),
+    },
+    local: getSolarClock(utcMs, city.lon),
+  }] as const
+})))
 let animationId = 0
 let clock = new THREE.Clock()
 const sunDirection = new THREE.Vector3(1, 0, 0)
 const earthTiltAxis = new THREE.Vector3(0, 0, 1)
 
+function selectSimulationDate(date: string): boolean {
+  if (realtimeEnabled.value) return false
+  const utcMs = moveToShanghaiDate(simulationUtcMs.value, date, calendarYear.value)
+  if (utcMs === null) return false
+  simulationAnchor.value = { utcMs, rotation: rotationAngle }
+  isPlaying.value = false
+  return true
+}
+
+function onSimulationDateChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (!selectSimulationDate(input.value)) input.value = simulationShanghaiDate.value
+}
+
+function selectSolarTerm(term: { date: string }) {
+  selectSimulationDate(term.date)
+}
+
+function setRealtimeMode(enabled: boolean) {
+  if (realtimeEnabled.value === enabled) return
+  const now = Date.now()
+  rotationAngle = getRotationAngleForUtcMs(now)
+  displayRotationAngle.value = rotationAngle
+  realtimeUtcMs.value = now
+  simulationAnchor.value = { utcMs: now, rotation: rotationAngle }
+  isPlaying.value = false
+  realtimeEnabled.value = enabled
+}
+
 function updateSolarTermScene() {
   const declination = THREE.MathUtils.degToRad(solarDeclinationDeg.value)
 
-  // 先在地球本地坐标中构造直射纬度，再应用固定的 23.5° 地轴倾角。
-  // 冬至时结果仍接近原来的世界坐标 +X，保证默认画面不突变。
+  // 先在地球本地坐标中构造直射纬度，再应用固定地轴倾角。
   sunDirection
     .set(Math.cos(declination), Math.sin(declination), 0)
     .applyAxisAngle(earthTiltAxis, TILT)
@@ -1082,16 +1182,6 @@ function getCityLocalHour(city: typeof cityData[0]): number {
 
 function isCityDaytime(city: typeof cityData[0]): boolean {
   return isLocationDaytime(city.lat, city.lon)
-}
-
-function getCityTimezoneInfo(city: typeof cityData[0]): { label: string; beijingDiff: string } {
-  const zoneClock = selectedCity.value === city && selectedCityZoneClock.value
-    ? selectedCityZoneClock.value
-    : getZonedClock(simulationUtcMs.value, city.timeZone)
-  return {
-    label: formatUtcOffset(zoneClock.offsetMinutes),
-    beijingDiff: formatBeijingDifference(zoneClock.offsetMinutes),
-  }
 }
 
 // A/B 点的地方时和昼夜判断
@@ -1375,7 +1465,7 @@ function createGraticule(): THREE.Group {
   group.add(equator)
 
   // 四条特殊纬线使用实距虚线；距离属性必需，否则 LineDashedMaterial 无法分段。
-  for (const lat of [23.5, -23.5, 66.5, -66.5]) {
+  for (const lat of [MAX_OBLIQUITY_DEGREES, -MAX_OBLIQUITY_DEGREES, POLAR_CIRCLE_LATITUDE, -POLAR_CIRCLE_LATITUDE]) {
     const pts: THREE.Vector3[] = []
     for (let lon = -180; lon <= 180; lon += 0.5) {
       pts.push(latLonToVec3(lat, lon, EARTH_RADIUS * 1.008))
@@ -1389,6 +1479,25 @@ function createGraticule(): THREE.Group {
     line.name = `${kind}-${lat}`
     line.userData = { kind, latitude: lat }
     group.add(line)
+  }
+  return group
+}
+
+// 两条相差 180° 的经线组成完整大圆，划分东西半球；并非本初子午线或日界线。
+function createHemisphereBoundaries(): THREE.Group {
+  const group = new THREE.Group()
+  group.name = 'hemisphere-boundaries'
+  const material = new THREE.MeshBasicMaterial({ color: HEMISPHERE_BOUNDARY_COLOR, toneMapped: false })
+  for (const lon of HEMISPHERE_BOUNDARY_LONGITUDES) {
+    // 半圆从南极到北极，先绕 Z 轴转向，再绕 Y 轴定位到对应经度。
+    const meridian = new THREE.Mesh(
+      new THREE.TorusGeometry(EARTH_RADIUS * 1.008, EARTH_RADIUS * 0.0018, 6, 180, Math.PI),
+      material,
+    )
+    meridian.rotation.set(0, THREE.MathUtils.degToRad(lon), -Math.PI / 2)
+    meridian.name = `hemisphere-meridian-${lon}`
+    meridian.userData = { kind: 'hemisphere-boundary', longitude: lon }
+    group.add(meridian)
   }
   return group
 }
@@ -2059,9 +2168,9 @@ function loadGalaxySkybox() {
 // ===================== 城市标记 =====================
 function createCityMarkers(): void {
   cityData.forEach(city => {
-    const pos = latLonToVec3(city.lat, city.lon, EARTH_RADIUS * 1.01)
+    const pos = latLonToVec3(city.lat, city.lon, EARTH_RADIUS * 0.9985)
     const marker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.03, 12, 12),
+      new THREE.SphereGeometry(0.026, 16, 12),
       new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
     )
     marker.position.copy(pos)
@@ -2069,6 +2178,28 @@ function createCityMarkers(): void {
     earthMesh.add(marker)
     cityMarkers.push(marker)
   })
+}
+
+function updateCitySelection() {
+  for (const marker of cityMarkers) {
+    const city = marker.userData.city as typeof cityData[0]
+    const selected = activeCityNames.value.has(city.name)
+    marker.visible = layers.cities
+    marker.material.color.setHex(selected ? 0x67e8f9 : 0xfbbf24)
+    if (selected && !cityRipples.has(city.name)) {
+      const ripples = createPointRipples(0x67e8f9, 0.32)
+      const position = latLonToVec3(city.lat, city.lon, EARTH_RADIUS * 1.001)
+      const normal = position.clone().normalize()
+      for (const { mesh } of ripples) {
+        mesh.position.copy(position)
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)
+      }
+      cityRipples.set(city.name, ripples)
+    }
+    for (const { mesh } of cityRipples.get(city.name) ?? []) {
+      mesh.visible = selected && layers.cities
+    }
+  }
 }
 
 // ===================== 初始化 Three.js =====================
@@ -2369,6 +2500,7 @@ function initThree() {
   )
 
   earthMesh = new THREE.Mesh(earthGeo, earthMat)
+  earthMesh.rotation.y = rotationAngle
   earthGroup.add(earthMesh)
 
   // 与 earth-motion 一致：背面壳层由地球深度遮挡，只在轮廓外呈现渐隐辉光。
@@ -2435,6 +2567,9 @@ function initThree() {
   graticuleGroup = createGraticule()
   earthMesh.add(graticuleGroup)
 
+  hemisphereBoundaryGroup = createHemisphereBoundaries()
+  earthMesh.add(hemisphereBoundaryGroup)
+
   dateLineGroup = createDateLine()
   earthMesh.add(dateLineGroup)
 
@@ -2492,7 +2627,7 @@ function initThree() {
   )
 
   applyLayerVisibility()
-  generateProblem()
+  generateProblem([pointA.lon, pointB.lon])
 
   /*
    * 动画启动前先绘制一帧，避免首屏模糊或拉伸。
@@ -2530,10 +2665,14 @@ function animate() {
   const delta = clock.getDelta()
   const now = performance.now()
 
-  if (isPlaying.value) {
+  const utcMs = Date.now()
+  realtimeUtcMs.value = utcMs
+  if (realtimeEnabled.value) {
+    rotationAngle = getRotationAngleForUtcMs(utcMs)
+  } else if (isPlaying.value) {
     rotationAngle += delta * rotSpeed.value * 0.3
-    earthMesh.rotation.y = rotationAngle
   }
+  earthMesh.rotation.y = rotationAngle
 
   // 与渲染帧使用同一自转角；高速演示时不能按 100ms 节流，否则会相差数十个模拟分钟。
   displayRotationAngle.value = rotationAngle
@@ -2602,7 +2741,10 @@ function updateGridLabels() {
     localPos.applyAxisAngle(rotAxis, rotationAngle)
     localPos.applyAxisAngle(tiltAxis, TILT)
     const dot = localPos.clone().normalize().dot(camDir)
-    const visible = Math.abs(lat) <= 80 && dot > 0.1 && layers.gridLabels
+    const isHemisphereBoundary = label.tone === 'hemisphere'
+    const horizon = isHemisphereBoundary ? EARTH_RADIUS / camera.position.length() : 0.1
+    const visible = Math.abs(lat) <= 80 && dot > horizon && layers.gridLabels &&
+      (!isHemisphereBoundary || layers.hemisphereBoundary)
     const screenPos = localPos.clone().project(camera)
     const x = (screenPos.x * 0.5 + 0.5) * w
     const y = (-screenPos.y * 0.5 + 0.5) * h
@@ -2626,7 +2768,8 @@ function updateGridLabels() {
     return [getLabelBounds(label, overlayLabelSizes.get('tz-' + index) ?? fallback)]
   })
   const priorityOrder = gridLabelDefs.map((label, index) => ({ label, index }))
-    .sort((a, b) => Number(!!b.label.special) - Number(!!a.label.special) ||
+    .sort((a, b) => Number(b.label.tone === 'hemisphere') - Number(a.label.tone === 'hemisphere') ||
+      Number(!!b.label.special) - Number(!!a.label.special) ||
       Number(b.label.kind === 'latitude') - Number(a.label.kind === 'latitude'))
   const localCamera = camera.position.clone()
     .applyAxisAngle(tiltAxis, -TILT)
@@ -2636,7 +2779,7 @@ function updateGridLabels() {
   for (const { label, index } of priorityOrder) {
     const original = projected[index]!
     // Meridians on the far side stay hidden; each latitude circle instead gets a front-facing anchor.
-    if (label.kind === 'longitude' && !original.visible) {
+    if (label.kind === 'longitude' && label.tone !== 'hemisphere' && !original.visible) {
       gridLabelAnchorShifts.delete(index)
       continue
     }
@@ -2645,9 +2788,12 @@ function updateGridLabels() {
     // Prefer the last valid anchor to avoid flipping between sides during continuous rotation.
     const latitudeShifts = [0, 20, -20, 40, -40, 60, -60, 80, -80].map(offset =>
       ((facingLongitude + offset - label.lon + 540) % 360) - 180)
+    const longitudeShifts = label.tone === 'hemisphere'
+      ? [0, 20, -20, 40, -40, 60, -60, 80, -80, 100, -100]
+      : [0, 8, -8, 16, -16, 24, -24, 36, -36]
     const shifts = [...new Set([
       gridLabelAnchorShifts.get(index) ?? (label.kind === 'latitude' ? latitudeShifts[0]! : 0),
-      ...(label.kind === 'latitude' ? latitudeShifts : [0, 8, -8, 16, -16, 24, -24, 36, -36]),
+      ...(label.kind === 'latitude' ? latitudeShifts : longitudeShifts),
     ])]
     const placement = findLabelPlacement(
       shifts.map(shift => projectLabel(label, shift)), size, occupied, { width: w, height: h }, 8,
@@ -2678,7 +2824,7 @@ function updateCityLabels() {
     const worldPos = new THREE.Vector3()
     marker.getWorldPosition(worldPos)
     const dot = worldPos.clone().normalize().dot(camDir)
-    const visible = dot > 0.05
+    const visible = dot > EARTH_RADIUS / camera.position.length()
     const screenPos = worldPos.clone().project(camera)
     const x = (screenPos.x * 0.5 + 0.5) * w
     const y = (-screenPos.y * 0.5 + 0.5) * h
@@ -2688,13 +2834,15 @@ function updateCityLabels() {
 
 // ===================== 交互 =====================
 function onCanvasClick(event: MouseEvent) {
+  if (!layers.cities) return
   const container = containerRef.value!
   const rect = container.getBoundingClientRect()
   mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
   mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
   raycaster.setFromCamera(mouse, camera)
   const intersects = raycaster.intersectObjects(cityMarkers, false)
-  if (intersects.length > 0) {
+  const earthHit = raycaster.intersectObject(earthMesh, false)[0]
+  if (intersects.length > 0 && (!earthHit || intersects[0]!.distance < earthHit.distance)) {
     const hit = intersects[0]!
     const city = hit.object.userData.city as typeof cityData[0] | undefined
     if (city) selectCityByName(city.name)
@@ -2740,9 +2888,28 @@ function animateCamera(target: THREE.Vector3) {
   step()
 }
 
+function closeCityPanel(name: string) {
+  const existingIndex = openCityPanels.value.findIndex(panel => panel.city.name === name)
+  if (existingIndex !== -1) openCityPanels.value.splice(existingIndex, 1)
+}
+
 function selectCityByName(name: string) {
+  if (activeCityNames.value.has(name)) {
+    closeCityPanel(name)
+    return
+  }
   const city = cityData.find(c => c.name === name)
-  if (city) selectedCity.value = city
+  if (!city) return
+  const occupiedSlots = new Set(openCityPanels.value.map(panel => panel.slot))
+  let slot = 0
+  while (occupiedSlots.has(slot)) slot++
+  const columns = Math.max(1, Math.min(3, Math.floor((window.innerWidth - 36) / 434)))
+  openCityPanels.value.push({
+    city, collapsed: false, slot,
+    right: 18 + (slot % columns) * 434,
+    top: 228 + Math.floor(slot / columns) * 58,
+  })
+  panelsVisible.value = true
 }
 
 // ===================== 地方时训练系统 =====================
@@ -2823,8 +2990,7 @@ const skillLabels: Record<string, string> = {
 }
 
 function formatLon(lon: number): string {
-  if (lon === 0) return '0°'
-  return `${Math.abs(lon)}°${lon > 0 ? 'E' : 'W'}`
+  return formatLongitude(lon)
 }
 
 function calcLonDiff(lon1: number, lon2: number): number {
@@ -2836,13 +3002,13 @@ function formatTimeDiff(hours: number): string {
   return formatHourDifference(hours)
 }
 
-function generateProblem() {
+function generateProblem(initialLongitudes?: [number, number]) {
   showFeedback.value = false
   currentStep.value = 0
   Object.keys(userAnswers).forEach(k => delete userAnswers[k])
 
   // 随机生成两地经度（15°的倍数）
-  const lons: number[] = []
+  const lons: number[] = initialLongitudes ?? []
   while (lons.length < 2) {
     const v = Math.floor(Math.random() * 24) * 15 - 180
     // 入门东西方位 / 东加西减题不混入日界线修正或 180° 等距情形。
@@ -3199,10 +3365,10 @@ type PointRipple = {
 let markerARipples: PointRipple[] = []
 let markerBRipples: PointRipple[] = []
 
-function createPointRipples(color: number): PointRipple[] {
+function createPointRipples(color: number, radiusScale = 1): PointRipple[] {
   return [0, 1 / 3, 2 / 3].map(phase => {
     const mesh = new THREE.Mesh(
-      new THREE.RingGeometry(0.09, 0.125, 48),
+      new THREE.RingGeometry(0.09 * radiusScale, 0.125 * radiusScale, 48),
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
@@ -3284,6 +3450,9 @@ function animateABRipples(now: number) {
   }
   pulse(markerARipples)
   pulse(markerBRipples)
+  for (const [name, ripples] of cityRipples) {
+    if (layers.cities && activeCityNames.value.has(name)) pulse(ripples)
+  }
 }
 
 // 经度轴拖拽
@@ -3373,8 +3542,10 @@ function getAxisPercent(lon: number): number {
 }
 
 function applyLayerVisibility() {
+  updateCitySelection()
   if (graticuleGroup) graticuleGroup.visible = layers.graticule
   if (dateLineGroup) dateLineGroup.visible = layers.dateLine
+  if (hemisphereBoundaryGroup) hemisphereBoundaryGroup.visible = layers.hemisphereBoundary
   if (timeZoneGroup) timeZoneGroup.visible = layers.timeZones
   if (timeZoneRangeGroup) timeZoneRangeGroup.visible = layers.timeZoneRanges
   earthUniforms.showTerminator.value = layers.terminator ? 1 : 0
@@ -3392,9 +3563,10 @@ function applyLayerVisibility() {
 // 监听图层变化
 watch(layers, () => applyLayerVisibility(), { deep: true })
 watch(brightness, () => applyLayerVisibility())
-watch(selectedSolarTermName, () => updateSolarTermScene())
+watch(solarDeclinationDeg, updateSolarTermScene, { flush: 'sync' })
 watch(trainingPhase, () => generateProblem())
 watch([() => pointA.lon, () => pointB.lon], () => updateABMarkers())
+watch(activeCityNames, updateCitySelection, { flush: 'sync' })
 watch([() => layers.tzLabels, () => layers.tzTimes], () => {
   // Name-only/time-only/two-line labels have different heights. Use safe estimates until remeasured.
   for (const key of overlayLabelSizes.keys()) {
@@ -3409,7 +3581,6 @@ onMounted(async () => {
   panelsVisible.value = true
   controlCardCollapsed.value = true
   abCardCollapsed.value = true
-  cityPreviewCardCollapsed.value = true
   trainingCardCollapsed.value = true
   cityShortcutCardCollapsed.value = true
   await nextTick()
@@ -3500,9 +3671,9 @@ body {
 /* ===================== v4: 控件统一复用公共模板样式 ===================== */
 .play-state-icon {
   width:
-    18px;
+    26px;
   height:
-    18px;
+    26px;
   fill:
     currentColor;
   display:
@@ -3520,6 +3691,21 @@ body {
 .control-section .option-btn {
   min-height:
     30px;
+}
+
+@media (max-width: 560px) {
+  .earth-rotation-template ~ .back-home-btn {
+    bottom: 206px;
+    right: 14px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .earth-rotation-template ~ .back-home-btn {
+    bottom: 242px;
+  }
 }
 </style>
 
@@ -3974,13 +4160,22 @@ body {
 
 .city-label {
   position: absolute;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, calc(-100% - 8px));
   display: flex;
   align-items: center;
-  gap: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
   pointer-events: auto;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.city-label:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
 }
 
 .city-dot {
@@ -4001,19 +4196,27 @@ body {
 }
 
 .city-label-text {
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.4;
   color: #e2e8f0;
   font-weight: 500;
-  background: rgba(8, 12, 28, 0.85);
-  padding: 3px 8px;
-  border-radius: 4px;
-  border: 1px solid rgba(46, 196, 182, 0.25);
+  background: rgba(5, 19, 31, 0.88);
+  padding: 4px 9px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.city-label:hover .city-label-text {
+  background: rgba(15, 45, 61, 0.96);
+  color: #fff;
 }
 
 .city-label.active .city-label-text {
-  background: linear-gradient(135deg, rgba(46, 196, 182, 0.35), rgba(36, 124, 255, 0.35));
-  border-color: #2ec4b6;
-  color: #fff;
+  background: rgba(9, 45, 61, 0.96);
+  color: #a5f3fc;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 #22d3ee, 0 3px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* Grid labels overlay */
@@ -4082,6 +4285,12 @@ body {
 .earth-rotation-template .grid-label.polar-label {
   color: #67dce5;
   border-color: rgba(103, 220, 229, 0.55);
+}
+
+.earth-rotation-template .grid-label.hemisphere-label {
+  color: #bef264;
+  border-color: #a3e635;
+  background: rgba(17, 31, 17, 0.92);
 }
 
 .grid-label.tz-label {
@@ -6365,7 +6574,7 @@ body.geo-panel-resizing {
 .earth-rotation-template .rotation-stage-content .bottom-axis-unified {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: minmax(170px, 0.28fr) minmax(0, 1fr);
+  grid-template-columns: 264px minmax(0, 1fr);
   align-items: stretch;
   gap: 0;
   width: 100% !important;
@@ -6388,7 +6597,7 @@ body.geo-panel-resizing {
 .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom {
   position: relative;
   display: grid;
-  grid-template-columns: 36px minmax(66px, auto) minmax(82px, 1fr);
+  grid-template-columns: 40px minmax(70px, auto) minmax(92px, 1fr);
   align-items: center;
   gap: 9px;
   width: auto !important;
@@ -6406,8 +6615,10 @@ body.geo-panel-resizing {
 }
 
 .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom .timeline-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
   border: 1px solid rgba(94, 234, 212, 0.4);
   color: #ccfbf1;
   background: rgba(45, 212, 191, 0.12);
@@ -6427,6 +6638,79 @@ body.geo-panel-resizing {
   border-color: transparent;
 }
 
+.realtime-controls {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 10px;
+  gap: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.18);
+  border-radius: 8px;
+  background: rgba(12, 35, 54, 0.65);
+}
+
+.realtime-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #d0eaf8;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.shanghai-clock {
+  color: #d7f7ff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shanghai-clock > span {
+  color: #a4bece;
+}
+
+.earth-rotation-template .top-toolbar {
+  --header-side-reserve: clamp(286px, 14vw, 440px);
+}
+
+@media (max-width: 660px) {
+  .earth-rotation-template .top-toolbar {
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    row-gap: 2px;
+  }
+
+  .earth-rotation-template .top-toolbar .brand-area {
+    flex: 0 0 75px;
+  }
+
+  .earth-rotation-template .top-toolbar .brand-logo {
+    max-height: 26px;
+  }
+
+  .earth-rotation-template .top-toolbar .page-title {
+    position: static;
+    flex: 1;
+    max-width: none;
+    text-align: right;
+    transform: none;
+  }
+
+  .earth-rotation-template .top-toolbar .toolbar-actions {
+    flex: 0 0 100%;
+    justify-content: space-between;
+    max-width: none;
+  }
+}
+
+.earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom .timeline-icon-btn:disabled,
+.earth-rotation-template .solar-term-grid .solar-term-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
 .earth-rotation-template .rotation-stage-content .rotation-control-copy {
   display: grid;
   gap: 2px;
@@ -6435,15 +6719,15 @@ body.geo-panel-resizing {
 
 .earth-rotation-template .rotation-stage-content .rotation-control-copy span,
 .earth-rotation-template .rotation-stage-content .rotation-speed-meta span {
-  color: rgba(186, 230, 253, 0.58);
-  font-size: 10px;
-  line-height: 1;
+  color: rgba(186, 230, 253, 0.8);
+  font-size: 12px;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
 .earth-rotation-template .rotation-stage-content .rotation-control-copy strong {
   color: #e6fbff;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -6464,7 +6748,7 @@ body.geo-panel-resizing {
 
 .earth-rotation-template .rotation-stage-content .rotation-speed-meta strong {
   color: #67e8f9;
-  font-size: 12px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6569,15 +6853,16 @@ body.geo-panel-resizing {
   border-radius: 999px;
   color: #fde68a;
   background: rgba(251, 191, 36, 0.07);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .earth-rotation-template .rotation-stage-content .axis-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 6px;
   min-width: 0;
 }
@@ -6593,13 +6878,13 @@ body.geo-panel-resizing {
 }
 
 .earth-rotation-template .rotation-stage-content .axis-summary small {
-  color: rgba(186, 230, 253, 0.45);
-  font-size: 8px;
+  color: rgba(186, 230, 253, 0.8);
+  font-size: 14px;
 }
 
 .earth-rotation-template .rotation-stage-content .axis-summary b {
   color: #e6fbff;
-  font-size: 9px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6628,7 +6913,7 @@ body.geo-panel-resizing {
 .earth-rotation-template .rotation-stage-content .bottom-axis-unified .longitude-axis-bar {
   position: relative;
   width: auto;
-  height: 40px;
+  height: 46px;
   min-width: 0 !important;
   margin: 0 34px;
   padding: 0;
@@ -6676,8 +6961,8 @@ body.geo-panel-resizing {
 .earth-rotation-template .rotation-stage-content .bottom-axis-unified .tick-label {
   top: 18px;
   bottom: auto;
-  color: rgba(186, 230, 253, 0.58);
-  font-size: 8px;
+  color: rgba(186, 230, 253, 0.82);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -6713,7 +6998,7 @@ body.geo-panel-resizing {
   border: 2px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   color: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   line-height: 1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
@@ -6811,20 +7096,20 @@ body.geo-panel-resizing {
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified {
-    grid-template-columns: 192px minmax(0, 1fr);
+    grid-template-columns: 248px minmax(0, 1fr);
     width: 100% !important;
     max-width: none !important;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom {
-    grid-template-columns: 34px minmax(58px, auto) minmax(72px, 1fr);
+    grid-template-columns: 36px minmax(70px, auto) minmax(92px, 1fr);
     gap: 7px;
     padding: 8px 11px !important;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom .timeline-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .ab-axis-dock {
@@ -6842,14 +7127,14 @@ body.geo-panel-resizing {
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified {
-    grid-template-columns: 128px minmax(0, 1fr);
+    grid-template-columns: 154px minmax(0, 1fr);
     width: 100% !important;
     max-width: none !important;
     overflow: hidden;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom {
-    grid-template-columns: 34px minmax(70px, 1fr);
+    grid-template-columns: 36px minmax(90px, 1fr);
     justify-content: stretch;
     padding: 8px 10px !important;
     border-right: 1px solid rgba(125, 211, 252, 0.14) !important;
@@ -6885,23 +7170,25 @@ body.geo-panel-resizing {
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified {
-    grid-template-columns: 102px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     border-radius: 14px;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom {
-    grid-template-columns: 32px minmax(48px, 1fr);
-    gap: 6px;
-    padding-inline: 7px !important;
+    grid-template-columns: 36px minmax(80px, auto) minmax(90px, 1fr);
+    gap: 10px;
+    padding: 7px 12px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.14) !important;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .rotation-dock-bottom .timeline-icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
-  .earth-rotation-template .rotation-stage-content .axis-relation {
-    display: none;
+  .earth-rotation-template .rotation-stage-content .rotation-control-copy {
+    display: grid;
   }
 
   .earth-rotation-template .rotation-stage-content .axis-heading>div {
@@ -6915,7 +7202,7 @@ body.geo-panel-resizing {
   }
 
   .earth-rotation-template .rotation-stage-content .axis-summary {
-    gap: 3px;
+    gap: 4px;
   }
 
   .earth-rotation-template .rotation-stage-content .axis-summary>span:not(.axis-relation) {
@@ -6923,19 +7210,21 @@ body.geo-panel-resizing {
   }
 
   .earth-rotation-template .rotation-stage-content .axis-summary small {
-    display: none;
-  }
-
-  .earth-rotation-template .rotation-stage-content .rotation-speed-meta span {
-    display: none;
+    font-size: 12px;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .ab-axis-dock {
+    grid-column: 1;
+    grid-row: 2;
     padding-inline: 7px !important;
   }
 
   .earth-rotation-template .rotation-stage-content .bottom-axis-unified .longitude-axis-bar {
-    margin-inline: 25px;
+    margin-inline: 28px;
+  }
+
+  .earth-rotation-template .rotation-stage-content .bottom-axis-unified .tick-label {
+    font-size: 12px;
   }
 
   .earth-rotation-template .city-shortcut-floating-card {
@@ -7049,14 +7338,14 @@ body.geo-panel-resizing {
   }
 
   #earth-bottom-axis-dock .rotation-dock-bottom {
-    grid-template-columns: 38px minmax(70px, auto) minmax(90px, 1fr);
+    grid-template-columns: 40px minmax(70px, auto) minmax(92px, 1fr);
     gap: 10px;
     padding: 10px 16px !important;
   }
 
   #earth-bottom-axis-dock .rotation-dock-bottom .timeline-icon-btn {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
   }
 
   #earth-bottom-axis-dock .ab-axis-dock {
@@ -7503,6 +7792,18 @@ body.geo-panel-resizing {
   }
 }
 
+@media (max-width: 560px) {
+  .earth-rotation-template .rotation-legend-overlay {
+    bottom: 206px;
+  }
+}
+
+@media (max-width: 360px) {
+  .earth-rotation-template .rotation-legend-overlay {
+    bottom: 242px;
+  }
+}
+
 /* ===================== v32: A/B 日出日落状态 ===================== */
 .earth-rotation-template .ab-comparison-floating-card .right-panel .ab-status {
   width: 100%;
@@ -7851,6 +8152,7 @@ body.geo-panel-resizing {
 /* ===================== v34: 城市信息预览内容重排 ===================== */
 .earth-rotation-template .city-preview-floating-card:not(.collapsed) {
   width: min(420px, calc(100vw - 36px));
+  max-height: max(200px, calc(100dvh - 174px));
 }
 
 .earth-rotation-template .city-preview-floating-card .floating-card-body {
@@ -7914,7 +8216,7 @@ body.geo-panel-resizing {
   line-height: 1.45;
 }
 
-.earth-rotation-template .city-preview-zone-clock strong small {
+.earth-rotation-template .city-preview-detail strong small {
   display: block;
   margin-top: 3px;
   color: rgba(178, 210, 230, 0.72);
@@ -8050,6 +8352,17 @@ body.geo-panel-resizing {
   color: #7dd3fc;
 }
 
+.earth-rotation-template .city-preview-legal-clock>strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-rotation-template .city-preview-legal-clock,
+.earth-rotation-template .city-preview-legal-zone {
+  border-color: rgba(125, 211, 252, 0.18);
+  background: rgba(56, 189, 248, 0.045);
+}
+
 @media (max-width: 430px) {
   .earth-rotation-template .city-preview-floating-card:not(.collapsed) {
     width: calc(100vw - 24px);
@@ -8081,6 +8394,42 @@ body.geo-panel-resizing {
   min-height: 232px;
   max-height: none !important;
   flex: none;
+}
+
+.earth-rotation-template .control-card-date {
+  height: max-content;
+  max-height: none;
+}
+
+.simulation-date-field {
+  display: grid;
+  gap: 6px;
+  color: #d0eaf8;
+  font-size: 13px;
+}
+
+.simulation-date-field input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid #315269;
+  border-radius: 7px;
+  background: #081625;
+  color: #e6fbff;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.simulation-date-field input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.simulation-date-hint {
+  margin: 6px 0 0;
+  color: #a4bece;
+  font-size: 12px;
 }
 
 .earth-rotation-template .control-floating-card .floating-control-body .panel-scroll {

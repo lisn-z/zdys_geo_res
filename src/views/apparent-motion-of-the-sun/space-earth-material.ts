@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { createEarthAtmosphereMaterial, type EarthUniforms } from '../tidal-phenomenon/earth-material'
+import { createEarthAtmosphereMaterial, type EarthUniforms } from '@/components/common/astronomy/earth-material'
 
 // Same source assets and surface-lighting constants as earth-motion/index.vue.
 // Only that lesson's cutaway/latitude-colouring overlays are omitted here.

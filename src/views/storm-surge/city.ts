@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { createHazardHouse } from '@/views/landslide-debris-flow/hazard-assets'
+import { createHazardHouse } from '@/components/common/hazard-assets'
 import { COAST_BOUNDS, HOUSES, houseBaseHeight, terrainHeight, type House } from './experiment'
 
 /** Forty buildings share a small material palette and static geometry batches.

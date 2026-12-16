@@ -578,10 +578,77 @@ export const routes = [
     component: () => import('@/views/roof-and-rainfall/index.vue'),
   },
   {
+    path: '/solar-salt-making',
+    name: 'solar-salt-making',
+    meta: { title: '模拟古法晒盐', tags: ['第六批'] },
+    component: () => import('@/views/solar-salt-making/index.vue'),
+  },
+  {
+    path: '/simple-rain-gauge',
+    name: 'simple-rain-gauge',
+    meta: { title: '制作与改进雨量计', tags: ['第六批'] },
+    component: () => import('@/views/simple-rain-gauge/index.vue'),
+  },
+  {
     path: '/seawater-properties',
     name: 'seawater-properties',
     meta: { title: '海水的性质', tags: ['第六批'] },
     component: () => import('@/views/seawater-properties/index.vue'),
+  },
+  {
+    path: '/yardang-landform',
+    name: 'yardang-landform',
+    meta: { title: '雅丹地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/yardang-landform/index.vue'),
+  },
+  {
+    path: '/coastal-erosion',
+    name: 'coastal-erosion',
+    meta: { title: '海蚀地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/coastal-erosion/index.vue'),
+  },
+  {
+    path: '/glacial-landform',
+    name: 'glacial-landform',
+    meta: { title: '冰川地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/glacial-landform/index.vue'),
+  },
+  {
+    path: '/sand-dune-migration',
+    name: 'sand-dune-migration',
+    meta: { title: '沙丘的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/sand-dune-migration/index.vue'),
+  },
+  {
+    path: '/wind-erosion',
+    alias: '/wind-eroded-mushroom',
+    name: 'wind-erosion',
+    meta: { title: '风蚀地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/wind-erosion/index.vue'),
+  },
+  {
+    path: '/danxia-landform',
+    name: 'danxia-landform',
+    meta: { title: '丹霞地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/danxia-landform/index.vue'),
+  },
+  {
+    path: '/karst-evolution',
+    name: 'karst-evolution',
+    meta: { title: '喀斯特地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/karst-evolution/index.vue'),
+  },
+  {
+    path: '/urban-land-rent',
+    name: 'urban-land-rent',
+    meta: { title: '城市地租递减与土地利用分布', tags: ['第七批'] },
+    component: () => import('@/views/urban-land-rent/index.vue'),
+  },
+  {
+    path: '/seawater-salinity',
+    name: 'seawater-salinity',
+    meta: { title: '海水盐度的影响因素', tags: ['第七批'] },
+    component: () => import('@/views/seawater-salinity/index.vue'),
   },
 ]
 

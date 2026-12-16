@@ -6,7 +6,7 @@ import { createCoastalCity } from './city'
 import { createShoreWaves } from './shore-waves'
 import { createSurgeSky } from './sky'
 import { createTapTracker, pointerNdc, sameSelection, selectionFromHits, type SceneSelection } from './scene-picking'
-import { createHazardTree } from '@/views/landslide-debris-flow/hazard-assets'
+import { createHazardTree } from '@/components/common/hazard-assets'
 import { DEFAULT_PARAMS, HOUSES, WALL_X, COAST_BOUNDS, terrainHeight, houseBaseHeight, getFrame, getFloodDepth, barrierHeight, type ExperimentParams } from './experiment'
 
 export type ViewMode = 'perspective' | 'overhead' | 'coast'

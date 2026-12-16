@@ -1,15 +1,16 @@
 /**
- * 将 output 目录下的生成文件复制到目标项目：
+ * 第二步由用户手动运行。只同步已检查的 output，不重新读取源码或调用生成脚本。
  *   - output/astro/*.astro          →  <target>/src/pages/geo/
  *   - output/styles/*.css           →  <target>/src/styles/
  *   - output/hooks/*.ts             →  <target>/src/hooks/
- *   - output/components/*.vue       →  <target>/src/components/
+ *   - output/components/common/*    →  <target>/src/components/common/
  *   - output/geo/*  (所有子文件夹)   →  <target>/src/components/geo/
  */
 
-import { existsSync, mkdirSync, cpSync, readdirSync, rmSync, writeFileSync, readFileSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, writeFileSync, readFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { FileSync } from './sync-files.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -92,8 +93,7 @@ const MAPPINGS = [
     label: 'components 组件',
     src: join(OUTPUT_DIR, 'components', 'common'),
     dest: join(TARGET_DIR, 'src', 'components', 'common'),
-    filter: (name) =>
-      name.endsWith('.vue'),
+    filter: () => true,
   },
   {
     label: 'geo 组件',
@@ -148,6 +148,7 @@ function formatTimestamp(date) {
 }
 
 function main() {
+  const sync = new FileSync()
   const now = new Date()
   const fmt = formatTimestamp(now)
   const report = {
@@ -175,7 +176,7 @@ function main() {
 
     // 读取源目录内容
     const entries = readdirSync(src, { withFileTypes: true })
-    let copyCount = 0
+    let changed = 0
 
     for (const entry of entries) {
       if (!filter(entry.name)) continue
@@ -183,13 +184,12 @@ function main() {
       const srcPath = join(src, entry.name)
       const destPath = join(dest, entry.name)
 
-      // 删除目标已存在的，再复制
-      if (existsSync(destPath)) {
-        rmSync(destPath, { recursive: true, force: true })
-      }
-
-      cpSync(srcPath, destPath, { recursive: true })
-      copyCount++
+      // 始终对照当前目标，支持跳过多次生成后再复制，也能补回目标里缺少的文件。
+      const before = sync.changes
+      if (entry.isDirectory()) sync.mirror(srcPath, destPath)
+      else if (entry.isFile()) sync.write(destPath, readFileSync(srcPath))
+      else throw new Error(`不支持的文件类型或符号链接: ${srcPath}`)
+      if (sync.changes !== before) changed++
 
       if (mapping.label === '样式文件' || mapping.label === 'hooks 文件' || mapping.label === 'components 组件') {
         // 样式/hooks/components 文件直接放在根级别
@@ -211,10 +211,10 @@ function main() {
       }
     }
 
-    console.log(`  ✅ ${label}: ${src} → ${dest} (${copyCount} 项)`)
+    console.log(`  ✅ ${label}：更新 ${changed} 项`)
   }
 
-  console.log('\n🎉 复制完成！')
+  console.log(`复制完成：${sync.summary}`)
 
   // 收集所有 key
   report.keys = Object.keys(report)
@@ -226,10 +226,11 @@ function main() {
   // 输出 JSON 报告
   const logsDir = join(root, 'logs')
   if (!existsSync(logsDir)) mkdirSync(logsDir, { recursive: true })
-  const reportPath = join(logsDir, `copy_${fmt.full}.json`)
-  writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf-8')
+  // 增量复制可能在同一秒内执行多次，保留每次记录。
+  let reportPath = join(logsDir, `copy_${fmt.full}.json`)
+  if (existsSync(reportPath)) reportPath = join(logsDir, `copy_${fmt.full}_${now.getMilliseconds()}.json`)
+  writeFileSync(reportPath, JSON.stringify(report, null, 2), { flag: 'wx' })
   console.log(`\n📋 复制报告已保存: ${reportPath}`)
-  console.log(JSON.stringify(report, null, 2))
 }
 
 main()

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { createEarthSurfaceMaterial, createEarthAtmosphereMaterial, type EarthUniforms } from '../tidal-phenomenon/earth-material'
+import { createEarthSurfaceMaterial, createEarthAtmosphereMaterial, type EarthUniforms } from '@/components/common/astronomy/earth-material'
 import { getObservation, getEarthFrame, phaseElongation } from './moon-geometry'
 import { lunarDateReference } from './phase-calendar'
 import { MOON_SPACE_SCALE, MOON_SPHERE_UV_GLSL, MOON_DISC_ANGULAR_RADIUS } from './moon-texture'

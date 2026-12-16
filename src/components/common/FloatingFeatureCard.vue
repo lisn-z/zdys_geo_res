@@ -23,6 +23,13 @@
           :title="collapsed ? `展开${title}` : `收起${title}`" @pointerdown.stop @click.stop="toggleCollapsed">
           {{ collapsed ? '+' : '−' }}
         </button>
+        <button v-if="closable" type="button" class="collapse-btn close-btn" :aria-label="`关闭${title}`"
+          :title="`关闭${title}`" @pointerdown.stop @click.stop="emit('close')">
+          <svg class="feature-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -54,6 +61,7 @@ const props = withDefaults(defineProps<{
   bottomInset?: number
   collapsed?: boolean
   initialCollapsed?: boolean
+  closable?: boolean
   draggable?: boolean
   resizable?: boolean
   minWidth?: number
@@ -66,6 +74,7 @@ const props = withDefaults(defineProps<{
   initialCenterY: false,
   bottomInset: 10,
   initialCollapsed: false,
+  closable: false,
   draggable: true,
   resizable: true,
   light: false,
@@ -73,6 +82,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:collapsed': [value: boolean]
+  close: []
 }>()
 
 const cardRef = ref<HTMLElement | null>(null)
@@ -176,14 +186,35 @@ function clampPosition(x: number, y: number) {
   }
 }
 
-function updateRelativePosition() {
-  const { width, height } = getCardSize()
+function updateRelativePosition(cardSize = getCardSize()) {
+  const { width, height } = cardSize
   const bounds = getPositionBounds(width, height)
   const rangeX = bounds.maxX - bounds.minX
   const rangeY = bounds.maxY - bounds.minY
   if (rangeX > 0) relativePosition.x = Math.max(0, Math.min(1, (position.x - bounds.minX) / rangeX))
   if (rangeY > 0) relativePosition.y = Math.max(0, Math.min(1, (position.y - bounds.minY) / rangeY))
 }
+
+/** Optional layout coordination for pages that contain several floating cards. */
+function getBounds(): { x: number; y: number; width: number; height: number } | null {
+  const rect = cardRef.value?.getBoundingClientRect()
+  return rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null
+}
+
+/** Left takes precedence over right; omitted coordinates keep their current position. */
+function moveTo(target: { left?: number; top?: number; right?: number }) {
+  if (!cardRef.value || typeof window === 'undefined') return
+  // Page-level layout limits may cap an explicitly resized card in CSS.
+  const { width, height } = cardRef.value.getBoundingClientRect()
+  const bounds = getPositionBounds(width, height)
+  const x = target.left ?? (target.right === undefined ? position.x : window.innerWidth - width - target.right)
+  const y = target.top ?? position.y
+  position.x = Math.max(bounds.minX, Math.min(x, bounds.maxX))
+  position.y = Math.max(bounds.minY, Math.min(y, bounds.maxY))
+  updateRelativePosition({ width, height })
+}
+
+defineExpose({ getBounds, moveTo })
 
 function applyRelativePosition() {
   if (size.width) size.width = Math.min(size.width, Math.max(1, window.innerWidth - 20))
@@ -314,7 +345,10 @@ function endResize() {
 }
 
 onMounted(() => {
-  nextTick(setInitialPosition)
+  nextTick(() => {
+    setInitialPosition()
+    bringToFront()
+  })
   window.addEventListener('resize', handleViewportResize)
 })
 
@@ -497,6 +531,11 @@ onUnmounted(() => {
   line-height: 1;
   cursor: pointer;
   background: var(--feature-button-bg);
+}
+
+.feature-close-icon {
+  width: 1em;
+  height: 1em;
 }
 
 .feature-resize-handle {

@@ -298,7 +298,7 @@ import TideObservationPane from './TideObservationPane.vue'
 import TideDataPanel from './TideDataPanel.vue'
 import { SceneStroke, type StrokeStyle } from './scene-stroke'
 import { TidalForceField } from './tidal-forces'
-import { createEarthSurfaceMaterial, createEarthAtmosphereMaterial, type EarthUniforms } from './earth-material'
+import { createEarthSurfaceMaterial, createEarthAtmosphereMaterial, type EarthUniforms } from '@/components/common/astronomy/earth-material'
 
 import '@/styles/geo-page-template.css'
 

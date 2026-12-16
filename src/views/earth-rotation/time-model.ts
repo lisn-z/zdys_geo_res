@@ -2,6 +2,30 @@
 // 这是与可视化同步的简化太阳时模型，不含均时差、折射或真实节气时刻。
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
+const SHANGHAI_OFFSET_MS = 8 * HOUR_MS
+const DEG_TO_RAD = Math.PI / 180
+
+export function getShanghaiDate(utcMs: number): string {
+  return new Date(utcMs + SHANGHAI_OFFSET_MS).toISOString().slice(0, 10)
+}
+
+export function moveToShanghaiDate(utcMs: number, date: string, year: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !date.startsWith(`${year}-`)) return null
+  const midnight = Date.parse(`${date}T00:00:00+08:00`)
+  if (!Number.isFinite(midnight) || getShanghaiDate(midnight) !== date) return null
+  const currentMidnight = Date.parse(`${getShanghaiDate(utcMs)}T00:00:00+08:00`)
+  return midnight + (utcMs - currentMidnight)
+}
+
+export function getRotationAngleForUtcMs(utcMs: number): number {
+  const timeOfDayMs = ((utcMs % DAY_MS) + DAY_MS) % DAY_MS
+  // 地球自转角为 0 时，太阳位于格林尼治的正午子午面。
+  return (timeOfDayMs / DAY_MS - 0.5) * 2 * Math.PI
+}
+
+export function getUtcMsAtRotation(anchorUtcMs: number, rotationDelta: number): number {
+  return anchorUtcMs + Math.round(rotationDelta / (2 * Math.PI) * DAY_MS)
+}
 
 export function normalizeHours(hours: number): number {
   return ((hours % 24) + 24) % 24
@@ -21,15 +45,39 @@ export function formatHourDifference(hours: number): string {
 }
 
 export function getSolarTermDeclination(termIndex: number, tiltDegrees: number): number {
-  const longitude = (315 + termIndex * 15) * Math.PI / 180
-  return Math.asin(Math.sin(tiltDegrees * Math.PI / 180) * Math.sin(longitude)) * 180 / Math.PI
+  return getSolarDeclinationAtLongitude(315 + termIndex * 15, tiltDegrees)
 }
 
-export function getSimulationUtcMs(year: number, commonYearDay: number, rotationRadians: number): number {
-  // 表内 day 是平年日序。先还原月日，再映射到本年，避免闰年从三月起偏一天。
-  const monthDay = new Date(Date.UTC(2001, 0, commonYearDay))
-  const epoch = Date.UTC(year, monthDay.getUTCMonth(), monthDay.getUTCDate(), 12)
-  return epoch + rotationRadians / (2 * Math.PI) * DAY_MS
+function getSolarDeclinationAtLongitude(longitude: number, tiltDegrees: number): number {
+  return Math.asin(Math.sin(tiltDegrees * DEG_TO_RAD) * Math.sin(longitude * DEG_TO_RAD)) / DEG_TO_RAD
+}
+
+// USNO 教学精度太阳黄经近似式：https://aa.usno.navy.mil/faq/sun_approx
+function getSolarLongitude(utcMs: number): number {
+  const days = (utcMs - Date.UTC(2000, 0, 1, 12)) / DAY_MS
+  const anomaly = (357.529 + 0.98560028 * days) * DEG_TO_RAD
+  const longitude = 280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.020 * Math.sin(2 * anomaly)
+  return ((longitude % 360) + 360) % 360
+}
+
+export function getCalendarSolarDeclination(utcMs: number, tiltDegrees: number): number {
+  return getSolarDeclinationAtLongitude(getSolarLongitude(utcMs), tiltDegrees)
+}
+
+export function getSolarTermShanghaiDate(year: number, termIndex: number, approximateDay: number): string {
+  // 平年日序仅用于确定搜索区间，节气日期由当年太阳黄经求得。
+  const hint = new Date(Date.UTC(2001, 0, approximateDay))
+  const center = Date.UTC(year, hint.getUTCMonth(), hint.getUTCDate(), 12)
+  const target = (315 + termIndex * 15) % 360
+  let lower = center - 7 * DAY_MS
+  let upper = center + 7 * DAY_MS
+  while (upper - lower > 1000) {
+    const middle = (lower + upper) / 2
+    const difference = ((getSolarLongitude(middle) - target + 540) % 360) - 180
+    if (difference < 0) lower = middle
+    else upper = middle
+  }
+  return getShanghaiDate((lower + upper) / 2)
 }
 
 function dateLabel(year: number, month: number, day: number): string {
@@ -40,11 +88,33 @@ export function getSolarClock(utcMs: number, longitude: number) {
   // 保留 ±180°，两侧钟面相同而日期相差一天；不按短弧归一经度差。
   const localMs = utcMs + longitude / 15 * HOUR_MS
   const localDate = new Date(localMs)
-  const hour = normalizeHours(localMs / HOUR_MS)
+  const hour = (((localMs % DAY_MS) + DAY_MS) % DAY_MS) / HOUR_MS
   return {
     hour,
     time: formatClockHour(hour),
     date: dateLabel(localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()),
+  }
+}
+
+const THEORETICAL_ZONE_NUMERALS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
+
+export function getTheoreticalZoneClock(utcMs: number, longitude: number) {
+  // 理想时区每 15° 一区，以中央经线的地方时为区时，不采用城市法定时区或夏令时。
+  // 保留 ±180° 的东西侧：东、西十二区钟面一致，日期相差一天。
+  const wrappedLongitude = longitude % 360
+  const signedLongitude = wrappedLongitude > 180 ? wrappedLongitude - 360
+    : wrappedLongitude < -180 ? wrappedLongitude + 360 : wrappedLongitude
+  // 恰在两区分界经线上时，约定归入离 0° 更远的一侧；先取绝对值，保持东西对称。
+  const absoluteZoneIndex = Math.round(Math.abs(signedLongitude) / 15)
+  const zoneIndex = absoluteZoneIndex === 0 ? 0 : absoluteZoneIndex * (signedLongitude < 0 ? -1 : 1)
+  const centralMeridian = zoneIndex * 15
+  const zoneName = zoneIndex === 0 ? '中时区'
+    : `${zoneIndex > 0 ? '东' : '西'}${THEORETICAL_ZONE_NUMERALS[Math.abs(zoneIndex)]!}区`
+  return {
+    ...getSolarClock(utcMs, centralMeridian),
+    zoneName,
+    offsetMinutes: zoneIndex * 60,
+    centralMeridian,
   }
 }
 
@@ -72,8 +142,10 @@ export function getZonedClock(utcMs: number, timeZone: string) {
   const second = values.second!
   const asUtc = Date.UTC(year, month - 1, day, hour, minute, second)
   const offsetMinutes = Math.round((asUtc - Math.floor(utcMs / 1000) * 1000) / 60_000)
+  const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
   return {
-    time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+    time,
+    timeWithSeconds: `${time}:${String(second).padStart(2, '0')}`,
     date: dateLabel(year, month, day),
     offsetMinutes,
   }

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { createHazardHouse, createHazardTree } from './hazard-assets'
+import { createHazardHouse, createHazardTree } from '@/components/common/hazard-assets'
 import { createRainfall } from './rainfall'
 import { DEFAULT_PARAMS, getExperimentFrame, getExperimentActors, getActorImpact, flowHalfWidth, fanHalfWidth, slopeScale, type ExperimentFrame, type ExperimentParams } from './experiment'
 

@@ -5,22 +5,15 @@
  *   - output/styles/                  (src/styles/ 的复制)
  *   - output/hooks/                   (src/hooks/ 的复制)
  *   - output/components/              (src/components/ 的复制)
- *   - output/report.json              (JSON 报告)
+ *   - output/report.json、report-modified.json（生成报告）
  *
+ * 第一步只生成本地文件。检查通过后再手动运行 npm run copy-to-project。
  */
 
-import {
-  existsSync,
-  mkdirSync,
-  writeFileSync,
-  readFileSync,
-  statSync,
-  cpSync,
-  rmSync,
-  readdirSync,
-} from 'fs'
-import { join, dirname, basename } from 'path'
+import { existsSync, mkdirSync, readFileSync, statSync, readdirSync } from 'fs'
+import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { FileSync } from './sync-files.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -36,7 +29,7 @@ const OUTPUT_DIR = join(root, 'output')
 const GEO_DIR = join(OUTPUT_DIR, 'geo')
 const ASTRO_DIR = join(OUTPUT_DIR, 'astro')
 
-/** 不参与扫描的文件夹白名单 */
+/** 不参与扫描的文件夹 */
 const EXCLUDED_FOLDERS = ['skeleton', 'topo-builder', 'sunshine']
 
 // ======================== 工具函数 ========================
@@ -169,6 +162,7 @@ function createAstroContent(folderName, title = '地震') {
 // ======================== 主逻辑 ========================
 
 function main() {
+  const sync = new FileSync()
   // 1. 确保输出目录存在
   for (const dir of [OUTPUT_DIR, GEO_DIR, ASTRO_DIR]) {
     if (!existsSync(dir)) {
@@ -195,7 +189,7 @@ function main() {
     console.warn('⚠️  未找到包含 index.vue 的文件夹')
   }
 
-  console.log(`📂 发现 ${folders.length} 个组件文件夹: ${folders.join(', ')}`)
+  console.log(`📂 发现 ${folders.length} 个课件`)
 
   // 3. 构建文件夹→标题映射
   const titleMap = buildFolderTitleMap(ROUTES_FILE)
@@ -215,38 +209,24 @@ function main() {
   for (const folderName of folders) {
     const srcFolder = join(VIEWS_DIR, folderName)
 
-    // 目标路径
+    const before = sync.changes
     const geoFolder = join(GEO_DIR, folderName)
-
-    // 删除已存在的目标目录，整文件夹复制
-    if (existsSync(geoFolder)) {
-      rmSync(geoFolder, { recursive: true, force: true })
-    }
-    cpSync(srcFolder, geoFolder, { recursive: true })
-    console.log(`  ✅ 复制: ${srcFolder} → ${geoFolder}`)
-
-    // 如果目标目录没有 main.ts，用模板创建一个
-    const geoMainTsPath = join(geoFolder, 'main.ts')
-    if (!existsSync(geoMainTsPath)) {
-      writeFileSync(geoMainTsPath, MAIN_TS_CONTENT, 'utf-8')
-      console.log(`  ✅ 创建默认 main.ts: ${geoMainTsPath}`)
-    }
+    sync.mirror(srcFolder, geoFolder, { 'main.ts': MAIN_TS_CONTENT })
 
     // 创建 output/astro/<folder>.astro
     const folderKey = folderName.toLowerCase()
     const title = titleMap[folderKey] || '地震'
     const astroPath = join(ASTRO_DIR, `${folderName}.astro`)
-    writeFileSync(astroPath, createAstroContent(folderName, title), 'utf-8')
-    console.log(`  ✅ 创建: ${astroPath}`)
+    sync.write(astroPath, createAstroContent(folderName, title))
 
-    // 4e. 记录 index.vue 的最后修改时间
+    // 沿用 index.vue 的时间字段，修改状态同时覆盖子文件和 Astro 页面。
     const indexPath = join(srcFolder, 'index.vue')
     const stat = statSync(indexPath)
     const mtime = stat.mtime
     const pad = (n) => String(n).padStart(2, '0')
     const formattedTime = `${mtime.getFullYear()}-${pad(mtime.getMonth() + 1)}-${pad(mtime.getDate())} ${pad(mtime.getHours())}:${pad(mtime.getMinutes())}:${pad(mtime.getSeconds())}`
     const prevTimestamp = prevReport[folderName]?.lastModifiedTimestamp
-    const modified = prevTimestamp === undefined || stat.mtimeMs !== prevTimestamp
+    const modified = sync.changes !== before || stat.mtimeMs !== prevTimestamp
     report[folderName] = {
       name: title,
       modified,
@@ -255,56 +235,22 @@ function main() {
     }
   }
 
-  // 6. 复制 src/styles/ → output/styles/
-  const outputStylesDir = join(OUTPUT_DIR, 'styles')
-  if (existsSync(STYLES_DIR)) {
-    if (existsSync(outputStylesDir)) {
-      // 先删除已存在的
-      rmSync(outputStylesDir, { recursive: true, force: true })
-    }
-    cpSync(STYLES_DIR, outputStylesDir, { recursive: true })
-    console.log(`✅ 复制: ${STYLES_DIR} → ${outputStylesDir}`)
-  } else {
-    console.warn('⚠️  src/styles/ 目录不存在，跳过')
+  // 6. 同步公共文件
+  for (const [name, source] of [['styles', STYLES_DIR], ['hooks', HOOKS_DIR], ['components', COMPONENTS_DIR]]) {
+    if (existsSync(source)) sync.mirror(source, join(OUTPUT_DIR, name))
+    else console.warn(`⚠️  src/${name}/ 目录不存在，跳过`)
   }
+  console.log(`本地产物：${sync.summary}`)
 
-  // 7. 复制 src/hooks/ → output/hooks/
-  const outputHooksDir = join(OUTPUT_DIR, 'hooks')
-  if (existsSync(HOOKS_DIR)) {
-    if (existsSync(outputHooksDir)) {
-      rmSync(outputHooksDir, { recursive: true, force: true })
-    }
-    cpSync(HOOKS_DIR, outputHooksDir, { recursive: true })
-    console.log(`✅ 复制: ${HOOKS_DIR} → ${outputHooksDir}`)
-  } else {
-    console.warn('⚠️  src/hooks/ 目录不存在，跳过')
-  }
-
-  // 7.5 复制 src/components/ → output/components/
-  const outputComponentsDir = join(OUTPUT_DIR, 'components')
-  if (existsSync(COMPONENTS_DIR)) {
-    if (existsSync(outputComponentsDir)) {
-      rmSync(outputComponentsDir, { recursive: true, force: true })
-    }
-    cpSync(COMPONENTS_DIR, outputComponentsDir, { recursive: true })
-    console.log(`✅ 复制: ${COMPONENTS_DIR} → ${outputComponentsDir}`)
-  } else {
-    console.warn('⚠️  src/components/ 目录不存在，跳过')
-  }
-
-  // 8. 生成 report.json
-  writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf-8')
-  console.log(`✅ 生成报告: ${reportPath}`)
-
-  // 9. 生成修改报告（仅 modified 为 true 的条目）
+  // 7. 报告保持原格式。上次有改动、本次无改动时仍需清空修改清单。
+  sync.write(reportPath, JSON.stringify(report, null, 2))
   const modifiedEntries = Object.fromEntries(
     Object.entries(report).filter(([, entry]) => entry.modified)
   )
   const modifiedReportPath = join(OUTPUT_DIR, 'report-modified.json')
-  writeFileSync(modifiedReportPath, JSON.stringify(modifiedEntries, null, 2), 'utf-8')
-  console.log(`✅ 生成修改报告: ${modifiedReportPath}`)
-
-  console.log('\n🎉 全部完成！')
+  sync.write(modifiedReportPath, JSON.stringify(modifiedEntries, null, 2))
+  console.log(`变更课件 ${Object.keys(modifiedEntries).length} 个，详见 ${modifiedReportPath}`)
+  console.log('本地生成完成。检查 output 后，可单独运行 npm run copy-to-project。')
 }
 
 main()
