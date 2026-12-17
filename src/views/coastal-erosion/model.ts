@@ -40,8 +40,21 @@ export function coastX(z:number,e=0){
 export function footX(z:number,e:number){
   return coastX(z,e)-(e<CLIFF_FAILURE?scarDepth(z)*smooth(.13,CLIFF_FAILURE,e):0)
 }
-export function cliffTop(z:number){return 92+24*Math.sin(z*.003+1.6)+12*Math.sin(z*.012)+4*Math.sin(z*.075)}
-export function landHeight(x:number,z:number,e=0){const edge=coastX(z,e);return cliffTop(z)+13*Math.sin(x*.008)*Math.sin(z*.005)*smooth(0,180,edge-x)+Math.min(125,Math.max(0,edge-x)*.09)}
+export function cliffTop(z:number){
+  const ridge=92+24*Math.sin(z*.003+1.6)+12*Math.sin(z*.012)+4*Math.sin(z*.075)
+  return ridge+2.6*Math.sin(z*.108+Math.sin(z*.019))+1.25*Math.sin(z*.263)
+}
+// Inland hills share the same height function with camera collision and trees.
+// Finer clifftop undulations fade out inland, where the terrain grid is coarser.
+export function landHeight(x:number,z:number,e=0){
+  const d=Math.max(0,coastX(z,e)-x)
+  const folds=13*Math.sin(x*.008)*Math.sin(z*.005)+8*Math.sin(z*.019+x*.011)
+  const spine=1-Math.abs(.62*Math.sin(z*.0043+x*.0038)+.38*Math.sin(z*.0084-x*.005))
+  const crest=cliffTop(z)*(1-smooth(95,360,d))+(94+21*Math.cos(z*.003))*smooth(95,360,d)
+  return crest+folds*smooth(0,180,d)+Math.min(90,d*.095)
+    +smooth(75,660,d)*(38+103*spine*spine+38*Math.cos(z*.0057-x*.0071))
+    +smooth(640,2240,d)*(92+190*Math.sin(z*.0023+x*.0016)+42*Math.sin(z*.0084))
+}
 // A second weak zone in the mainland is backed by continuous rock. Its blind
 // cave can be compared with a through-arch on the narrow headland.
 export const CAVE_Z=144
@@ -54,7 +67,11 @@ export function cliffCaveDepth(y:number,z:number){
 export function cliffFace(y:number,z:number,e:number){
   const top=cliffTop(z),notch=(2+Math.min(e,1)*6)*Math.exp(-(((y-3.2)/5.4)**2))
   const overhang=e<CLIFF_FAILURE ? scarDepth(z)*smooth(.13,CLIFF_FAILURE,e)*smooth(4,18,y) : 0
-  return footX(z,e)+overhang-notch+2.1*Math.sin(z*.11+y*.027)+.8*Math.sin(z*.4+y*.7)-4*smooth(top-9,top,y)-cliffCaveDepth(y,z)
+  // Vertical joints divide the upper wall into irregular projecting ribs.
+  // The wave notch and cave mouth stay on the analytical contact profile.
+  const rib=2.7*Math.sin(z*.069+y*.021)+2.1*Math.sin(z*.17-y*.024)
+    -4.1*Math.pow(Math.abs(Math.sin(z*.104+.31*Math.sin(y*.04))),11)
+  return footX(z,e)+overhang-notch+rib*smooth(15,52,y)+2.1*Math.sin(z*.11+y*.027)+.8*Math.sin(z*.4+y*.7)-4*smooth(top-9,top,y)-cliffCaveDepth(y,z)
 }
 export function headWidth(x:number){return (44+7*Math.sin(x*.031)+3*Math.sin(x*.084))*(1-.68*smooth(135,235,x))}
 export function headTop(x:number,z:number){const edge=coastX(z),local=65+6*Math.sin(x*.014+.4)+3*Math.sin(z*.075+x*.017)+1.5*Math.sin(x*.13+z*.15),join=smooth(edge-12,edge+165,x);return landHeight(x,z)*(1-join)+local*join-1.2*(1-smooth(edge-18,edge+3,x))}

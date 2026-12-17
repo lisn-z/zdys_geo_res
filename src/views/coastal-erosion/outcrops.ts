@@ -16,19 +16,29 @@ export function stackAnchor(index:number):[number,number,number]{
 type Solid=(x:number,y:number,z:number)=>number
 export function pillar(s:Stack,x:number,y:number,z:number){
   const t=Math.max(0,y/s.height),u=x-s.x-s.lean*t,v=(z-s.z-2.3*Math.sin(t*4))/s.aspect
-  const edge=s.base*(1-.38*t-.52*smooth(.65,1.08,t))-4.5*Math.exp(-(((y-1)/5)**2))
-  const fracture=2.2*Math.sin(u*.37+v*.19)+1.5*Math.sin(v*.67+y*.11)+.85*Math.sin(y*.76+x*.23)
-  return Math.min(y+40,s.height-y,edge+fracture-Math.sqrt(u*u+v*v))
+  const left=s.lean<0
+  const edge=s.base*(1-.21*t-.24*smooth(.52,.96,t))-4.5*Math.exp(-(((y-1)/5)**2))
+  // The first stack retains a broken cap. A steeper joint slices across
+  // the second. Both remain continuous solids down to the seabed.
+  const seam=1.35*Math.sin(u*.34+v*.15+y*.023)+1.1*Math.cos(v*.47-y*.036)
+  const bedding=.9*Math.sin(y*.41+v*.04)+.56*Math.sin(y*1.13+x*.16)
+  const facets=Math.max(Math.abs(u)*.97,Math.abs(v)*.94,Math.abs(.69*u+.67*v),Math.abs(.71*u-.67*v))
+  const crown=left?Math.max(0,.82*u-.45*v-1.9,-.47*u-3.):Math.max(0,-1.34*u+.74*v,1.25*u-.4*v-2.)
+  const joint=left?Math.abs(u+.21*v-4.-t*1.6):Math.abs(v-.18*u+3.-t*2.7)
+  const rim=1-smooth(.7,2.6,joint)
+  const height=s.height-y-crown+Math.min(0,seam)-rim*(left?8:4)
+  return Math.min(y+40,height,edge+seam+bedding-facets-rim*3.-(left?4.6:2.8)*smooth(.82,1.02,t))
 }
 export function archRock(x:number,y:number,z:number){
   const u=(x-65)*.88-(z-350)*.475,v=(x-65)*.475+(z-350)*.88
   const ridge=5*Math.sin(u*.064)+2.4*Math.sin(u*.12+y*.036)
   const width=27+5*Math.cos(u*.078)+7*smooth(35,150,-u)
-  const rough=1.8*Math.sin(u*.25+y*.031)+1.2*Math.sin(y*.53+v*.1)+.62*Math.sin(u*.66+y*.79)
+  const rough=1.75*Math.sin(u*.25+y*.031)+.83*Math.sin(y*.53+v*.1)+.45*Math.sin(u*.66+y*.79)
+    +smooth(8,35,y)*(1.8*Math.sin(u*.11+v*.06)-4*Math.pow(Math.abs(Math.sin(u*.093+.007*y)),10))
   const top=73+7*Math.sin(.049*u+.5)+3*Math.sin(.16*v+.14*u)-.009*v*v+24*smooth(66,166,-u)-17*smooth(37,90,u)
   const tip=1-Math.pow((u-58)/41,2)-Math.pow((v-ridge)/36,2)
   const shell=Math.min(y+37,top-y+rough,206+u,width-Math.abs(v-ridge)+rough-4*Math.exp(-(((y-2)/4.8)**2)),u>58?tip*17+rough:90)
-  const arch=(u+2.8*Math.sin(y*.16)+.1*v)/47,vertical=(y-4+1.5*Math.sin(v*.22))/41
+  const arch=(u+2.8*Math.sin(y*.16)+.1*v)/47,vertical=(y-4+1.5*Math.sin(v*.22)+1.5*Math.sin(u*.22))/41
   return Math.min(shell,(arch*arch+vertical*vertical-1)*20+.6*rough)
 }
 export function outcropField(x:number,y:number,z:number){

@@ -27,7 +27,9 @@ export function createScene(host:HTMLElement,lesson:Lesson,select:(id:string)=>v
  const fill=new THREE.DirectionalLight('#b4cbd8',.6);fill.position.set(300,250,-100);const hemi=new THREE.HemisphereLight('#c4d8e1','#797455',1.5);scene.add(sun,sun.target,fill,hemi)
  const landscape=lesson.create(renderer,invalidateLandscape),sky=createDesertSky(sunDirection,lesson.id==='karst-evolution',balanced);scene.add(landscape.root,sky.root)
  const stillFrame=balanced&&landscape.stillFrame?createStillFrame(renderer,scene,camera,sky.root,landscape.stillFrame):undefined;if(balanced)renderer.info.autoReset=false
- let state:State={progress:0,conditions:{...lesson.defaults},labels:true,rain:false,section:false,active:true},raf=0,last=0,time=0,dead=false,dirty=true,lastLabels=0,lastShadow=0,lastProgress=-1,lastSection=false,roaming=false,yaw=0,pitch=0,drag:{id:number;x:number;y:number}|null=null
+ // With automatic shadow updates disabled, the first draw must allocate the
+ // PCF map even if the first animation timestamp falls inside the throttle interval.
+ let state:State={progress:0,conditions:{...lesson.defaults},labels:true,rain:false,section:false,active:true},raf=0,last=0,time=0,dead=false,dirty=true,lastLabels=0,lastShadow=-Infinity,lastProgress=-1,lastSection=false,roaming=false,yaw=0,pitch=0,drag:{id:number;x:number;y:number}|null=null
  let interactiveUntil=0,interacting=false,effectsUntil=0,suspended=false,suspendedAt=0,labelsDirty=true,settingsSection:boolean|undefined,shadowDirty=true,lastEvent:number|undefined,totalFrames=0,totalShadows=0
  function invalidateLandscape(){if(!loop)return;shadowDirty=true;stillFrame?.invalidate();requestRender()}
  function requestRender(){labelsDirty=true;loop?.invalidate()}

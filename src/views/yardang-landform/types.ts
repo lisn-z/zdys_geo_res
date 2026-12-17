@@ -18,7 +18,6 @@ export interface SceneState {
   windVisible: boolean
   labelsVisible: boolean
   sectionVisible: boolean
-  panelOpen: boolean
   active: boolean
   playing: boolean
   speed: number

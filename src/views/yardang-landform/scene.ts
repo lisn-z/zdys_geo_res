@@ -38,7 +38,7 @@ export function createYardangScene(host: HTMLElement, onFlightMode: (enabled: bo
   const genesis = createGenesisEffects(surfaceHeight); scene.add(genesis.root)
   const wind = createWind(surfaceHeight); scene.add(wind.root)
   const processes = createProcesses(terrain.surfaceHeight, terrain.weathering)
-  let state: SceneState = { progress: .88, conditions: { ...DEFAULTS }, windVisible: true, labelsVisible: true, sectionVisible: false, panelOpen: true, active: true, playing: false, speed: 1, focus: null }
+  let state: SceneState = { progress: .88, conditions: { ...DEFAULTS }, windVisible: true, labelsVisible: true, sectionVisible: false, active: true, playing: false, speed: 1, focus: null }
   terrain.update(state.progress, state.conditions, false, true); renderer.shadowMap.needsUpdate = true
   let disposed = false, raf = 0, lastTime = 0, lastTerrain = 0, exploring = false, flying = false, yaw = 0, pitch = 0
   let looking: { id: number; x: number; y: number } | null = null
@@ -76,9 +76,9 @@ export function createYardangScene(host: HTMLElement, onFlightMode: (enabled: bo
     renderer.getSize(rendererSize)
     if (rendererSize.x !== w || rendererSize.y !== h) renderer.setSize(w, h, false)
     camera.aspect = w / h
-    // Keep the same renderer, scene and camera across every window resize.
+    // 宽屏构图只随视口和观察模式变化，浮层展开或收起不移动地貌。
     if (exploring) camera.clearViewOffset()
-    else camera.setViewOffset(w, h, state.focus === 'weathering' ? 0 : state.panelOpen ? 140 * THREE.MathUtils.smoothstep(w, 720, 960) : 0, -h * .02, w, h)
+    else camera.setViewOffset(w, h, state.focus === 'weathering' ? 0 : 140 * THREE.MathUtils.smoothstep(w, 880, 960), -h * .02, w, h)
     camera.updateProjectionMatrix(); if (state.active) renderer.render(scene, camera)
   }
   const observer = new ResizeObserver(resize); observer.observe(host)
@@ -245,7 +245,19 @@ export function createYardangScene(host: HTMLElement, onFlightMode: (enabled: bo
     update(next) {
       const weatheringChanged = (next.focus === 'weathering') !== (state.focus === 'weathering')
       if (weatheringChanged && state.focus === 'weathering') { processes.reset(); renderer.shadowMap.needsUpdate = true }
-      const wasActive = state.active, panelChanged = weatheringChanged || state.panelOpen !== next.panelOpen, paramChanged = JSON.stringify(state.conditions) !== JSON.stringify(next.conditions); if (!next.focus && next.progress < .01 && (!state.playing && next.playing)) { followStages = true; formationStage = -1 } state = { ...next, conditions: { ...next.conditions } }; controls.enabled = state.active && !exploring; if (!state.active) { clearInput(); cancelAnimationFrame(raf) } else if (!wasActive) { lastTime = 0; raf = requestAnimationFrame(frame) } if (!state.active || !state.labelsVisible) annotations.hide(); if (paramChanged) { formationCollapse = false; formationCollapseTried = false; collapseAge = 0; terrain.update(state.progress, state.conditions, state.sectionVisible); lastTerrain = 0 } if (panelChanged) resize()
+      const wasActive = state.active
+      const paramChanged = JSON.stringify(state.conditions) !== JSON.stringify(next.conditions)
+      if (!next.focus && next.progress < .01 && !state.playing && next.playing) { followStages = true; formationStage = -1 }
+      state = { ...next, conditions: { ...next.conditions } }
+      controls.enabled = state.active && !exploring
+      if (!state.active) { clearInput(); cancelAnimationFrame(raf) }
+      else if (!wasActive) { lastTime = 0; raf = requestAnimationFrame(frame) }
+      if (!state.active || !state.labelsVisible) annotations.hide()
+      if (paramChanged) {
+        formationCollapse = false; formationCollapseTried = false; collapseAge = 0
+        terrain.update(state.progress, state.conditions, state.sectionVisible); lastTerrain = 0
+      }
+      if (weatheringChanged) resize()
     },
     fly, visitStage,
     inspect(process) { thermalStep = -1; processes.reset(); terrain.breakaway.end(); terrain.runoff.end(); cameraFlight = null; inspectionTarget = null; exploring = false; flying = false; onFlightMode(false); clearInput(); controls.enabled = state.active; pendingInspection = process; processState(process, 'preparing'); inspectionReadyAt = performance.now() + 240; renderer.shadowMap.needsUpdate = true; resize() },

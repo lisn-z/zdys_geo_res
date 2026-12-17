@@ -87,17 +87,35 @@ export function branch(x: number, z: number, side: number) {
   const px = ax + dx * t, pz = az + dz * t
   return { t, along, endZ:bz, d: Math.hypot(x - px, z - pz), x: px, z: pz, base: mix(side < 0 ? 1300 : 1160, floor(bz) - 45, t) }
 }
+// Wind-cut buttresses on the flanks and a second range beyond the watershed.
+// The centre of every cirque, the trunk, and all lake beds keep their analytic profiles.
+function highRange(x:number,z:number,d:number) {
+  const outer=smooth(2550,5200,Math.max(Math.abs(x),-z-2300,z-1500))
+  const rock=smooth(540,1340,d)
+  if(outer+rock===0)return 0
+  const u=x+510*(noise(x/1020,z/810)-.5)+135*(noise(x/320,z/330)-.5)
+  const v=z+330*(noise(z/730,x/860)-.5)
+  const rib=1-Math.abs(noise(u/600,v/950)*2-1)
+  const crag=1-Math.abs(noise(u/210+15,v/370)*2-1)
+  const crown=1-Math.abs(noise((u+.43*v)/2100,v/1680)*2-1)
+  const folds=(rib-.45)*290+(crag-.48)*118+(noise(u/90,v/130)-.5)*82
+  const range=215+1130*crown*crown+380*rib*crag
+  return rock*folds+outer*(range+folds*.56)
+}
 /** One continuous bed; ice, labels, debris, cross sections and collisions all sample it. */
 export function bedPair(x: number, z: number): [number, number, number] {
   let mountain = 0
   for (const [px,pz,h,rx,rz] of peaks) {
+    if(Math.abs(x-px)>rx*1.09||Math.abs(z-pz)>rz*1.09)continue
     const r = Math.hypot((x-px)/rx,(z-pz)/rz)
     const jag = .92 + .15 * noise(x / 210 + px, z / 270 + pz)
     mountain = Math.max(mountain, h * Math.pow(Math.max(0, 1 - r * jag), .83))
   }
   const rough = (fbm(x / 270, z / 270) - .48) * 170 + (noise(x / 34, z / 34) - .5) * 17
-  const base = floor(z) + 140 + mountain + rough
   const d = Math.abs(x - center(z)),lower=1-smooth(1850,2550,z)
+  const relief=highRange(x,z,d)
+  const base = floor(z) + 140 + mountain + rough + relief
+  if(Math.abs(x)>2180||z< -5800||z>2550)return [base,base,0]
   const initialChannel=smooth(-3440,-3100,z)*lower,finalChannel=smooth(-3360,-3020,z)*lower
   const initialFloor=floor(z)+80+(SOURCE.base+190-floor(SOURCE.z)-80)*(1-smooth(SOURCE.z,-2700,z))
   let initial = mix(base, smoothCut(base, initialFloor + 1250 * Math.pow(d / 850, 1.05) + rough * .25,100), initialChannel)
@@ -107,13 +125,14 @@ export function bedPair(x: number, z: number): [number, number, number] {
   const lip=190*Math.exp(-Math.pow((z+2740)/180,2))*(1-smooth(450,720,d))
   // A broad floor rolls gradually into the steep valley sides. The old high
   // exponent plus hard minimum produced flat walls meeting the floor at a crease.
-  const trough=floor(z)-65+lip+960*Math.pow(d/800,3.1)+rough*(.035+.42*smooth(300,900,d))
+  const shoulder=smooth(368,770,d)
+  const trough=floor(z)-65+lip+960*Math.pow(d/800,3.1)+rough*(.035+1.56*shoulder)+relief*shoulder*.52
   let final = mix(base, smoothCut(base,trough,145), finalChannel)
   for (const c of cirques) {
     const r = Math.hypot((x-c.x)/c.rx,(z-c.z)/c.rz)
     if(r<1.5){
       initial=smoothCut(initial,c.base+190+900*Math.pow(r,1.9)+rough*.09,40)
-      final=smoothCut(final,c.base+65*r*r+1500*Math.pow(smooth(.46,1.25,r),1.7)+rough*.045,75)
+      final=smoothCut(final,c.base+65*r*r+1500*Math.pow(smooth(.46,1.25,r),1.7)+rough*(.045+1.56*smooth(.68,1.12,r)),75)
     }
   }
   for (const side of [-1,1]) {
@@ -178,6 +197,12 @@ export function sheetHeight(x:number,z:number,s:State,bed=bedHeight(x,z,s)){
     const envelope=trunkProfile(z,s)-a*(d/width)**2
     const contact=(1-smooth(snout-650,snout,z))*(1-smooth(width-95,width,d))
     h=bed-2+Math.max(0,envelope-bed+2)*contact
+    // A thick tongue bridges the overdeepening upstream of the end moraine.
+    // Blend back to the actual bed at the margins and the last metres of ice.
+    const bridge=smooth(1000,1210,z)*smooth(1430,1485,snout)
+      *(1-smooth(snout-99,snout,z))*(1-smooth(175,305,d))
+    const sill=35+145*(1-s.erosion)
+    h+=Math.max(0,envelope-(a-sill)*(1-contact)-h)*bridge
   }
   for(const side of [-1,1]){
     const b=branch(x,z,side),advance=1.26*smooth(.12,.62,q),w=260*(1-.58*smooth(.65,1,b.t))

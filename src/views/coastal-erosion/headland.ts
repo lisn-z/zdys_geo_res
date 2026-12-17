@@ -14,10 +14,11 @@ export function createHeadlandField(material:THREE.Material){
   const base=new Float32Array(count),top=new Float32Array(count),side=new Float32Array(count),dx2=new Float32Array(count),shape=new Float32Array(count),cut=new Float32Array(count)
   const xs=Array.from({length:n},(_,i)=>center.x+scale.x*(i/n*2-1)),ys=Array.from({length:n},(_,i)=>center.y+scale.y*(i/n*2-1)),zs=Array.from({length:n},(_,i)=>scale.z*(i/n*2-1))
   const notch=ys.map(y=>Math.exp(-(((y-2.3)/4.8)**2))),dy2=ys.map(y=>(y-3)**2),wear=xs.map(roofWear),headC=xs.map(headCenter)
+  const elevations=zs.map(z=>xs.map(x=>headTop(x,z))),widths=xs.map(headWidth)
   for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const id=i+j*n+k*n*n,x=xs[i]!,y=ys[j]!,z=zs[k]!
     base[id]=Math.min(x+420,224-x,y+23,(224-x)*.8+5-Math.abs(z-headC[i]!)*.45)
-    top[id]=headTop(x,z)-y;side[id]=headWidth(x)-Math.abs(z-headC[i]!)+1.25*Math.sin(x*.21+y*.29)*Math.sin(z*.19)+.65*Math.sin(z*.63+y*.52)
+    top[id]=elevations[k]![i]!-y;side[id]=widths[i]!-Math.abs(z-headC[i]!)+1.25*Math.sin(x*.21+y*.29)*Math.sin(z*.19)+.65*Math.sin(z*.63+y*.52)
     dx2[id]=(x-128-3*Math.sin(z*.05))**2;shape[id]=caveShape(x,y,z);cut[id]=roofCut(x,y,z)
   }
   const basalLoss=ys.flatMap(y=>xs.map(x=>stackWear(x,y,STACK_FAILURE)))
@@ -52,16 +53,21 @@ export function createHeadlandField(material:THREE.Material){
       if(roofCut(p.x,p.y,p.z)<1||rockField(p.x,p.y,p.z,COLLAPSE,false)<.4||sites.some(s=>s.distanceTo(p)<14))continue
       sites.push(p)
     }
+    // Roof cuts are bounded in world space. Include several extra cells on all
+    // sides for marching-cube interpolation and the finite-difference normals.
     const nearest=new Float32Array(count),second=new Float32Array(count),owner=new Uint8Array(count)
-    for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const lo=xs.findIndex(x=>x>28),hi=xs.findIndex(x=>x>226),fy=ys.findIndex(y=>y> -9),ty=ys.findIndex(y=>y>99)
+    const fz=zs.findIndex(z=>z> -76),tz=zs.findIndex(z=>z>76)
+    for(let k=fz;k<tz;k++)for(let j=fy;j<ty;j++)for(let i=lo;i<hi;i++){
       const id=i+j*n+k*n*n;let first=Infinity,next=Infinity,who=0
       for(let s=0;s<sites.length;s++){const p=sites[s]!,d=(xs[i]!-p.x)**2+(ys[j]!-p.y)**2+(zs[k]!-p.z)**2;if(d<first){next=first;first=d;who=s}else if(d<next)next=d}
       nearest[id]=first;second[id]=next;owner[id]=who
     }
     const fragments:{geometry:THREE.BufferGeometry;origin:THREE.Vector3;seed:THREE.Vector3}[]=[]
+    mesh.field.fill(-100)
     for(let s=0;s<sites.length;s++){
       const p=sites[s]!
-      for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      for(let k=fz;k<tz;k++)for(let j=fy;j<ty;j++)for(let i=lo;i<hi;i++){
         const id=i+j*n+k*n*n,d=(xs[i]!-p.x)**2+(ys[j]!-p.y)**2+(zs[k]!-p.z)**2
         mesh.field[id]=Math.min(roof[id]!,(owner[id]===s?second[id]!-d:nearest[id]!-d)/40)
       }

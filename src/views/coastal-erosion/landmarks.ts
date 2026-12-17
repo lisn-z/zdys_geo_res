@@ -35,7 +35,7 @@ export function landmarkView(landmark:Landmark,side=1){
   const target:[number,number,number]=[...landmark.point]
   let offset:[number,number,number],focus:Focus|undefined
   switch(landmark.id){
-    case 'cliffCave':target[0]-=12;offset=[147,25,16];break
+    case 'cliffCave':target[0]-=12;offset=[143,27,43];break
     case 'archRock':target[1]=33;offset=[121,35,231];break
     case 'twinStacks':target.splice(0,3,263,28,192);offset=[150,57,133];break
     case 'cliff':offset=[205,45,140];focus='cliff';break

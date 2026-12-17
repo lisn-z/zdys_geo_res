@@ -1,0 +1,241 @@
+.lab-page.river-lab {
+  --l-accent:#a9deff; --l-line:#c8dff232; --l-ink:#f5eedc;
+  --pin:#ffeed1;
+  background:#a7d4d5;
+}
+.lab-page.river-lab .lab-shade {
+  background: radial-gradient(ellipse 740px 420px at 4% 1%, #10334586, transparent),
+    linear-gradient(180deg,#0e3a4a25, transparent 28%,transparent 79%,#192e2b47)!important;
+}
+.river-lab .l-brand {text-shadow:0 1px 4px #142e38ba,0 2px 15px #13343e9a}
+.river-lab .l-glass,.river-lab .floating-feature-card {background:#172e40f4; border-color:#ddf6dc38;backdrop-filter:none}
+.river-lab .lab-scene {isolation:isolate;contain:paint}
+.river-lab .lab-story {width:min(330px,28vw);top:136px;max-height:calc(100dvh - 345px);text-shadow:none}
+.river-lab .rv-reading {padding:15px 17px}
+.river-lab .lab-story .l-eyebrow {font-size:11px;color:#526e87}
+.river-lab .lab-story .l-eyebrow b {color:#255880}
+.river-lab .lab-story .l-eyebrow i {background:#9fbfd9}
+.river-lab .rv-reading h2 {color:#183852;font-weight:600}
+.river-lab .rv-reading p {border:none;border-top:1px solid #18496926;background:none;color:#203c56;backdrop-filter:none;border-radius:0;padding:9px 0 0;line-height:1.7;margin-top:10px}
+.river-lab .lab-story h2 {line-height:1.36;font-size:clamp(20px,1.52vw,25px);letter-spacing:1px}
+.river-lab .l-detail-button {background:#f4f9fffa;color:#18476a;border-color:#f8fcffbd;font-size:12px}
+.river-lab .l-detail-button:hover,.river-lab .l-detail-button[aria-pressed=true] {background:#c7e2f8;color:#133b5c}
+.rv-overlay {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.river-lab .water {--pin:#95ebff}
+.river-lab .cut {--pin:#ff9876}
+.river-lab .fill {--pin:#ffce60}
+.river-lab .use {--pin:#b9eb9b}
+.river-lab .rv-tag {
+  position:absolute;transform:translate(-50%,-50%);width:max-content;
+  padding:6px 9px;line-height:1.2;border-radius:6px;
+  color:#fdf4e0;font-size:14px;background:#142638ed;box-shadow:0 2px 7px #11252440;
+  border:1px solid #f3e7cb5c;border-left:2px solid var(--pin);
+}
+.river-lab button.rv-tag {pointer-events:auto}
+.river-lab button.rv-tag:hover {background:#244562;color:white;border-color:var(--pin)}
+.rv-transect {fill:none;stroke:#fff9dc;stroke-width:2;stroke-dasharray:6 4;filter:drop-shadow(0 1px 1px #1e373b)}
+.rv-arrow {fill:none;stroke-linejoin:round;stroke-linecap:round}
+.river-lab .rv-section {
+  border-radius:14px;padding:12px 13px;margin-top:12px;text-shadow:none;
+  --pin:#315578;--river-cut:#df684b;--river-fill:#f1b537;--river-water:#2583bd;
+}
+.rv-section header,.rv-legend {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.rv-section header small {color:#566f82;font-size:11px}
+.rv-section>svg {display:block;width:100%;margin:8px 0;border-radius:7px;background:#eaf3fb}
+.rv-section text {fill:#1a4467;font-size:12px}
+.river-lab .rv-section .cut {--pin:var(--river-cut)}
+.river-lab .rv-section .fill {--pin:var(--river-fill)}
+.river-lab .rv-section .water {--pin:var(--river-water)}
+.river-lab .rv-section .rv-legend {flex-wrap:wrap}
+.rv-legend>span {display:inline-flex;align-items:center;gap:6px}
+.rv-legend>span[class]::before {content:"";width:8px;height:8px;background:var(--pin);border-radius:50%}
+.rv-key {position:absolute;bottom:148px;left:50%;transform:translateX(-50%);border-radius:8px;padding:12px 16px;gap:18px;pointer-events:none}
+@media(max-height:875px) {
+  .river-lab .lab-story {top:107px;max-height:calc(100dvh - 301px);width:min(320px,28vw)}
+  .river-lab .rv-reading {padding:11px 14px}
+  .river-lab .lab-story p {padding:7px 0 0;font-size:15px;margin-top:8px}
+  .river-lab .lab-story h2 {margin-top:6px;font-size:20px}
+  .river-lab .l-detail-button{min-height:33px;height:33px;padding:6px 9px;margin-top:8px}
+  .river-lab .rv-section {margin-top:8px;padding:10px}
+  .river-lab .rv-section svg {height:clamp(66px,12vh,108px)}
+
+  .river-lab .l-brand img{width:140px}
+}
+@media(max-width:1150px) {
+  .river-lab .lab-control{width:277px}
+  .river-lab .lab-story {width:265px}
+  .river-lab .lab-story p {font-size:14px}
+
+  .rv-key{left:auto;right:30px;transform:none;bottom:139px}
+}
+@media(max-width:970px) {
+  .rv-key{display:none}
+  .river-lab .l-brand h1{font-size:21px}
+  .river-lab .l-brand img{width:100px}
+  .river-lab .l-stops small{display:none}
+  .river-lab .l-legend,.river-lab .l-stops button {font-size:10px}
+}
+@media(max-width:720px) {
+  .river-lab .rv-tag {font-size:12px;padding:5px 7px}
+  .river-lab .l-brand img,.river-lab .l-brand p,.river-lab .l-detail-button svg{display:none}
+  .river-lab .l-brand>div{border:none;padding:0}
+  .river-lab .l-brand span{max-width:none}
+  .river-lab .l-brand h1{font-size:17px;letter-spacing:.5px}
+  .river-lab .lab-story{top:68px;left:13px;width:calc(100% - 26px);max-height:44dvh;overflow:auto;pointer-events:auto}
+  .river-lab .lab-story h2{font-size:17px;margin:0}
+  .river-lab .lab-story p{font-size:13px;line-height:1.5;padding:6px 0 0}
+  .river-lab .l-detail-button{font-size:11px}
+  .river-lab .l-eyebrow{display:none}
+  .river-lab .lab-views{bottom:124px}
+  .river-lab .lab-views button{font-size:11px}
+  .river-lab .l-stops{gap:3px}
+  .river-lab .l-stops button{font-size:10px}
+  .river-lab .l-track-copy>span:last-child{display:none}
+  .river-lab .rv-section svg{height:72px}
+}
+@media(max-width:430px) {
+
+  .river-lab .l-track input {margin:0}
+  .river-lab .lab-views svg{display:none}
+}
+@media(max-height:720px) and (min-width:721px) {
+  .river-lab .lab-story {pointer-events:auto;max-height:calc(100dvh - 282px);top:90px}
+  .river-lab .l-brand p,.river-lab .l-eyebrow{display:none}
+  .river-lab .lab-story p{line-height:1.5;font-size:14px}
+  .river-lab .l-brand img{height:45px}
+}
+
+/* Map guide and media controls use a pale, nearly opaque surface so that
+   contours and white water behind the text don't interfere with reading. */
+.river-lab .lab-control.floating-feature-card,.river-lab .lab-footer,.river-lab .rv-section.l-glass,
+.river-lab .rv-key.l-glass,.river-lab .lab-dialog,.river-lab .rv-reading,
+.river-lab .l-actions button.l-glass,.river-lab .lab-views.l-glass {
+  color:#203c56;background:linear-gradient(120deg,#fffefd,#f1f7fc);
+  border:1px solid #ffffffcf;border-radius:18px;box-shadow:0 8px 28px #0a2a3930,0 2px 6px #0a2a3915;
+  backdrop-filter:none;
+}
+.river-lab .l-actions button.l-glass,.river-lab .lab-views.l-glass {border-radius:12px;color:#225984}
+.river-lab .l-actions button.l-glass[aria-expanded=true] {background:#e3f1fb}
+.river-lab .l-actions button.l-glass:hover,.river-lab .lab-views button:hover {background:#dfedfa;color:#173d60}
+.river-lab :is(.l-actions,.lab-story,.lab-views) button:focus-visible {outline-color:#25699d}
+@media(max-height:875px),(max-width:720px){
+  .river-lab .rv-reading {padding:9px 13px;border-radius:14px}
+}
+.river-lab .rv-key.l-glass {border-radius:10px;padding:11px 14px}
+.river-lab .rv-key .water {--pin:#2583bd}
+.river-lab .rv-key .cut {--pin:#df684b}
+.river-lab .rv-key .fill {--pin:#eaa92e}
+.river-lab .lab-dialog::backdrop {background:#102f48aa}
+.river-lab .l-dialog-inner header small {color:#536f87}
+.river-lab .l-dialog-inner header button {color:#225984;background:#e2eff9}
+.river-lab .l-dialog-inner header button:hover {color:#173d60;background:#c7e2f8}
+.river-lab .l-dialog-copy {color:#3e586d}
+.river-lab .l-dialog-copy h3 {font-size:16px;color:#20577d}
+.river-lab .l-callout {background:#e3f1fc;border-color:#367eb2;color:#23415c}
+.river-lab .lab-control {width:308px;height:min(670px,calc(100dvh - 230px))}
+.river-lab .lab-control:has(.rv-control){height:min(711px,calc(100dvh - 230px))}
+.river-lab .lab-control:has(.rv-uses){height:min(561px,calc(100dvh - 230px))}
+.river-lab .lab-control.collapsed {min-height:0;height:auto}
+.river-lab .lab-control .feature-card-head {border:0;padding:14px 17px 11px;min-height:54px;background:none}
+.river-lab .feature-card-title-line {display:flex;gap:10px;align-items:center;color:#2b6f9d}
+.river-lab .feature-card-title-label {font-size:18px;letter-spacing:1px;color:#183852;font-family:serif;font-weight:bold}
+.river-lab .lab-control .collapse-btn {color:#375c78;background:#e8f1f8;border:none}
+.river-lab .lab-control .feature-resize-handle{--feature-title:#49718f;--feature-button-bg:transparent;--feature-button-border:transparent}
+.river-lab .lab-control .feature-card-content {padding:0;min-height:0;margin-bottom:34px;scrollbar-color:#92aabd77 transparent}
+.river-lab .l-control-body {padding:1px 15px 2px;display:flex;flex-direction:column}
+.river-lab .rv-tabs {border-radius:10px;background:#e2edf5;padding:4px;display:flex;gap:3px}
+.river-lab .rv-tabs button {flex:1;padding:7px 0;font-size:14px;color:#526b82;line-height:1.45;border-radius:8px}
+.river-lab .rv-tabs button[aria-pressed=true]{background:#fff;color:#245980;font-weight:600;box-shadow:0 2px 5px #234a3e19}
+.river-lab .rv-route {display:grid;gap:2px;padding:9px 0 10px}
+.rv-tip {font-size:12px;color:#305f86;background:#deeffa;margin:2px 0 7px;padding:7px 10px;border-radius:7px}
+.river-lab .rv-route:has(.rv-tip) .rv-control{padding:2px 0}
+.river-lab .rv-route:has(.rv-tip) .rv-list button{min-height:28px;padding-top:3px;padding-bottom:3px}
+.river-lab .rv-list {display:grid;position:relative;gap:2px}
+.rv-list:before {content:"";position:absolute;top:17px;bottom:16px;left:19px;border-left:1px dashed #a1baca}
+.river-lab .rv-list button,.river-lab .rv-route .rv-snow,.river-lab .rv-uses>button {
+  position:relative;display:flex;gap:10px;padding:6px 10px;min-height:39px;
+  justify-content:flex-start;border-radius:9px;font-size:14px;color:#233f56;line-height:1.5;text-align:left;
+}
+.river-lab .rv-route button:hover,.river-lab .rv-tabs button:hover {background:#daeafa;color:#224f74}
+.river-lab .rv-list button small,.rv-uses small {
+  font:600 11px Georgia,serif;color:#466888;background:#e3edf6;border-radius:50%;width:20px;height:20px;
+  display:grid;place-items:center;flex-shrink:0
+}
+.river-lab .rv-route button>span {margin-left:auto;font-size:11px;color:#63798e;white-space:nowrap}
+.river-lab .rv-route button[aria-pressed=true]{background:#c7e2f8;color:#173d60;font-weight:600}
+.river-lab .rv-route button[aria-pressed=true] span {color:#305879}
+.river-lab .rv-route .rv-snow {color:#28648d;padding-left:11px;background:#67b1ce15}
+.river-lab .rv-route .rv-snow svg {margin-right:1px}
+.river-lab .rv-route .rv-snow[aria-pressed=true]{background:#c7e2f8;color:#173d60;font-weight:600}
+.river-lab .rv-uses>button {min-height:54px;border-bottom:1px solid #314b4210}
+.river-lab .rv-uses div span {display:block;color:#566f82;font-size:12px}
+.river-lab .rv-uses .rv-flood {color:#275e8a;min-height:39px;background:#deeefb;justify-content:center;font-size:13px}
+.river-lab .rv-control {display:flex;align-items:center;gap:5px;justify-content:space-between;padding:6px 0 10px}
+.river-lab .rv-control .l-field-title {color:#425e76;font-size:12px;line-height:1.4;margin:0}
+.river-lab .rv-control .l-options {gap:3px}
+.river-lab .l-options button {background:#e6eef5;color:#405d76;font-size:12px;width:42px;border:0;border-radius:7px;padding:7px 2px}
+.river-lab .l-options button[aria-pressed=true] {background:#bfdff7;color:#173d60;font-weight:600}
+.river-lab .l-tools {border-top:1px solid #18496926;display:grid;grid-template-columns:1fr 1fr;gap:2px 9px;margin:0;padding:8px 2px 0}
+.river-lab .lab-control .l-switch {color:#39566c;font-size:13px}
+.river-lab .l-switch i {background:#b8cbd9;border:none;width:28px;height:16px}
+.river-lab .l-switch i:after {background:#fff;top:2px;left:2px;width:12px;height:12px}
+.river-lab .l-switch[aria-checked=true] i {background:#3479a6}
+.river-lab .l-switch[aria-checked=true] i:after {transform:translateX(12px)}
+.river-lab .lab-footer {
+  left:50%;right:auto;transform:translateX(-50%);width:min(1120px,calc(100vw - 52px));
+  bottom:19px;padding:14px 20px;min-height:86px;gap:24px;
+}
+.river-lab .lab-footer.directory {min-height:82px}
+.river-lab .lab-footer .l-play {border-radius:12px;background:#225984;color:white;font-size:14px;height:46px;min-width:106px}
+.river-lab .lab-footer .l-play:hover {background:#184360}
+.river-lab .l-track-copy {font-size:14px;color:#23415c;line-height:1.4;font-weight:600}
+.river-lab .l-track-copy strong {font:bold 15px Georgia,serif;color:#255880}
+.river-lab .l-track-copy>span:last-child {font-size:11px;color:#556f82;font-weight:400}
+.river-lab .l-stops button {color:#53697d;font-size:12px;gap:5px;line-height:1.4}
+.river-lab .l-stops .active,.river-lab .l-stops button:hover {color:#20577d;font-weight:600;background:transparent}
+.river-lab .l-stops small {color:#366595;font:600 12px Georgia,serif}
+.river-lab .directory .l-stops {margin-top:8px}
+.river-lab .l-speed {background:#e3eff8;border:0!important;color:#204875;border-radius:10px;width:45px;height:39px;font-weight:600;font-size:14px}
+.river-lab .rv-progress {position:relative;display:flex;height:25px;align-items:center}
+.river-lab .rv-progress input {margin:0;appearance:none;background:transparent;accent-color:#2a6391}
+.river-lab .rv-progress input::-webkit-slider-runnable-track{height:5px;border-radius:6px;background:linear-gradient(to right,#367eb2 var(--pct),#d4e2ec var(--pct))}
+.river-lab .rv-progress input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#25699d;border:3px solid white;margin-top:-5px;box-shadow:0 1px 5px #19486c70}
+.river-lab .lab-views,.river-lab .rv-key {bottom:126px}
+.river-lab .lab-views button {font-size:12px}
+.river-lab .lab-views button.selected {background:#c7e2f8;color:#173d60;box-shadow:inset 0 0 0 1px #96c5ea}
+@media(max-height:900px){
+ .river-lab .rv-list button,.river-lab .rv-route .rv-snow{min-height:33px;padding-top:3px;padding-bottom:3px}
+ .river-lab .lab-control {height:min(650px,calc(100dvh - 221px))}
+ .river-lab .lab-control:has(.rv-control){height:min(670px,calc(100dvh - 221px))}
+}
+@media(max-height:810px) and (min-width:721px){
+ .river-lab .lab-control .feature-card-head{padding:9px 14px 6px;min-height:40px}
+ .river-lab .rv-tabs button{padding:4px 0;font-size:13px}
+ .river-lab .rv-list button,.river-lab .rv-route .rv-snow{min-height:26px;padding-top:2px;padding-bottom:2px;font-size:13px}
+ .river-lab .rv-route{padding-top:5px;padding-bottom:6px}
+ .river-lab .rv-control{padding:2px 0 4px}
+ .river-lab .lab-control .l-switch{font-size:12px;min-height:25px}
+ .river-lab .lab-control .l-tools{padding-top:6px}
+}
+@media(max-width:1150px){
+ .river-lab .lab-control{width:280px}
+ .river-lab .rv-list button{gap:7px;font-size:13px}
+ .river-lab .lab-footer{gap:14px}
+ .river-lab .rv-key{right:32%}
+}
+@media(max-width:970px){
+ .river-lab .l-stops small,.river-lab .l-track-copy>span:last-child{display:none}
+ .river-lab .lab-footer{padding:12px 14px;width:calc(100vw - 30px)}
+ .river-lab .lab-footer .l-play{min-width:74px;font-size:12px}
+}
+@media(max-width:720px) {
+ .river-lab .lab-footer{width:calc(100vw - 22px);bottom:12px;gap:10px;padding:10px}
+ .river-lab .lab-footer .l-play{width:38px;min-width:38px;height:38px}
+ .river-lab .l-play span{display:none}
+ .river-lab .lab-footer .l-speed{width:33px;font-size:12px}
+ .river-lab .l-stops button{font-size:11px}
+ .river-lab .l-track-copy {font-size:12px;gap:4px}
+ .river-lab .directory .l-stops {display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-top:4px}
+ .river-lab .lab-views {bottom:114px}
+ .river-lab .lab-views button {font-size:11px}
+}

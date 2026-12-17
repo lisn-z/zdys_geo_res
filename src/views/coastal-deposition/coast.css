@@ -1,0 +1,44 @@
+.coastal-deposition {
+  --guide-ink:#153c58;--guide-muted:#46667b;--guide-wash:#e5f1fa;--guide-accent:#195f94;
+  --guide-active:#c4e3f7;--guide-edge:#bfd6e4;--guide-paper:#f3f9fe;
+}
+.coastal-deposition .lab-shade {background:linear-gradient(150deg,#0a345966,transparent 34%)}
+.coastal-deposition .l-brand {color:#fffaf0}
+@media(max-height:770px) {
+  .coastal-deposition .l-note.l-boundary {display:none}
+  .coastal-deposition .lab-control.l-guide-card .l-conditions {margin-top:9px}
+}
+.coastal-deposition .lab-control.l-guide-card {height:min(612px,calc(100dvh - 230px))}
+.coastal-deposition .c-section {margin-top:11px;font-size:11px;color:var(--guide-muted);text-shadow:none}
+.coastal-deposition .c-section svg {width:100%;height:66px;display:block;background:#e6f2fa;margin:6px 0 4px;border-radius:5px}
+.coastal-deposition .c-legend,.coastal-deposition .c-axis {display:flex;align-items:center;justify-content:space-between}
+.coastal-deposition .c-legend span:before {content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;background:#897669}
+.coastal-deposition .c-legend span:nth-child(2):before {background:#f1bb62}
+.coastal-deposition .c-legend span:nth-child(3):before {background:#71c8dc}
+.lab-page.coastal-deposition .lab-story .l-detail-button.c-replay {background:#195f94;color:white;border-color:#195f94}
+@media(max-height:800px),(max-width:700px){
+  .coastal-deposition .c-section svg {height:47px}
+  .coastal-deposition .c-section {margin-top:6px}
+}
+.coastal-deposition .l-feature-grid button {min-height:48px;font-size:14px}
+.coastal-deposition .l-note.l-boundary {padding:9px 12px;border-radius:9px;background:var(--guide-wash);border:none}
+.coastal-deposition .l-profile .c-waterline {stroke:#279ec7;stroke-width:1.2}
+.coastal-deposition .l-profile .saved {stroke-dasharray:5 4}
+.coastal-deposition .l-dialog-copy a {display:block;margin-top:10px}
+.coastal-deposition .lab-scene .deposition-label {
+  position:absolute;top:0;left:0;z-index:1;padding:6px 10px;line-height:1.3;border:1px solid #fff8;
+  border-radius:8px;color:#fffdf3;background:#102f46eb;box-shadow:0 2px 7px #0a294439;
+  font-size:13px;font-weight:600;white-space:nowrap
+}
+.coastal-deposition .lab-scene .deposition-label[hidden] {display:none}
+.coastal-deposition .deposition-label:before,.coastal-deposition .deposition-label:after {
+  content:"";position:absolute;left:50%;top:100%;background:#fff;border-radius:2px;width:1px;height:var(--stem);box-shadow:0 1px 4px #133a5d
+}
+.coastal-deposition .deposition-label:after {margin:calc(var(--stem) - 4px) 0 0 -3px;width:7px;height:7px;background:#ffdd85;border-radius:50%;border:1.5px solid #26445a}
+.coastal-deposition .lab-scene .deposition-label:hover {background:#18567d}
+@media(max-width:720px){
+  .coastal-deposition .lab-scene .deposition-label {font-size:11px;padding:5px 7px}
+  .coastal-deposition .lab-footer .l-stops {gap:1px}
+  .coastal-deposition .lab-footer .l-stops button {font-size:10px}
+  .coastal-deposition .lab-story p {font-size:13px}
+}

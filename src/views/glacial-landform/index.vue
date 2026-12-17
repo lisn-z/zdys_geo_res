@@ -18,10 +18,12 @@ const featureGroups=computed(()=>[
   {title:'搬运与堆积',items:features.value.filter(f=>['lateral','medial','terminal','moraineLake'].includes(f.id))},
   {title:'观察冰体',items:features.value.filter(f=>f.id==='front')},
 ].filter(g=>g.items.length))
-const panelOpen=ref(true),collapsed=ref(false),section=ref(false),flow=ref(true),labels=ref(true),autoTour=ref(true),roaming=ref(false),modalOpen=ref(false),infoTab=ref('lesson'),notice=ref('')
+const panelOpen=ref(window.innerWidth>=880),collapsed=ref(false),section=ref(false),flow=ref(true),labels=ref(true),autoTour=ref(true),roaming=ref(false),modalOpen=ref(false),infoTab=ref('lesson'),notice=ref('')
+const guideMounted=ref(panelOpen.value)
+watch(panelOpen,open=>{if(open)guideMounted.value=true})
 const snow=ref(true),weather=computed(()=>snow.value&&showIce.value?snowfallAmount(mode.value,progress.value,conditions):0)
 const view=ref<View|'landmark'>('overview'),focus=ref<LandmarkId|null>(null),focused=computed(()=>features.value.find(f=>f.id===focus.value)),compareOpen=ref(false)
-type RecordRow={id:string;name:string;conditions:Conditions}
+type RecordRow={id:string;name:string;conditions:Conditions;selected?:boolean}
 const records=ref<RecordRow[]>([]),referenceId=ref(''),reference=computed(()=>records.value.find(r=>r.id===referenceId.value)),savedSeries=computed(()=>reference.value?climateSeries(reference.value.conditions):null)
 const changed=computed(()=>reference.value?Number(conditions.temperature!==reference.value.conditions.temperature)+Number(conditions.snowfall!==reference.value.conditions.snowfall):0)
 const percent=computed(()=>Math.round(progress.value*100)),playLabel=computed(()=>playing.value?'暂停':initialPreview.value?'开始演变':progress.value>=1?'重新播放':progress.value>0?'继续':'开始')
@@ -35,8 +37,21 @@ function leaveRoam(){if(roaming.value){roaming.value=false;panelOpen.value=panel
 function go(v:View,manual=true){leaveRoam();if(manual)autoTour.value=false;focus.value=null;showIce.value=true;view.value=v;if(v!=='section')section.value=false;sync();scene?.fly(v)}
 function choose(id:LandmarkId){if(!ready.value)return;leaveRoam();playing.value=false;autoTour.value=false;focus.value=id;view.value='landmark';notice.value='';showIce.value=!(isErosionLandmark(id)&&id!=='tarn'&&terrain.value.erosion>.18&&terrain.value.ice>(id==='cirque'?.26:.00001));section.value=id==='valley';sync();if(section.value)scene?.fly('section');else scene?.focus(id)}
 function switchMode(next:Mode){if(mode.value===next)return;leaveRoam();playing.value=false;mode.value=next;progress.value=next==='landform'?.68:0;initialPreview.value=next==='landform';focus.value=null;showIce.value=true;section.value=false;compareOpen.value=false;sync();go('overview',false)}
-function setCondition(key:keyof Conditions,value:number){if(conditions[key]===value)return;playing.value=false;progress.value=0;conditions[key]=value;initialPreview.value=false;focus.value=null}
-function preset(temperature:number,snowfall:number){playing.value=false;progress.value=0;initialPreview.value=false;Object.assign(conditions,{temperature,snowfall});focus.value=null}
+function pauseForCondition(){
+  playing.value=false
+  if(!comparing.value)progress.value=0
+  initialPreview.value=false
+  focus.value=null
+}
+function setCondition(key:keyof Conditions,value:number){
+  if(conditions[key]===value)return
+  pauseForCondition()
+  conditions[key]=value
+}
+function preset(temperature:number,snowfall:number){
+  pauseForCondition()
+  Object.assign(conditions,{temperature,snowfall})
+}
 function seek(value:number){leaveRoam();playing.value=false;initialPreview.value=false;progress.value=clamp(value);focus.value=null}
 function visitStage(value:number){seek(value);section.value=false;showIce.value=true;go(value<.14?'head':value<.43?'overview':value<.73?'valley':'overview',false)}
 function watchMoraineLake(){mode.value='landform';progress.value=.72;initialPreview.value=false;section.value=false;showIce.value=true;autoTour.value=false;speed.value=2;go('moraineLake',false);playing.value=true;tell('观察终碛垄内侧：冰舌退缩，露出洼地，融水逐渐汇集成湖。')}
@@ -45,9 +60,60 @@ function play(){if(!ready.value)return;leaveRoam();focus.value=null;if(!section.
 function reset(){leaveRoam();playing.value=false;progress.value=0;initialPreview.value=false;Object.assign(conditions,DEFAULTS);section.value=false;autoTour.value=true;focus.value=null;sync();go('overview',false);tell('已回到相同起点，保留的对照条件仍可使用。')}
 function toggleSection(){if(!ready.value)return;playing.value=false;leaveRoam();section.value=!section.value;focus.value=null;autoTour.value=false;view.value=section.value?'section':'overview';sync();scene?.fly(view.value)}
 function enterRoam(){if(!ready.value)return;playing.value=false;section.value=false;autoTour.value=false;focus.value=null;showIce.value=true;panelBeforeRoam=panelOpen.value;panelOpen.value=false;compareOpen.value=false;roaming.value=true;sync();scene?.roam();tell('拖动环视；WASD 移动，E / 空格上升，Q 下降，Shift 加速。')}
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(records.value))}catch{tell('浏览器未允许保存，本次仍可对照。')}}
-function keep(){const same=records.value.find(r=>r.conditions.temperature===conditions.temperature&&r.conditions.snowfall===conditions.snowfall);if(same)referenceId.value=same.id;else{const n=records.value.reduce((n,r)=>Math.max(n,Number(r.name.replace(/\D/g,''))||0),0)+1,row={id:String(Date.now()),name:`条件 ${n}`,conditions:{...conditions}};records.value=[...records.value.slice(-3),row];referenceId.value=row.id;persist()}compareOpen.value=true;tell('已保留。只改气温或降雪中的一项，再开始比较。')}
-function remove(){records.value=records.value.filter(r=>r.id!==referenceId.value);referenceId.value=records.value[records.value.length-1]?.id||'';persist()}
+
+const compareCollapsed=ref(false)
+const compact=ref(window.innerWidth<760)
+const comparing=computed(()=>compareOpen.value&&!compareCollapsed.value)
+const compareVisible=computed(()=>compareOpen.value&&!(compact.value&&panelOpen.value))
+function viewport(){compact.value=window.innerWidth<760}
+function showComparison(){
+  if(compact.value)panelOpen.value=false
+  compareCollapsed.value=false
+  compareOpen.value=true
+}
+function toggleComparison(){
+  if(compareVisible.value&&!compareCollapsed.value)compareOpen.value=false
+  else showComparison()
+}
+function restore(){
+  try{
+    const stored:unknown=JSON.parse(localStorage.getItem(STORE)||'[]')
+    if(!Array.isArray(stored))return
+    records.value=stored.filter((r):r is RecordRow=>r&&typeof r.id==='string'&&r.id&&typeof r.name==='string'&&validConditions(r.conditions)).slice(-4)
+    referenceId.value=records.value.find(r=>r.selected)?.id||records.value[records.value.length-1]?.id||''
+  }catch{/* The comparison can still run in memory. */}
+}
+function persist(){
+  try{
+    localStorage.setItem(STORE,JSON.stringify(records.value.map(r=>({...r,selected:r.id===referenceId.value}))))
+    return true
+  }catch{
+    tell('浏览器未能保存，本次更改只在当前页面有效。')
+    return false
+  }
+}
+function keep(){
+  playing.value=false
+  const same=records.value.find(r=>describe(r.conditions)===describe(conditions))
+  if(same)referenceId.value=same.id
+  else{
+    const number=records.value.reduce((n,r)=>Math.max(n,Number(r.name.replace(/\D/g,''))||0),0)+1
+    const row={id:String(Date.now()),name:`条件 ${number}`,conditions:{...conditions}}
+    // Keep the selected baseline while collecting several trials.
+    if(records.value.length===4)records.value.splice(records.value.findIndex(r=>r.id!==referenceId.value),1)
+    records.value.push(row)
+    if(!reference.value)referenceId.value=row.id
+  }
+  showComparison()
+  if(persist())tell(same?'已选中相同条件的记录。':records.value.length===1?'已保留。改变一个条件，比较同一进度的结果。':'已保存新条件，仍与原来选中的条件对照。')
+}
+function remove(){
+  const index=records.value.findIndex(r=>r.id===referenceId.value)
+  if(index<0)return
+  records.value.splice(index,1)
+  referenceId.value=records.value[index]?.id||records.value[records.value.length-1]?.id||''
+  if(persist())tell(records.value.length?'已删除所选条件。':'已删除最后一组对照。')
+}
 function describe(c:Conditions){return `气温 ${c.temperature>0?'+':''}${c.temperature}℃，降雪 ${c.snowfall}%`}
 const extent=computed(()=>{const values=[...series.value,...(savedSeries.value||[])].map(lengthPercent);return {min:Math.floor((Math.min(...values)-4)/10)*10,max:Math.ceil((Math.max(...values)+4)/10)*10}})
 function graphY(v:number){return 129-(v-extent.value.min)/(extent.value.max-extent.value.min)*103}
@@ -62,16 +128,16 @@ function keyHandler(e:KeyboardEvent){if(e.key==='Escape'&&roaming.value&&!modalO
 function visibility(){previous=0}
 function animate(t:number){const dt=Math.min(.08,(t-(previous||t))/1000);previous=t;if(playing.value&&!modalOpen.value&&!document.hidden){progress.value=Math.min(1,progress.value+dt*speed.value/(mode.value==='landform'?76:38));if(progress.value>=1){playing.value=false;tell(mode.value==='landform'?'冰退后仍保留被塑造的地貌。点击标注可飞近观察。':'本轮结束。保留条件，再改变一项比较末端位置。')}}raf=requestAnimationFrame(animate)}
 onMounted(async()=>{
-  panelOpen.value=window.innerWidth>=880
-  try{const stored:unknown=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(stored))records.value=stored.filter((r):r is RecordRow=>r&&typeof r.id==='string'&&typeof r.name==='string'&&validConditions(r.conditions)).slice(-4);referenceId.value=records.value[records.value.length-1]?.id||''}catch{}
+  restore()
+  window.addEventListener('resize',viewport)
   await nextTick();try{if(host.value){scene=createGlacialScene(host.value,choose,()=>{autoTour.value=false;view.value='landmark'});ready.value=true;sync()}}catch(e){console.error(e);error.value='场景未能启动，请刷新后重试。'}
   window.addEventListener('keydown',keyHandler);document.addEventListener('visibilitychange',visibility);raf=requestAnimationFrame(animate)
 })
-onBeforeUnmount(()=>{cancelAnimationFrame(raf);clearTimeout(timer);scene?.dispose();window.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibility)})
+onBeforeUnmount(()=>{window.removeEventListener('resize',viewport);cancelAnimationFrame(raf);clearTimeout(timer);scene?.dispose();window.removeEventListener('keydown',keyHandler);document.removeEventListener('visibilitychange',visibility)})
 </script>
 
 <template>
-  <main class="glacier-page" :class="{'is-roaming':roaming}" @contextmenu.prevent>
+  <main class="glacier-page" :class="{'is-roaming':roaming,'is-comparing':compareVisible&&!compareCollapsed}" @contextmenu.prevent>
     <div ref="host" class="glacier-scene"/><div class="glacier-shade" aria-hidden="true"/>
     <header class="glacier-header">
       <div class="glacier-brand"><img src="https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png" alt="智地有申" draggable="false"/><div><p>雪山之间 · 冰刻的山谷</p><h1>冰川地貌的形成与演变</h1><span>形成与演变</span></div></div>
@@ -80,41 +146,80 @@ onBeforeUnmount(()=>{cancelAnimationFrame(raf);clearTimeout(timer);scene?.dispos
     <section class="glacier-stage" aria-live="polite"><div class="g-stage-index">{{roaming?'漫游':focused?'观察':stage.number}}<span>{{mode==='landform'?'地貌演变':'冰量实验'}}</span></div><h2>{{focused?.name||stage.title}}</h2><p>{{focused?.description||stage.text}}</p><small v-if="section">横剖面对照 · 临时切去前方地形<span class="g-section-key g-section-lines"><i/>侵蚀前（虚线） <i/>现有谷底</span></small><small v-else-if="!showIce">暂隐冰体 · 观察冰下地形<br/>细线仅标示观察部位</small><small v-else-if="initialPreview">当前为盛冰期预览，开始后从积雪成冰演变</small><small v-else-if="mode==='climate'">地形保持不变 · 冰体始终向下游流动</small></section>
     <div v-if="!ready" class="glacier-loading" role="status"><Icon name="section" :size="32"/><p>{{error||'正在进入雪山与冰川…'}}</p></div>
 
-    <FloatingFeatureCard v-show="panelOpen" id="glacier-controls" v-model:collapsed="collapsed" title="探索冰川山地" subtitle="观察形态，也追问成因" variant="control" class="glacier-control" :initial-top="116" :initial-right="26" :bottom-inset="151" :min-width="280" :min-height="300">
+    <FloatingFeatureCard v-if="guideMounted" v-show="panelOpen" id="glacier-controls" v-model:collapsed="collapsed" title="探索冰川山地" variant="control" class="glacier-control" :initial-top="92" :initial-right="24" :bottom-inset="124" :min-width="280" :min-height="300">
+      <template #title-prefix>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M1 18 8 5l4 7 4-10 7 16zM5 11l3 1 2-3m4-2 2 2 2-2M4 21h16" />
+        </svg>
+      </template>
       <div class="g-control-body">
         <div class="g-mode-tabs" role="group" aria-label="探究模式"><button :class="{selected:mode==='landform'}" :aria-pressed="mode==='landform'" @click="switchMode('landform')">地貌演变</button><button :class="{selected:mode==='climate'}" :aria-pressed="mode==='climate'" @click="switchMode('climate')">冰量实验</button></div>
         <template v-if="mode==='landform'">
-          <section v-for="group in featureGroups" :key="group.title" class="g-feature-group"><p class="g-eyebrow">{{group.title}}<span>点击飞近</span></p>
-          <div class="g-feature-grid"><button v-for="f in group.items" :key="f.id" :class="{selected:focus===f.id}" @click="choose(f.id)"><span>{{f.name}}<small v-if="f.cue">{{f.cue}}</small></span><span aria-hidden="true">↗</span></button></div></section>
-          <button v-if="progress<.99" class="g-retreat-button" @click="visitStage(1)">观察退冰后的完整地貌 <span aria-hidden="true">↗</span></button>
-          <button class="g-retreat-button" @click="watchMoraineLake">看冰碛湖怎样形成 <span aria-hidden="true">↗</span></button>
-          <button class="g-retreat-button" @click="watchDebris">看岩屑怎样搬运与释放 <span aria-hidden="true">↗</span></button>
-          <div class="g-insight"><span>怎样看清形状</span><p>点击名称，飞近并查看形态与成因。冰斗湖位于上游凹盆；冰碛湖在终碛垄内侧积水。两者均可与残冰并存；观察被冰遮住的岩石地形时暂隐冰体。U 形谷可对照侵蚀前后的横剖面。</p></div>
-          <button class="g-switch g-tour-switch" role="switch" :aria-checked="autoTour" @click="autoTour=!autoTour"><i aria-hidden="true"/><span>随阶段导览</span><small>演变时自动飞近</small></button>
+          <section v-for="group in featureGroups" :key="group.title" class="g-feature-group" :class="{single:group.items.length===1}"><p class="g-eyebrow">{{group.title}}<span>{{ group.items.find(f=>f.id===focus)?.cue||'点击飞近' }}</span></p>
+          <div class="g-feature-grid"><button v-for="f in group.items" :title="f.cue" :key="f.id" :class="{selected:focus===f.id}" @click="choose(f.id)"><span>{{f.name}}<small v-if="f.cue">{{f.cue}}</small></span><span aria-hidden="true">↗</span></button></div></section>
+          <div class="g-process-links">
+            <button v-if="progress<.99" class="g-retreat-button" @click="visitStage(1)">观察退冰后的完整地貌 <span aria-hidden="true">↗</span></button>
+            <button class="g-retreat-button" @click="watchMoraineLake">冰碛湖的形成 <span aria-hidden="true">↗</span></button>
+            <button class="g-retreat-button" @click="watchDebris">岩屑的搬运与释放 <span aria-hidden="true">↗</span></button>
+          </div>
+          <details class="g-insight"><summary>怎样看清形状</summary><p>点击名称，飞近并查看形态与成因。冰斗湖位于上游凹盆；冰碛湖在终碛垄内侧积水。两者均可与残冰并存；观察被冰遮住的岩石地形时暂隐冰体。U 形谷可对照侵蚀前后的横剖面。</p></details>
+
         </template>
         <template v-else>
           <p class="g-eyebrow">参数预设<span>从相同冰川开始</span></p>
           <div class="g-presets"><button :aria-pressed="conditions.temperature===0&&conditions.snowfall===100" @click="preset(0,100)">基准条件</button><button :aria-pressed="conditions.temperature===2&&conditions.snowfall===100" @click="preset(2,100)">气温升高</button><button :aria-pressed="conditions.temperature===0&&conditions.snowfall===140" @click="preset(0,140)">降雪增多</button></div>
-          <label class="g-field" for="glacier-temperature"><span>气温变化<small>相对基准气候</small></span><strong>{{conditions.temperature>0?'+':''}}{{conditions.temperature.toFixed(1)}}<em>℃</em></strong></label><input id="glacier-temperature" :value="conditions.temperature" type="range" min="-2" max="2" step=".5" @input="setCondition('temperature',Number(($event.target as HTMLInputElement).value))"/><div class="g-range-ends"><span>降温 −2℃</span><span>升温 +2℃</span></div>
-          <label class="g-field" for="glacier-snowfall"><span>高处降雪<small>相对基准降雪量</small></span><strong>{{conditions.snowfall}}<em>%</em></strong></label><input id="glacier-snowfall" :value="conditions.snowfall" type="range" min="60" max="140" step="10" @input="setCondition('snowfall',Number(($event.target as HTMLInputElement).value))"/><div class="g-range-ends"><span>少雪 60%</span><span>多雪 140%</span></div>
-          <p class="g-condition-note">改变参数后回到相同起点。先只改一项，观察末端位置。</p>
+          <label class="g-field" for="glacier-temperature"><span>气温变化<small>相对基准气候</small></span><strong>{{conditions.temperature>0?'+':''}}{{conditions.temperature.toFixed(1)}}<em>℃</em></strong></label><input id="glacier-temperature" :value="conditions.temperature" type="range" :style="{'--pct':`${(conditions.temperature+2)*25}%`}" min="-2" max="2" step=".5" @input="setCondition('temperature',Number(($event.target as HTMLInputElement).value))"/><div class="g-range-ends"><span>降温 −2℃</span><span>升温 +2℃</span></div>
+          <label class="g-field" for="glacier-snowfall"><span>高处降雪<small>相对基准降雪量</small></span><strong>{{conditions.snowfall}}<em>%</em></strong></label><input id="glacier-snowfall" :value="conditions.snowfall" type="range" :style="{'--pct':`${(conditions.snowfall-60)*1.25}%`}" min="60" max="140" step="10" @input="setCondition('snowfall',Number(($event.target as HTMLInputElement).value))"/><div class="g-range-ends"><span>少雪 60%</span><span>多雪 140%</span></div>
+          <p class="g-condition-note">{{comparing?'改变参数会暂停并保持进度，可直接比较冰舌长度。':'改变参数后回到相同起点。先只改一项，观察末端位置。'}}</p>
           <div class="g-metric"><div><small>冰舌长度 · 初始为100</small><strong>{{currentLength}}</strong></div><span>{{stage.title}}</span></div>
-          <button class="g-save" @click="keep"><Icon name="save" :size="16"/>保留这组条件</button><button class="g-text-button" @click="compareOpen=!compareOpen">{{compareOpen?'收起对照曲线':'查看对照曲线'}}<span v-if="records.length">（{{records.length}}）</span></button>
+          <div class="g-actions"><button class="g-save" @click="keep"><Icon name="save" :size="16"/>保留这组条件</button><button class="g-text-button" @click="toggleComparison">{{compareVisible&&!compareCollapsed?'收起对照曲线':'查看对照曲线'}}<span v-if="records.length">（{{records.length}}）</span></button></div>
         </template>
-        <div class="g-tools"><button class="g-switch" role="switch" :aria-checked="showIce" @click="showIce=!showIce"><i aria-hidden="true"/><span>显示冰体</span></button><button class="g-switch" role="switch" :aria-checked="snow" @click="snow=!snow"><i aria-hidden="true"/><span>降雪效果</span></button><button class="g-switch" role="switch" :aria-checked="section" :disabled="!ready" @click="toggleSection"><i aria-hidden="true"/><span>横剖面</span><Icon name="section" :size="16"/></button><button class="g-switch" role="switch" :aria-checked="flow" @click="flow=!flow"><i aria-hidden="true"/><span>冰流轨迹</span></button><button class="g-switch" role="switch" :aria-checked="labels" @click="labels=!labels"><i aria-hidden="true"/><span>地貌标注</span></button></div>
-        <p class="g-note">{{mode==='landform'?'地质过程加速示意，形态并非都按同一顺序形成。':'冰量收支的定性实验，数值不代表某条真实冰川的预测。'}}</p>
+        <div class="g-tools"><button class="g-switch" role="switch" :aria-checked="showIce" @click="showIce=!showIce"><i aria-hidden="true"/><span>显示冰体</span></button><button class="g-switch" role="switch" :aria-checked="snow" @click="snow=!snow"><i aria-hidden="true"/><span>降雪效果</span></button><button class="g-switch" role="switch" :aria-checked="section" :disabled="!ready" @click="toggleSection"><i aria-hidden="true"/><span>横剖面</span><Icon name="section" :size="16"/></button><button class="g-switch" role="switch" :aria-checked="flow" @click="flow=!flow"><i aria-hidden="true"/><span>冰流轨迹</span></button><button class="g-switch" role="switch" :aria-checked="labels" @click="labels=!labels"><i aria-hidden="true"/><span>地貌标注</span></button><button v-if="mode==='landform'" class="g-switch g-tour-switch" title="演变时自动飞近" role="switch" :aria-checked="autoTour" @click="autoTour=!autoTour"><i aria-hidden="true"/><span>随阶段导览</span></button></div>
+        <p class="g-note">{{mode==='landform'?'地质过程加速示意，形态并非都按同一顺序形成。':'冰量收支定性实验，不预测某条冰川的实际变化。'}}</p>
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="compareOpen&&mode==='climate'&&!roaming" title="相同起点，对照冰川变化" subtitle="冰舌长度（相对值）" variant="data" class="glacier-compare" :initial-left="26" :initial-bottom="200" :bottom-inset="151" :min-width="290" :min-height="300">
-      <template #header-meta><button class="g-small-close" aria-label="关闭对照曲线" @click="compareOpen=false"><Icon name="close" :size="15"/></button></template>
-      <div class="g-compare-body"><div class="g-legend"><span>当前条件</span><span v-if="reference" class="reference">{{reference.name}}</span></div><svg viewBox="0 0 310 160" role="img" aria-label="同一观察进度下，当前与保留条件的冰舌长度对照"><g v-for="v in [extent.min,100,extent.max]" :key="v"><path :d="`M37,${graphY(v)}H285`" class="g-chart-grid"/><text x="27" :y="graphY(v)+3" text-anchor="end">{{v}}</text></g><text x="37" y="151">开始</text><text x="263" y="151">结束</text><path v-if="savedSeries" :d="chartSaved" class="g-chart-saved"/><path :d="chartCurrent" class="g-chart-current"/><path :d="`M${37+progress*248},24V129`" class="g-chart-cursor"/><circle :cx="37+progress*248" :cy="graphY(Number(currentLength))" r="3" class="g-chart-dot"/></svg>
-      <p class="g-note">当前观察进度 {{percent}}%；初始长度均为100。</p><select v-if="records.length" v-model="referenceId" aria-label="选择保留条件"><option v-for="r in records" :key="r.id" :value="r.id">{{r.name}}：{{describe(r.conditions)}}</option></select><p v-if="reference" class="g-difference">与 {{reference.name}} 相比，改变了 {{changed}} 项条件。</p><div class="g-result"><span>当前长度 <strong>{{currentLength}}</strong></span><span v-if="reference" class="reference">{{reference.name}} <strong>{{savedLength}}</strong></span></div><button v-if="reference" class="g-text-button" @click="remove"><Icon name="trash" :size="13"/>删除所选条件</button><p v-else class="g-note">点击“保留这组条件”，再改变一项参数。</p><small class="g-note">本机最多保留4组条件。</small></div>
+    <FloatingFeatureCard v-if="compareVisible&&mode==='climate'&&!roaming" v-model:collapsed="compareCollapsed"
+      title="冰舌长度对照" variant="data" light class="glacier-compare"
+      :initial-left="28" :initial-bottom="194" :bottom-inset="187" :min-width="290" :min-height="225">
+      <template #header-meta>
+        <button class="g-small-close" aria-label="关闭对照曲线" title="关闭对照曲线" @pointerdown.stop @click="compareOpen=false">
+          <Icon name="close" :size="17"/>
+        </button>
+      </template>
+      <div class="g-compare-body">
+        <div class="g-legend">
+          <span>当前条件</span><span v-if="reference" class="reference">{{reference.name}}</span><strong>进度 {{percent}}%</strong>
+        </div>
+        <svg class="g-length-chart" viewBox="0 0 310 154" role="img" aria-label="同一观察进度下当前与保留条件的冰舌长度对照">
+          <g v-for="v in [extent.min,100,extent.max]" :key="v">
+            <path :d="`M37,${graphY(v)}H285`" class="g-chart-grid"/><text x="27" :y="graphY(v)+3" text-anchor="end">{{v}}</text>
+          </g>
+          <text x="37" y="147">开始</text><text x="263" y="147">结束</text>
+          <path :d="`M${37+progress*248},21V129`" class="g-chart-cursor"/>
+          <path :d="chartCurrent" class="g-chart-current"/>
+          <path v-if="savedSeries" :d="chartSaved" class="g-chart-saved"/>
+          <circle v-if="savedSeries" :cx="37+progress*248" :cy="graphY(Number(savedLength))" r="4.5" class="g-chart-reference"/>
+          <circle :cx="37+progress*248" :cy="graphY(Number(currentLength))" r="3" class="g-chart-dot"/>
+        </svg>
+        <div class="g-result">
+          <span>当前长度<strong>{{currentLength}}</strong></span>
+          <span v-if="reference" class="reference">{{reference.name}}<strong>{{savedLength}}</strong></span>
+        </div>
+        <p class="g-difference">初始长度为 100。{{ !reference?'先保留一组条件，再调整参数。':!changed?'条件相同，两条曲线重合。':`两组相差 ${changed} 项条件。` }}</p>
+        <select v-if="records.length" v-model="referenceId" aria-label="选择保留条件" @change="persist">
+          <option v-for="r in records" :key="r.id" :value="r.id">{{r.name}} · {{describe(r.conditions)}}</option>
+        </select>
+        <div class="g-records">
+          <button v-if="reference" class="g-delete" @click="remove"><Icon name="trash" :size="15"/>删除所选条件</button>
+          <small>本机记录 {{records.length}} / 4</small>
+        </div>
+      </div>
     </FloatingFeatureCard>
 
     <nav v-if="!roaming" class="glacier-views g-glass" aria-label="场景观察方式"><button :class="{selected:view==='overview'}" :disabled="!ready" @click="go('overview')"><Icon name="eye" :size="17"/>全景</button><button :class="{selected:view==='top'}" :disabled="!ready" @click="go('top')"><Icon name="top" :size="17"/>俯视</button><button :class="{selected:view==='terminus'}" :disabled="!ready" @click="go('terminus')">近看冰舌</button><button :disabled="!ready" @click="enterRoam"><Icon name="walk" :size="17"/>自由漫游</button></nav>
     <div v-else class="glacier-roam"><div class="g-dpad g-glass"><button v-for="(d,i) in (['forward','left','back','right'] as Motion[])" :key="d" :class="d" :aria-label="['向前移动','向左移动','向后移动','向右移动'][i]" @pointerdown="motionDown($event,d)" @pointerup="motionUp(d)" @pointercancel="motionUp(d)" @lostpointercapture="motionUp(d)"><Icon name="arrow" :size="18"/></button></div><div class="g-vertical g-glass"><button @pointerdown="motionDown($event,'up')" @pointerup="motionUp('up')" @pointercancel="motionUp('up')" @lostpointercapture="motionUp('up')">↑ 上升</button><button @pointerdown="motionDown($event,'down')" @pointerup="motionUp('down')" @pointercancel="motionUp('down')" @lostpointercapture="motionUp('down')">↓ 下降</button></div><button class="g-glass g-exit" @click="go('overview')">返回全景</button><span>WASD 移动 · E / 空格上升 · Q 下降</span></div>
-    <footer v-if="!roaming" class="glacier-footer g-glass"><button class="g-play" :disabled="!ready" :aria-label="playLabel" @click="play"><Icon :name="playing?'pause':'play'" :size="21"/><span>{{playLabel}}</span></button><div class="g-track"><div class="g-track-copy"><span>{{mode==='landform'?'地貌演变':'观察进度'}}</span><strong>{{percent}}<small>%</small></strong><span>{{mode==='landform'?'长期侵蚀与冰退显露 · 加速示意':'相同地形 · 比较冰量收支'}}</span></div><input :value="progress*100" type="range" min="0" max="100" step=".1" :aria-label="mode==='landform'?'演变进度':'观察进度'" @input="seek(Number(($event.target as HTMLInputElement).value)/100)"/><div class="g-stops"><template v-if="mode==='landform'"><button v-for="(stop,i) in [{name:'积雪成冰',p:0},{name:'占据山谷',p:.30},{name:'侵蚀山地',p:.62},{name:'冰退显露',p:1}]" :key="stop.name" @click="visitStage(stop.p)"><small>0{{i+1}}</small>{{stop.name}}</button></template><template v-else><span>相同起点</span><span>中段</span><span>本轮结束</span></template></div></div><button class="g-speed" :aria-label="`播放速度 ${speed} 倍，点击切换`" @click="speed=speed===4?1:speed*2">{{speed}}×</button></footer>
+    <footer v-if="!roaming" class="glacier-footer g-glass"><button class="g-play" :disabled="!ready" :aria-label="playLabel" @click="play"><Icon :name="playing?'pause':'play'" :size="21"/><span>{{playLabel}}</span></button><div class="g-track"><div class="g-track-copy"><span>{{mode==='landform'?'地貌演变':'观察进度'}}</span><strong>{{percent}}<small>%</small></strong><span>{{mode==='landform'?'长期侵蚀与冰退显露 · 加速示意':'相同地形 · 比较冰量收支'}}</span></div><input :value="progress*100" type="range" :style="{'--pct':`${progress*100}%`}" min="0" max="100" step=".1" :aria-label="mode==='landform'?'演变进度':'观察进度'" @input="seek(Number(($event.target as HTMLInputElement).value)/100)"/><div class="g-stops"><template v-if="mode==='landform'"><button v-for="(stop,i) in [{name:'积雪成冰',p:0},{name:'占据山谷',p:.30},{name:'侵蚀山地',p:.62},{name:'冰退显露',p:1}]" :key="stop.name" :aria-current="Number(stage.number)===i+1?'step':undefined" @click="visitStage(stop.p)"><small>0{{i+1}}</small>{{stop.name}}</button></template><template v-else><span>相同起点</span><span>中段</span><span>本轮结束</span></template></div></div><button class="g-speed" :aria-label="`播放速度 ${speed} 倍，点击切换`" @click="speed=speed===4?1:speed*2">{{speed}}×</button></footer>
     <Transition name="glacier-notice"><div v-if="notice" class="glacier-notice g-glass" role="status">{{notice}}</div></Transition>
 
     <dialog ref="dialog" class="glacier-dialog" aria-labelledby="glacier-info-title" @close="modalOpen=false" @click="($event.target===dialog)&&closeInfo()"><div class="g-dialog-inner"><header><div><small>冰川地貌 · 教材与原理</small><h2 id="glacier-info-title">冰，怎样雕刻山地？</h2></div><button aria-label="关闭教材说明" @click="closeInfo"><Icon name="close"/></button></header><nav><button :class="{selected:infoTab==='lesson'}" @click="infoTab='lesson'">教材与探究</button><button :class="{selected:infoTab==='sources'}" @click="infoTab='sources'">资料来源</button></nav>

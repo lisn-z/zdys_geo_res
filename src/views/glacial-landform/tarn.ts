@@ -34,7 +34,7 @@ export function createTarnGeometry(moraine=false){
 export function createTarn(reflectionExcluded:THREE.Object3D[]=[],moraine=false){
   const geometry=createTarnGeometry(moraine),fill=moraine?moraineLakeFill:tarnFill,level=moraine?moraineLakeLevel:tarnLevel
   const root=new Reflector(geometry,{
-    textureWidth:512,textureHeight:512,multisample:0,clipBias:.001,
+    textureWidth:384,textureHeight:384,multisample:0,clipBias:.001,
     shader:{name:'CirqueLake',uniforms:{
       tDiffuse:{value:null},color:{value:new THREE.Color()},textureMatrix:{value:new THREE.Matrix4()},
       lakeLevel:{value:TARN.bottom},lakeErosion:{value:0},lakeDeposit:{value:0},lakeTime:{value:0},lakeIce:{value:0},
@@ -74,12 +74,16 @@ export function createTarn(reflectionExcluded:THREE.Object3D[]=[],moraine=false)
         vec3 normal=normalize(vec3(ripple.x,1.,ripple.y));
         vec3 eye=normalize(cameraPosition-lakeWorld);
         float facing=clamp(dot(eye,normal),0.,1.);
-        float fresnel=.12+.72*pow(1.-facing,3.);
-        vec2 uv=mirrorCoord.xy/mirrorCoord.w+ripple*.035;
+        float fresnel=.19+.57*pow(1.-facing,3.);
+        vec2 uv=mirrorCoord.xy/mirrorCoord.w+ripple*.096;
         vec3 reflection=texture2D(tDiffuse,clamp(uv,.001,.999)).rgb;
         float deep=1.-exp(-lakeDepth*.045);
-        vec3 water=mix(vec3(.10,.18,.17),vec3(.018,.070,.083),deep);
-        vec3 result=mix(water,reflection,clamp(fresnel+deep*.16,0.,.85));
+        vec3 water=mix(vec3(.165,.715,.571),vec3(.01,.254,.341),deep);
+        float wave=sin(p.y*.41+sin(p.x*.087+lakeTime)+lakeTime*.45)+sin(dot(p,vec2(.044,.33))-lakeTime*.94);
+        float glint=smoothstep(1.86,2.,wave);
+        vec3 result=mix(water,reflection,clamp(fresnel+deep*.11,0.,.84));
+        result+=vec3(.49,.745,.78)*glint*(.21+max(ripple.y*9.,.0));
+        result=mix(result,vec3(.38,.677,.78),smoothstep(1200.,8800.,length(lakeWorld-cameraPosition))*.42);
         // Clear shallows reveal the actual submerged bed; opacity increases
         // with water depth, without a hard coloured rim around the lake.
         float alpha=(1.-exp(-lakeDepth*.13))*.96;
@@ -94,12 +98,17 @@ export function createTarn(reflectionExcluded:THREE.Object3D[]=[],moraine=false)
   material.transparent=true;material.depthWrite=false
   const uniforms=material.uniforms
   const reflect=root.onBeforeRender,lastView=new THREE.Matrix4(),lastProjection=new THREE.Matrix4()
-  let lastReflection=-Infinity,lastLevel=-Infinity
+  let lastReflection=-Infinity,lastLevel=-Infinity,lastIce=-1,lastErosion=-1,lastDeposit=-1
+  let visibleIce=0
   root.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
     const clock=uniforms.lakeTime!.value as number
-    // Still-water ripples use the cached reflection. Redraw immediately while
-    // moving the camera or changing water level, at 8 Hz for a stationary view.
-    if(clock-lastReflection<.125&&lastLevel===root.position.y&&lastView.equals(camera.matrixWorld)&&lastProjection.equals(camera.projectionMatrix))return
+    // Cache stationary views. During flights the two lakes share the render
+    // budget with the land pass. Surface ripples still move at display rate.
+    if(clock-lastReflection<.068)return
+    if(clock-lastReflection<1.5&&lastLevel===root.position.y&&lastIce===visibleIce
+      &&lastErosion===uniforms.lakeErosion!.value&&lastDeposit===uniforms.lakeDeposit!.value
+      &&lastView.equals(camera.matrixWorld)&&lastProjection.equals(camera.projectionMatrix))return
+    lastIce=visibleIce;lastErosion=uniforms.lakeErosion!.value;lastDeposit=uniforms.lakeDeposit!.value
     lastReflection=clock;lastLevel=root.position.y;lastView.copy(camera.matrixWorld);lastProjection.copy(camera.projectionMatrix)
     // Teaching outlines describe the scene; they are not physical objects
     // and must not appear as golden streaks reflected in the lake.
@@ -109,6 +118,7 @@ export function createTarn(reflectionExcluded:THREE.Object3D[]=[],moraine=false)
     finally{reflectionExcluded.forEach((object,i)=>object.visible=visibility[i]!)}
   }
   return {root,update(visible:State,physical:State,clock:number){
+    visibleIce=visible.ice
     root.visible=fill(physical)>.006
     root.position.y=level(physical)
     uniforms.lakeLevel!.value=root.position.y;uniforms.lakeErosion!.value=visible.erosion

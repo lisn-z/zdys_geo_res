@@ -184,7 +184,7 @@ export const routes = [
     path: '/river-landforms',
     name: 'river-landforms',
     meta: {
-      title: '流水地貌',
+      title: '河流地貌的形成与演变',
       tags: ['第二批'],
     },
     component: () =>
@@ -606,6 +606,12 @@ export const routes = [
     name: 'coastal-erosion',
     meta: { title: '海蚀地貌的形成与演变', tags: ['第七批'] },
     component: () => import('@/views/coastal-erosion/index.vue'),
+  },
+  {
+    path: '/coastal-deposition',
+    name: 'coastal-deposition',
+    meta: { title: '海积地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/coastal-deposition/index.vue'),
   },
   {
     path: '/glacial-landform',

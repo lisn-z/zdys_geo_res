@@ -37,18 +37,19 @@ function framing(view:View|undefined,w:number,h:number){
 }
 
 export function createCoastalScene(host:HTMLElement,onLandmarkFocus?:(id:LandmarkId,focus?:'headland'|'cliff')=>void){
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:true})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03
+  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false})
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false
   renderer.domElement.setAttribute('aria-label','海蚀地貌三维场景，可旋转、缩放和自由漫游');renderer.domElement.style.touchAction='none';renderer.domElement.tabIndex=0;host.appendChild(renderer.domElement)
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(52,1,.2,20000)
+  scene.fog=new THREE.FogExp2(0xb3d9e8,.00051)
   const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=false;controls.minDistance=20;controls.maxDistance=2300;controls.maxPolarAngle=Math.PI*.49;controls.rotateSpeed=.65
-  camera.position.set(440,245,590);controls.target.set(27,-37,82)
+  camera.position.set(440,193,590);controls.target.set(27,17,82)
   // The exposed coast faces +X. Light it from the sea, keeping cooler fill in the caves.
-  const sun=new THREE.DirectionalLight('#fff1d8',3.65),sunOffset=new THREE.Vector3(460,580,340);sun.position.copy(sunOffset);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+  const sun=new THREE.DirectionalLight('#fff1d8',3.65),sunOffset=new THREE.Vector3(550,495,290);sun.position.copy(sunOffset);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536)
   Object.assign(sun.shadow.camera,{left:-620,right:620,top:620,bottom:-620,near:1,far:1900});sun.shadow.bias=-.00007;sun.shadow.normalBias=1.05;scene.add(sun,sun.target,new THREE.HemisphereLight('#c8e7fa','#c1b79e',1.6))
   const fill=new THREE.DirectionalLight('#d3e8f6',.85);fill.position.set(150,250,-450);scene.add(fill)
-  const sky=createCoastalSky(sunOffset.clone().normalize());scene.add(sky.object)
+  const sky=createCoastalSky(sunOffset.clone().normalize());sky.object.renderOrder=99;scene.add(sky.object)
   const terrain=createCoastalTerrain(renderer);scene.add(terrain.root)
   const ocean=createCoastalOcean(renderer,sunOffset.clone().normalize());scene.add(ocean.root)
   const labels=createCoastalLabels(host,terrain,focusLandmark)
@@ -79,7 +80,7 @@ export function createCoastalScene(host:HTMLElement,onLandmarkFocus?:(id:Landmar
     const w=Math.round(host.clientWidth),h=Math.round(host.clientHeight);if(!w||!h)return
     renderer.getSize(size);const changed=size.x!==w||size.y!==h
     if(!changed&&!force)return
-    if(changed){renderer.setSize(w,h,false);size.set(w,h)}
+    if(changed){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.45,Math.sqrt(1910000/(w*h))));renderer.setSize(w,h,false);size.set(w,h)}
     camera.aspect=w/h
     const p=flight?clamp(flight.elapsed/1.7):1
     projectShot(p*p*(3-2*p))
@@ -98,8 +99,8 @@ export function createCoastalScene(host:HTMLElement,onLandmarkFocus?:(id:Landmar
     flight={elapsed:0,from:camera.position.clone(),to,targetFrom:fromTarget,targetTo:target,arc,zoom:camera.zoom,offset:viewOffset?.offsetX??0,lower:viewOffset?-viewOffset.offsetY-size.y*.025:0}
   }
   const views:Record<View,{position:THREE.Vector3;target:THREE.Vector3}>= {
-    overview:{position:new THREE.Vector3(440,245,590),target:new THREE.Vector3(27,-37,82)},
-    cliffCave:{position:new THREE.Vector3(56,39,160),target:new THREE.Vector3(-93,14,144)},
+    overview:{position:new THREE.Vector3(440,193,590),target:new THREE.Vector3(27,17,82)},
+    cliffCave:{position:new THREE.Vector3(52,41,187),target:new THREE.Vector3(-93,14,144)},
     archRock:{position:new THREE.Vector3(186,68,581),target:new THREE.Vector3(65,33,350)},
     twinStacks:{position:new THREE.Vector3(413,85,325),target:new THREE.Vector3(263,28,192)},
     headland:{position:new THREE.Vector3(176,49,181),target:new THREE.Vector3(132,29,0)},
@@ -147,7 +148,12 @@ export function createCoastalScene(host:HTMLElement,onLandmarkFocus?:(id:Landmar
     camera.lookAt(camera.position.x-Math.sin(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),camera.position.z-Math.cos(yaw)*Math.cos(pitch))
   }
   function frame(time:number){
-    if(disposed)return;raf=requestAnimationFrame(frame);const dt=Math.min(.08,(time-(last||time))/1000);last=time;if(!state.active||document.hidden)return
+    if(disposed)return
+    raf=requestAnimationFrame(frame)
+    if(!state.active||document.hidden){last=0;return}
+    if(!flight&&!roaming&&time-last<32)return
+    const dt=Math.min(.08,(time-(last||time))/1000)
+    last=time
     const e=dose(state.progress,state.conditions)
     const crossing=failures.some(([a,b])=>(e>=a)!==(lastMotion>=a)||(e>=b)!==(lastMotion>=b))
     const falling=failures.some(([a,b])=>e>=a&&e<b)

@@ -7,7 +7,33 @@
 .lab-story{position:absolute;left:32px;top:155px;width:273px;pointer-events:none;text-shadow:0 2px 12px #252b32a0;z-index:2}.l-eyebrow{display:flex;align-items:center;gap:11px;font-size:10px;letter-spacing:1px;color:#e2dac8}.l-eyebrow b{font:23px Georgia,serif;color:#f2cf96}.l-eyebrow i{width:27px;height:1px;background:#dcc39a77}.lab-story h2{font:500 20px/1.5 "STZhongsong","SimSun",serif;letter-spacing:2px;margin-top:11px}.lab-story p{font-size:11px;line-height:1.95;margin-top:13px;background:#2a302ddc;border-left:2px solid #dfb574;border-radius:0 7px 7px 0;padding:12px 15px;color:#e4ded2;backdrop-filter:blur(5px)}.lab-story>small{display:block;font-size:10px;line-height:1.8;margin-top:10px;color:#eee1c7}.lab-page .l-detail-button{pointer-events:auto;background:#343c32e8;border:1px solid var(--l-line);border-radius:6px;font-size:11px;padding:10px 12px;margin-top:10px;color:#f3d5a7}.l-detail-button span{margin-left:6px}.lab-loading{position:absolute;inset:0;z-index:60;background:#3b4542;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:17px}
 .lab-page .lab-control{width:316px;height:min(760px,calc(100dvh - 280px));max-width:calc(100vw - 24px);min-height:260px;border-radius:12px;color:var(--l-ink)}.lab-page .lab-compare{width:340px;height:438px;max-width:calc(100vw - 24px);border-radius:12px;color:var(--l-ink)}.lab-page .lab-explain{width:325px;height:390px;max-width:calc(100vw - 24px);border-radius:12px;color:var(--l-ink)}.lab-page .floating-feature-card.collapsed{height:auto;min-height:0}.lab-page .feature-card-head{background:transparent;border-bottom:1px solid var(--l-line);padding:15px 18px}.lab-page .feature-card-title-label{font-size:13px;color:#eee0c9;letter-spacing:1px}.lab-page .feature-card-title strong{font-size:10px;color:#b4b4a4;font-weight:400}.lab-page .feature-card-content{background:transparent;overflow:auto;scrollbar-width:thin;scrollbar-color:#777568 transparent}.lab-page .collapse-btn{border:1px solid var(--l-line);background:#42453f;color:#ead8b6}.lab-page .feature-resize-handle{--feature-title:#d4bd96;--feature-button-bg:rgba(110,94,64,.24);--feature-button-border:rgba(212,189,150,.28)}
 .l-control-body{padding:18px 18px 35px}.l-field-title{font-size:12px;color:#eee1c9;margin-bottom:10px}.l-field-title>span{float:right;font-size:9px;color:#b3b4a5}.l-feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.l-feature-grid button{justify-content:space-between;text-align:left;border:1px solid var(--l-line);padding:11px 10px;min-height:45px;border-radius:6px;font-size:11px;background:#bba66d09}.l-feature-grid .selected{background:#d5b27825;color:#f3d9a6}.l-feature-grid span{font-size:13px;color:#dec18c}.l-conditions{margin-top:22px}.l-conditions fieldset{padding:0;border:0;margin:13px 0}.l-conditions legend{font-size:11px;margin-bottom:8px;color:#d5d6c6}.l-options{display:flex;gap:5px}.l-options button{flex:1;padding:9px 3px;font-size:11px;border:1px solid var(--l-line);border-radius:5px;background:#292e2a}.l-options button[aria-pressed=true]{background:#be975440;border-color:#d6b580;color:#ffe0ad}.l-note{font-size:10px;line-height:1.9;color:#b7b9aa;margin-top:10px!important}.l-boundary{border-top:1px solid var(--l-line);padding-top:12px;font-size:9px}.l-metric{display:flex;justify-content:space-between;align-items:center;margin:17px 0}.l-metric>span{font-size:11px}.l-metric>span small{display:block;color:#a6b0a4;font-size:9px;margin-top:6px}.l-metric strong{font:28px Georgia,serif;color:#f4d296;font-variant-numeric:tabular-nums}.l-metric strong small{font:12px sans-serif;margin-left:4px}.lab-page .l-save{width:100%;height:38px;border-radius:6px;background:#e4c18a;color:#302d25;font-size:12px}.lab-page .l-save:hover{background:#f2d9af;color:#28251e}.l-link{font-size:10px!important;text-decoration:underline;text-underline-offset:3px;color:#e4c89d!important;padding:8px 0!important}.l-tools{border-top:1px solid var(--l-line);margin-top:19px;padding-top:13px;display:flex;flex-wrap:wrap;gap:5px 16px}.l-switch{font-size:11px;min-height:30px;border-radius:5px;background:transparent!important;padding:2px 0;justify-content:flex-start!important;gap:8px!important}.l-switch i{display:block;width:30px;height:17px;flex-shrink:0;position:relative;border-radius:12px;background:#595d52;border:1px solid #c5c9af40;transition:background .15s}.l-switch i:after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#d7d9cb;transition:transform .15s}.l-switch[aria-checked=true] i{background:#deb97d;border-color:#deb97d}.l-switch[aria-checked=true] i:after{transform:translateX(13px);background:#413726}.l-wide{width:100%}.l-close{width:24px;height:24px;padding:0;border-radius:4px}.l-height-button{width:100%;justify-content:space-between!important;padding:10px 0;margin-top:9px;color:#e5cf9c!important;font-size:11px!important}
-.l-compare-body{padding:15px 17px 30px}.l-compare-body label{display:block;font-size:10px;color:#bfc3b6;margin-bottom:8px}.l-compare-body select{width:100%;padding:8px 5px;background:#3b433b;border:1px solid var(--l-line);color:#f0dfbf;border-radius:5px;font-size:10px}.l-chart-key{display:flex;gap:20px;font-size:10px;color:#f3ca87;margin:13px 0 0}.l-chart-key span:before{content:"";display:inline-block;width:15px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}.l-chart-key span:nth-child(2){color:#adcec8}.l-chart-key span:nth-child(2):before{border-top-style:dashed}.l-chart-key span:nth-child(3){color:#999e92}.l-compare-body svg{display:block;width:100%;height:190px}.l-compare-body svg path{fill:none;stroke-width:2}.l-compare-body .l-original{stroke:#989b8d;stroke-width:1;stroke-dasharray:3 4}.l-compare-body .l-current{stroke:#f4cc89;fill:#e4bd7d0d}.l-compare-body .l-saved{stroke:#b3d8cf;stroke-dasharray:5 4}.l-compare-body .l-baseline{stroke:#b8b8a650;stroke-width:1}.l-compare-body svg text{fill:#bdc1b0;font-size:9px}.l-compare-numbers{display:flex;justify-content:space-between;font-size:10px;color:#efd39f;margin:12px 0 5px}.l-compare-numbers span+span{color:#b6d5cb}.l-compare-numbers b{font-weight:500;font-size:15px}.l-compare-body>small{font-size:9px;color:#aeb6a5;display:block}.l-explain-body{padding:20px 20px 32px;font-size:11px;line-height:1.9;color:#c8cec0}.l-height-row{display:flex;align-items:center;gap:15px;margin:12px 0}.l-height-row span{width:45px;flex-shrink:0}.l-height-row i{display:block;max-width:175px;height:9px;background:#d8b474;border-radius:3px}.l-explain-body p{margin:15px 0}.l-explain-body strong{display:block;border-top:1px solid var(--l-line);padding:13px 0;color:#eacb8d;font-size:12px;font-weight:500}
+.lab-page .lab-compare.theme-light {height:min(449px,calc(100dvh - 280px));color-scheme:light;--contrast-line:#a34b19}
+.danxia-landform .lab-compare.theme-light {--contrast-line:#246088}
+.lab-page .lab-compare.theme-light.collapsed {height:auto;min-height:0}
+.lab-compare.theme-light .l-close {width:29px;height:30px;border-radius:8px;color:var(--guide-muted)}
+.lab-compare.theme-light .l-close:hover {background:var(--guide-wash);color:var(--guide-accent)}
+.l-compare-body {padding:0 16px 2px;color:var(--guide-ink);font-size:13px;line-height:1.45}
+.l-compare-body :is(label,.l-measure) {display:flex;align-items:center;justify-content:space-between;gap:5px;font-weight:600}
+.l-compare-body small {font-size:11px;color:var(--guide-muted);font-weight:400}
+.l-compare-body select {width:100%;height:34px;text-overflow:ellipsis;margin:6px 0;padding:0 6px;background:white;border:1px solid var(--guide-edge);color:var(--guide-ink);border-radius:7px;font-size:12px}
+.l-chart-key {display:flex;gap:16px;font-size:12px;color:var(--guide-accent);margin:5px 0 4px}
+.l-chart-key span:before {content:"";display:inline-block;width:16px;border-top:2px solid currentColor;vertical-align:middle;margin-right:5px}
+.l-chart-key span:nth-child(2),.l-compare-numbers span+span {color:var(--contrast-line)}
+.l-chart-key span:nth-child(2):before {border-top-style:dashed}
+.l-chart-key span:nth-child(3) {color:var(--guide-muted)}
+.l-chart-key span:nth-child(3):before {border-top-style:dotted}
+.l-profile {display:block;width:100%;height:clamp(92px,14vh,122px);background:#fff;border-radius:9px}
+.l-profile path {fill:none;stroke-width:2.3;stroke-linejoin:round}
+.l-profile .l-gridline {stroke:var(--guide-edge);stroke-width:.65}
+.l-profile .l-original {stroke:var(--guide-muted);stroke-width:1.3;stroke-dasharray:2 4}
+.l-profile .l-current {stroke:var(--guide-accent)}
+.l-profile .l-saved {stroke:var(--contrast-line);stroke-dasharray:6 4}
+.l-compare-body .l-note {font-size:12px;color:var(--guide-muted);line-height:1.55;margin:6px 0 9px}
+.l-compare-numbers {display:flex;justify-content:space-between;font-size:12px;color:var(--guide-accent);margin:4px 0 9px}
+.l-compare-numbers b {font-size:17px;font-variant-numeric:tabular-nums}
+.lab-page .l-compare-body .l-delete {gap:6px;padding:7px 10px;border-radius:7px;background:var(--guide-wash);color:var(--guide-ink);font-size:12px}
+.lab-page .l-compare-body .l-delete:hover {background:#ffe8de;color:#963b24}
+.l-explain-body{padding:20px 20px 32px;font-size:11px;line-height:1.9;color:#c8cec0}.l-height-row{display:flex;align-items:center;gap:15px;margin:12px 0}.l-height-row span{width:45px;flex-shrink:0}.l-height-row i{display:block;max-width:175px;height:9px;background:#d8b474;border-radius:3px}.l-explain-body p{margin:15px 0}.l-explain-body strong{display:block;border-top:1px solid var(--l-line);padding:13px 0;color:#eacb8d;font-size:12px;font-weight:500}
 .lab-views{position:absolute;left:27px;bottom:148px;display:flex;gap:3px;padding:5px;border-radius:9px;z-index:3}.lab-views button{min-height:34px;padding:6px 11px;border-radius:5px;font-size:11px}.lab-views .selected{background:#c7ac7030;color:#f5d9a9}.lab-footer{position:absolute;left:26px;right:26px;bottom:22px;min-height:102px;padding:17px 22px;display:flex;align-items:center;gap:25px;border-radius:12px;z-index:3}.lab-footer .l-play{min-width:118px;height:46px;background:#e7c28b;color:#302c24;border-radius:7px;font-size:12px}.lab-footer .l-play:hover{background:#f2d8ad;color:#26241e}.l-track{flex:1;min-width:130px}.l-track-copy{display:flex;align-items:center;gap:14px;font-size:11px;color:#c3bda9}.l-track-copy strong{font-weight:400;font-size:16px;color:#efd4a5;font-variant-numeric:tabular-nums}.l-track-copy small{font-size:10px;margin-left:3px}.l-track-copy>span:last-child{margin-left:auto;font-size:10px;color:#bdc2b2}.l-stops{display:flex;justify-content:space-between;gap:6px}.l-stops button{font-size:10px;min-height:20px;padding:0;border-radius:4px}.l-stops small{font:10px Georgia,serif;color:#aead99}.l-speed{width:38px;height:38px;border:1px solid var(--l-line)!important;border-radius:6px;flex-shrink:0}
 .lab-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.lab-page .lab-marker{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;height:37px;padding:0 13px;background:#323d34ee;border:1px solid #e6cca07d;border-radius:6px;font-size:16px;font-weight:500;color:#f5e5c9;white-space:nowrap;will-change:transform;box-shadow:0 2px 8px #292b2728}.lab-marker[hidden],.lab-labels[hidden]{display:none!important}.lab-page .lab-marker:hover{background:#65573c;border-color:#f3d59f}.lab-page .lab-process-marker{pointer-events:none;border-color:#e6be79;background:#3c473cee;color:#ffedc9}.lab-marker-leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.lab-marker-leaders path{fill:none;stroke:#f2e0b9;stroke-width:1.3;filter:drop-shadow(0 1px 1px #17231a);vector-effect:non-scaling-stroke}.lab-marker-leaders .process-leader{stroke:#f4c77e;stroke-width:1.6}.lab-marker-leaders circle{fill:#f4ddb0;stroke:#43523e;stroke-width:1}
 .lab-notice{position:absolute;bottom:149px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(650px,86vw);padding:11px 17px;border-radius:7px;font-size:11px;line-height:1.8;z-index:62;pointer-events:none}.l-notice-enter-active,.l-notice-leave-active{transition:opacity .2s}.l-notice-enter-from,.l-notice-leave-to{opacity:0}.lab-roam{position:absolute;left:27px;bottom:27px;display:flex;align-items:flex-end;gap:11px;flex-wrap:wrap;max-width:600px;z-index:5}.l-pad{display:grid;grid-template-columns:40px 40px 40px;grid-template-rows:40px 40px;padding:7px;gap:4px;border-radius:9px}.l-pad button{border-radius:5px;background:#ffffff0c;touch-action:none}.l-pad .forward{grid-column:2}.l-pad .left{grid-row:2;grid-column:1;transform:rotate(-90deg)}.l-pad .back{grid-row:2;grid-column:2;transform:rotate(180deg)}.l-pad .right{grid-row:2;grid-column:3;transform:rotate(90deg)}.l-vertical{display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:9px}.l-vertical button{padding:10px;font-size:11px;touch-action:none;border-radius:5px}.l-pad button:active,.l-vertical button:active{background:#c6a46c77}.lab-roam .l-exit{height:39px;padding:0 14px;border-radius:7px;font-size:11px}.lab-roam>span{font-size:10px;color:#e7dec8;text-shadow:0 1px 5px #30392b}
@@ -16,7 +42,11 @@
 @media(max-width:1100px){.l-brand{gap:15px}.l-brand img{width:135px}.l-brand>div{padding-left:18px}.l-brand h1{font-size:26px}.lab-story{left:24px;width:235px}.lab-story h2{font-size:18px}.lab-page .lab-control{width:295px}.lab-header{padding:19px 22px}.l-actions{gap:6px}}
 @media(max-width:849px){.lab-header{padding:17px}.l-brand img{width:115px}.l-brand{gap:10px}.l-brand>div{padding-left:13px}.l-brand h1{font-size:23px;letter-spacing:2px}.l-brand p{font-size:9px;letter-spacing:3px}.l-brand span{font-size:9px}.l-panel-button span{display:none}.l-panel-button{width:38px;padding:0}.l-icon{width:38px;height:38px}.lab-story{left:20px;top:120px;width:245px}.lab-page .lab-control{height:calc(100dvh - 275px);min-height:230px}.lab-footer{left:16px;right:16px;bottom:16px;padding:13px 15px;gap:15px}.lab-views{left:16px;bottom:135px}.lab-views button{padding:6px 8px}.l-track-copy>span:last-child{max-width:210px;font-size:9px}.lab-footer .l-play{min-width:88px}.lab-notice{bottom:180px;font-size:10px}.lab-roam{left:16px;bottom:20px}}
 @media(max-width:540px){.lab-header{padding:14px 11px;gap:5px}.l-brand img{width:76px;height:42px}.l-brand{gap:7px}.l-brand>div{padding-left:9px}.l-brand h1{font-size:18px;letter-spacing:0}.l-brand p{display:none}.l-brand span{font-size:8px;letter-spacing:0;margin-top:4px}.l-actions{gap:4px}.l-icon,.l-panel-button{width:30px;height:33px;border-radius:6px}.l-actions svg{width:16px;height:16px}.lab-story{left:15px;top:91px;width:225px}.l-eyebrow{font-size:9px;gap:8px}.l-eyebrow b{font-size:18px}.lab-story h2{font-size:17px;margin-top:6px}.lab-story p{font-size:10px;padding:9px 11px;line-height:1.8;margin-top:8px}.lab-story>small{font-size:8px}.lab-page .l-detail-button{font-size:10px;padding:8px 10px}.lab-views{left:11px;right:11px;bottom:124px;justify-content:space-between;padding:4px}.lab-views button{font-size:9px;padding:5px;gap:4px}.lab-views svg{width:13px;height:13px}.lab-footer{left:11px;right:11px;bottom:11px;padding:13px 11px;gap:11px;min-height:99px}.lab-footer .l-play{min-width:36px;width:36px;height:40px}.l-play span{display:none}.l-track-copy{gap:8px;font-size:9px}.l-track-copy>span:last-child{display:none}.l-track-copy strong{font-size:14px}.l-speed{width:29px;height:34px;font-size:11px}.l-stops button{font-size:9px;gap:3px}.l-stops small{font-size:8px}.lab-page .lab-control{height:calc(100dvh - 265px)}.lab-page .lab-compare{height:420px}.l-dialog-inner{padding:22px 20px}.l-dialog-inner h2{font-size:21px}.l-dialog-inner>nav{gap:1px}.l-dialog-inner>nav button{font-size:11px;padding:9px 11px}.lab-roam>span{font-size:9px;max-width:280px}.lab-notice{bottom:173px;width:calc(100vw - 30px);max-width:none}}
-
+.lab-page button.l-edit-conditions,.lab-page .l-compare-body button.l-link {color:var(--guide-accent)!important;font-size:12px!important;padding:5px 7px!important;border-radius:6px;white-space:nowrap}
+.lab-page button.l-edit-conditions:hover,.lab-page .l-compare-body button.l-link:hover {background:var(--guide-wash)}
+@media(max-width:430px) {
+  .lab-page .lab-compare.theme-light .feature-card-title-label {font-size:15px;letter-spacing:0}
+}
 .lab-page .l-save,.lab-page .l-play{background:var(--l-accent)}.lab-page .l-switch[aria-checked=true] i{background:var(--l-accent);border-color:var(--l-accent)}.lab-page .l-metric strong,.lab-page .l-eyebrow b{color:var(--l-accent)}.lab-page .feature-resize-handle{--feature-title:var(--l-accent)}.lab-page .l-brand h1{font-size:29px}.lab-page.karst-evolution .l-brand h1{font-size:27px}.lab-page .l-stops button{white-space:nowrap}@media(max-width:540px){.lab-page .l-brand h1{font-size:17px}.lab-page.karst-evolution .l-brand h1{font-size:14px;max-width:145px;line-height:1.4}.lab-page .l-brand span{max-width:140px}.lab-page .l-stops small{display:none}}
 .l-processes{margin-bottom:23px}.l-process-grid{display:grid;gap:6px}.lab-page .l-process-grid button{justify-content:flex-start;background:#9db8a50b;border:1px solid var(--l-line);border-radius:6px;padding:10px;font-size:11px}.l-process-grid small{color:var(--l-accent);font:12px Georgia}.l-process-grid span{margin-left:auto}.lab-page .l-process-grid button.selected{background:#b7d3bf25;border-color:var(--l-accent)}.karst-evolution .lab-story p{border-color:var(--l-accent)}
 .lab-page.danxia-landform .lab-shade,.lab-page.karst-evolution .lab-shade{background:linear-gradient(180deg,#1933471a,transparent 28%,transparent 80%,#30281e20)}
@@ -41,12 +71,153 @@
 }
 
 /* Keep light headings readable against the bright painted sky. */
-.lab-page:is(.danxia-landform,.karst-evolution) .lab-shade{
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-shade{
  background:radial-gradient(ellipse 660px 360px at 130px 0,#092f4861,transparent),linear-gradient(180deg,#1943601c,transparent 32%)!important
 }
-.lab-page:is(.danxia-landform,.karst-evolution) :is(.l-brand,.lab-story h2,.l-eyebrow){
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.l-brand,.lab-story h2,.l-eyebrow){
  text-shadow:0 1px 3px #142d3a94,0 2px 12px #132f3d80
 }
 
 .karst-evolution .lab-story h2{text-wrap:balance}
 .karst-evolution .lab-story>small{color:#fff4db;text-shadow:0 1px 3px #183234,0 0 8px #14332ae0}
+
+/* 本组导览和播放条沿用原有组件，色彩按岩性区分。 */
+.karst-evolution {
+  --guide-ink:#243d55;--guide-muted:#566b80;--guide-wash:#eaf0f6;--guide-accent:#395e84;
+  --guide-active:#cde2f6;--guide-edge:#bbcfde;--guide-paper:#f4f8fc;
+}
+.danxia-landform {
+  --guide-ink:#532b22;--guide-muted:#82594a;--guide-wash:#f5eae2;--guide-accent:#a3432c;
+  --guide-active:#f8d3bc;--guide-edge:#e3c4b1;--guide-paper:#fdf5ee;
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-control,.lab-footer,.lab-compare) {
+  background:linear-gradient(125deg,#fffefa,var(--guide-paper));
+  color:var(--guide-ink);border:1px solid #ffffffd6;border-radius:18px;
+  box-shadow:0 8px 28px #0a2a392b,0 2px 6px #0a2a3915;backdrop-filter:none;
+}
+.lab-page .lab-control.l-guide-card {
+  width:312px;height:min(650px,calc(100dvh - 224px));
+}
+.lab-page .lab-control.l-guide-card.collapsed {height:auto;min-height:0}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-head {background:none;border:0;padding:14px 17px 11px;min-height:54px}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-title-line {color:var(--guide-accent);gap:10px}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-title-label {color:var(--guide-ink);font:bold 18px serif;letter-spacing:1px}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .collapse-btn {color:var(--guide-accent);background:var(--guide-wash);border:none}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-content {padding:0;margin-bottom:34px;min-height:0;scrollbar-color:var(--guide-edge) transparent}
+:is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-resize-handle {--feature-title:var(--guide-accent);--feature-button-bg:transparent;--feature-button-border:transparent}
+.lab-control.l-guide-card .l-control-body {padding:0 15px 2px}
+.l-guide-tabs {display:flex;position:sticky;top:0;z-index:2;gap:3px;padding:4px;margin-bottom:12px;background:var(--guide-wash);border-radius:10px}
+.l-guide-tabs button {flex:1;padding:8px 0;font-size:13px;color:var(--guide-muted);border-radius:8px}
+.l-guide-tabs button[aria-pressed=true] {background:#fff;color:var(--guide-accent);box-shadow:0 2px 5px #234a3e19;font-weight:bold}
+.lab-control.l-guide-card .l-process-grid {position:relative;gap:2px}
+.lab-control.l-guide-card .l-process-grid::before {position:absolute;content:'';top:19px;bottom:18px;left:19px;border-left:1px dashed var(--guide-edge)}
+.lab-control.l-guide-card .l-process-grid button {
+  position:relative;min-height:39px;gap:10px;padding:6px 9px;border:0;
+  border-radius:9px;font-size:14px;line-height:1.45;background:transparent;color:var(--guide-ink)
+}
+.lab-control.l-guide-card .l-process-grid small {
+  width:21px;height:21px;display:grid;place-items:center;border-radius:50%;
+  background:var(--guide-wash);color:var(--guide-accent);font:600 11px Georgia,serif;
+}
+.lab-control.l-guide-card .l-feature-grid {gap:5px}
+.lab-control.l-guide-card :is(.l-feature-grid,.l-options) button {
+  font-size:13px;padding:9px 7px;border:none;min-height:34px;border-radius:8px;
+  background:var(--guide-wash);color:var(--guide-ink);
+}
+.lab-control.l-guide-card :is(.l-process-grid,.l-feature-grid) span {color:var(--guide-muted);font-size:12px}
+.lab-control.l-guide-card button:not(:disabled):hover {color:var(--guide-accent);background:var(--guide-wash)}
+.lab-control.l-guide-card :is(.l-process-grid,.l-feature-grid,.l-options) button:is(.selected,[aria-pressed=true],:hover) {
+  background:var(--guide-active);color:var(--guide-ink);font-weight:600;
+}
+.lab-control.l-guide-card .l-conditions {margin-top:13px}
+.lab-control.l-guide-card :is(.l-field-title,legend,.l-metric>span) {color:var(--guide-ink);font-size:13px}
+.lab-control.l-guide-card :is(.l-field-title span,.l-note,.l-metric>span small) {color:var(--guide-muted);font-size:11px;line-height:1.6}
+.lab-control.l-guide-card .l-metric strong {color:var(--guide-accent)}
+.lab-control.l-guide-card .l-save {color:white;background:var(--guide-accent);border-radius:9px}
+.lab-control.l-guide-card .l-link {color:var(--guide-accent)!important}
+.lab-control.l-guide-card .l-tools {border-top:1px solid var(--guide-edge);display:grid;grid-template-columns:auto 1fr;gap:1px 11px;padding-top:10px;margin-top:13px}
+.lab-control.l-guide-card .l-switch {font-size:12px;color:var(--guide-ink)}
+.lab-control.l-guide-card .l-switch i {background:var(--guide-edge);width:28px;height:16px;border:none}
+.lab-control.l-guide-card .l-switch i:after {background:white;top:2px;left:2px;width:12px;height:12px}
+.lab-control.l-guide-card .l-switch[aria-checked=true] i {background:var(--guide-accent);border:none}
+.lab-control.l-guide-card .l-switch[aria-checked=true] i:after {transform:translateX(12px);background:#fff}
+.lab-control.l-guide-card .l-wide {grid-column:1/-1}
+.lab-control.l-guide-card .l-boundary {border-color:var(--guide-edge)}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {
+  left:50%;right:auto;transform:translateX(-50%);width:min(1120px,calc(100vw - 52px));
+  bottom:19px;padding:14px 20px;min-height:86px;gap:24px;
+}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play {border-radius:12px;background:var(--guide-accent);color:white;font-size:14px;height:46px;min-width:106px}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play:hover {filter:brightness(.9)}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy {color:var(--guide-ink);font-size:14px;font-weight:600;line-height:1.4}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy strong {color:var(--guide-accent);font:bold 15px Georgia,serif}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy>span:last-child {font-size:11px;color:var(--guide-muted);font-weight:400}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops button {font-size:12px;gap:5px;color:var(--guide-muted);line-height:1.4}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops button:is(:hover,[aria-current=step]) {background:none;color:var(--guide-accent);font-weight:bold}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops small {color:var(--guide-accent);font:600 12px Georgia,serif}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-speed {background:var(--guide-wash);color:var(--guide-accent);border:0!important;border-radius:10px;width:45px;height:39px;font-weight:bold;font-size:14px}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input {height:25px;margin:0;appearance:none;background:transparent;accent-color:var(--guide-accent)}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input::-webkit-slider-runnable-track {height:5px;border-radius:6px;background:linear-gradient(to right,var(--guide-accent) var(--progress),var(--guide-edge) var(--progress))}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;border-radius:50%;background:var(--guide-accent);border:3px solid #fff;margin-top:-5px;box-shadow:0 1px 5px #28394460}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views {bottom:126px}
+@media(max-height:810px){
+  .lab-control.l-guide-card .l-process-grid button {min-height:31px;font-size:13px;padding:4px 9px}
+  :is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-head {min-height:45px;padding:9px 15px}
+  .lab-control.l-guide-card .l-guide-tabs {margin-bottom:6px}
+  .lab-control.l-guide-card .l-tools {padding-top:5px;margin-top:6px}
+}
+@media(max-width:970px){
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops small {display:none}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {padding:12px 14px;width:calc(100vw - 30px);gap:14px}
+}
+@media(max-width:720px){
+  .lab-page:is(.karst-evolution,.danxia-landform,.coastal-deposition) .l-brand h1 {max-width:unset;font-size:clamp(12px,3.6vw,16px);letter-spacing:0;text-wrap:balance}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-brand img {width:clamp(45px,16vw,78px)}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-brand>div {padding-left:7px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {width:calc(100vw - 22px);bottom:12px;gap:10px;padding:10px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play {width:38px;min-width:38px;height:38px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-speed {width:33px;font-size:12px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-stops button {font-size:11px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play span,
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy>span:last-child {display:none}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views {bottom:124px}
+}
+
+
+/* 环绕场景的工具与说明跟随各课主色。 */
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-story,.lab-views,.l-actions button.l-glass,.l-detail-button) {
+  color:var(--guide-ink);background:var(--guide-paper);border:1px solid #ffffffbf;
+  text-shadow:none;box-shadow:0 3px 14px #102a4126;backdrop-filter:none
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {
+  border-radius:17px;padding:15px 17px;box-sizing:border-box;top:clamp(116px,15vh,146px)
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow {color:var(--guide-muted);text-shadow:none;font-size:12px}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow b {color:var(--guide-accent);font-weight:600}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow i {background:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story h2 {
+  color:var(--guide-ink);text-shadow:none;margin:5px 0 0;font:bold 20px/1.4 serif;letter-spacing:1px
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story p {
+  border:0;border-top:1px solid var(--guide-edge);border-radius:0;margin-top:10px;padding:9px 0 0;color:var(--guide-ink);
+  font-size:15px;line-height:1.72;background:transparent;backdrop-filter:none
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story>small {font-size:11px;margin:6px 0 0;color:var(--guide-muted);text-shadow:none}
+@media(max-width:720px),(max-height:750px){
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {padding:11px 13px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story h2 {font-size:18px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story p {font-size:14px;line-height:1.55;margin-top:6px;padding-top:6px}
+}
+@media(max-width:720px) {
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {top:78px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow {display:none}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-detail-button {height:32px}
+}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-detail-button {background:var(--guide-wash);color:var(--guide-accent);font-weight:600;box-shadow:none;border-color:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views button {color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-views button,.l-actions button.l-glass,.l-detail-button):hover {background:var(--guide-active);color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views button.selected {color:white;background:var(--guide-accent)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-notice,.l-exit,.l-pad,.l-vertical,.lab-dialog) {background:var(--guide-paper);color:var(--guide-ink);border-color:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(h2,h3,small,a,button) {color:var(--guide-accent)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(p,li) {color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(.selected,.l-callout) {background:var(--guide-wash);color:var(--guide-accent);border-color:var(--guide-edge)}

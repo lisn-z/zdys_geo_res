@@ -37,15 +37,22 @@ const flow = computed(() => DIRECTIONS.find(d => d.value === conditions.directio
 const changedCount = computed(() => reference.value ? (Object.keys(DEFAULTS) as (keyof Conditions)[]).filter(k => reference.value!.conditions[k] !== conditions[k]).length : 0)
 const percent = computed(() => Math.round(progress.value * 100))
 const observationLabel = computed(() => processFocus.value ? '局部过程示意' : walking.value ? flying.value ? '自由飞行' : '地面漫游' : playing.value ? '演变中' : initialPreview.value ? '形态预览' : '观察地貌')
-function path(c: Conditions, p: number) { return crossSection(p, c).map((v, i) => `${i ? 'L' : 'M'}${(12 + i * 336 / 144).toFixed(1)},${(119 - v.y / 85 * 104).toFixed(1)}`).join(' ') }
-const currentPath = computed(() => path(conditions, progress.value)), originalPath = path(DEFAULTS, .34)
-const referencePath = computed(() => reference.value ? path(reference.value.conditions, progress.value) : '')
+function sectionData(c: Conditions, p: number) {
+  const samples=crossSection(p,c)
+  const path=samples.map((v,i)=>`${i?'L':'M'}${(12+i*336/144).toFixed(1)},${(119-v.y/85*104).toFixed(1)}`).join(' ')
+  const heights=samples.map(v=>v.y)
+  return {path, relief:(Math.max(...heights)-Math.min(...heights)).toFixed(1)}
+}
+const currentSection=computed(()=>sectionData(conditions,progress.value))
+const originalPath=sectionData(DEFAULTS,.34).path
+const savedSection=computed(()=>reference.value?sectionData(reference.value.conditions,progress.value):null)
+
 const STORE = 'geo-yardang-conditions-v1'
 let scene: YardangScene | undefined, raf = 0, previousFrame = 0, noticeTimer: ReturnType<typeof setTimeout> | undefined
 let panelBeforeWalk = true, sectionBeforeWalk = false, sectionBeforeInspect = false
 function tell(message: string) { clearTimeout(noticeTimer); notice.value = message; noticeTimer = setTimeout(() => notice.value = '', 4800) }
-function sync() { scene?.update({ progress: progress.value, conditions: { ...conditions }, windVisible: windVisible.value, labelsVisible: labelsVisible.value, sectionVisible: sectionVisible.value, panelOpen: panelOpen.value && !controlCollapsed.value, active: !modalOpen.value, playing: playing.value, speed: speed.value, focus: processFocus.value }) }
-watch(() => [progress.value, conditions.wind, conditions.sand, conditions.layers, conditions.direction, conditions.runoff, conditions.weathering, conditions.collapse, windVisible.value, labelsVisible.value, sectionVisible.value, panelOpen.value, controlCollapsed.value, modalOpen.value, playing.value, speed.value, processFocus.value], sync)
+function sync() { scene?.update({ progress: progress.value, conditions: { ...conditions }, windVisible: windVisible.value, labelsVisible: labelsVisible.value, sectionVisible: sectionVisible.value, active: !modalOpen.value, playing: playing.value, speed: speed.value, focus: processFocus.value }) }
+watch(() => [progress.value, conditions.wind, conditions.sand, conditions.layers, conditions.direction, conditions.runoff, conditions.weathering, conditions.collapse, windVisible.value, labelsVisible.value, sectionVisible.value, modalOpen.value, playing.value, speed.value, processFocus.value], sync)
 function clearProcess() {
   if (!processFocus.value) return
   playing.value = false; processFocus.value = null; processPhase.value = 'preparing'; processMessage.value = ''; sectionVisible.value = sectionBeforeInspect
@@ -86,7 +93,9 @@ function enterWalk() {
 }
 function setCondition(key: keyof Conditions, value: number) {
   if (conditions[key] === value) return
-  exitWalk(); if(processFocus.value)changeView('landscape'); processFocus.value = null; playing.value = false; initialPreview.value = false; progress.value = 0; conditions[key] = value
+  exitWalk(); if(processFocus.value)changeView('landscape'); processFocus.value = null; playing.value = false; initialPreview.value = false; conditions[key] = value
+  if (comparing.value) { tell('进度已暂停，可对照同一时刻的地表起伏。'); return }
+  progress.value = 0
   nextTick(()=>scene?.visitStage(0));tell('条件已改变，回到相同河湖沉积起点。点击开始演变，再比较结果。')
 }
 function togglePlay() {
@@ -103,24 +112,48 @@ function togglePlay() {
 function seek(value: number) { exitWalk(); if(processFocus.value)changeView('landscape'); playing.value = false;const p=Math.max(0, Math.min(1, value)),changed=formationTimeline(p).stage!==formationTimeline(progress.value).stage; initialPreview.value = false; progress.value = p;if(changed)nextTick(()=>scene?.visitStage(formationTimeline(p).stage)) }
 function jumpStage(index:number){seek(FORMATION_STAGES[index]!.p);nextTick(()=>scene?.visitStage(index))}
 function restart() { exitWalk(); playing.value = false; initialPreview.value = false; progress.value = 0; Object.assign(conditions, DEFAULTS); changeView('landscape');nextTick(()=>scene?.visitStage(0));tell('已恢复河湖沉积起点和默认条件，对照记录保留。') }
-function saveStore() { try { localStorage.setItem(STORE, JSON.stringify(records.value)) } catch { tell('浏览器未允许保存；本次打开期间仍可使用对照。') } }
-function keepReference() {
+const narrow=ref(false)
+function resizePanels() { narrow.value=window.innerWidth<880 }
+// 窄屏上切回条件面板只隐藏图表，保留已选的对照和演变进度。
+const showData=computed(()=>!narrow.value || !panelOpen.value)
+const comparisonCollapsed=ref(false)
+const comparing=computed(()=>Boolean(reference.value && sectionVisible.value && (narrow.value || !comparisonCollapsed.value)))
+function persistRecords() {
+  try { localStorage.setItem(STORE, JSON.stringify(records.value)); return true }
+  catch { tell('本机存储不可用，本次改动仅在当前页面有效。'); return false }
+}
+function openComparison() {
   if (processFocus.value) changeView('landscape')
-  const same = records.value.find(r => describe(r.conditions) === describe(conditions))
-  if (same) referenceId.value = same.id
-  else {
-    const number = records.value.reduce((m, r) => Math.max(m, Number(r.name.replace(/\D/g, '')) || 0), 0) + 1
-    const row = { id: String(Date.now()), name: `对照 ${number}`, conditions: { ...conditions } }
-    records.value = [...records.value.slice(-3), row]; referenceId.value = row.id; saveStore()
+  sectionVisible.value=true
+  comparisonCollapsed.value=false
+  if (narrow.value) { playing.value=false; panelOpen.value=false }
+}
+function keepReference() {
+  openComparison()
+  const same=records.value.find(r=>describe(r.conditions)===describe(conditions))
+  if (same) {
+    referenceId.value=same.id
+    tell('这组条件已存在，已选中'+same.name+'。')
+    return
   }
-  sectionVisible.value = true
-  tell('已保留条件。改变一项条件后，对照剖面会跟随同一演变进度。')
+  const n=records.value.reduce((max,r)=>Math.max(max,Number(r.name.replace(/\D/g,''))||0),0)+1
+  const row={id:Date.now()+'-'+n,name:'对照 '+n,conditions:{...conditions}}
+  const full=records.value.length>=4
+  records.value=[...records.value.slice(-3),row]
+  // 继续使用原对照，避免新记录和当前条件完全相同。
+  if (!reference.value) referenceId.value=records.value[records.value.length-2]?.id || row.id
+  if (persistRecords()) tell('已保留'+row.name+(full?'，仅保留最近四组。':'。')+'改变一项条件，比较相同进度的结果。')
 }
-function setSectionVisible(value: boolean) { if (value && processFocus.value) changeView('landscape'); sectionVisible.value = value }
+function setSectionVisible(value: boolean) { if(value) openComparison(); else sectionVisible.value=false }
 function removeReference() {
-  records.value = records.value.filter(r => r.id !== referenceId.value)
-  referenceId.value = records.value[records.value.length - 1]?.id || ''; saveStore()
+  if (!reference.value) return
+  const name=reference.value.name
+  records.value=records.value.filter(r=>r.id!==referenceId.value)
+  const recent=[...records.value].reverse()
+  referenceId.value=(recent.find(r=>describe(r.conditions)!==describe(conditions))||recent[0])?.id||''
+  if (persistRecords()) tell('已删除'+name+'。')
 }
+
 function showInfo(which = 'science') { playing.value = false; modalOpen.value = true; tab.value = which; nextTick(() => dialog.value?.showModal()) }
 function closeInfo() { dialog.value?.close(); modalOpen.value = false }
 function directionDown(event: PointerEvent, direction: MoveDirection) {
@@ -137,7 +170,9 @@ function animate(time: number) {
   raf = requestAnimationFrame(animate)
 }
 onMounted(() => {
-  panelOpen.value = window.innerWidth >= 880
+  resizePanels()
+  window.addEventListener('resize', resizePanels)
+  panelOpen.value = !narrow.value
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(STORE) || '[]')
     if (Array.isArray(raw)) records.value = raw.map(r => r && typeof r === 'object' && r.conditions ? { ...r, conditions: { runoff: 0, weathering: 0, collapse: 0, ...r.conditions } } : r).filter((r): r is SavedCondition => r && typeof r.id === 'string' && typeof r.name === 'string' && validConditions(r.conditions)).slice(-4)
@@ -146,7 +181,9 @@ onMounted(() => {
   try { if (host.value) { scene = createYardangScene(host.value, enabled => flying.value = enabled, handleProcessState, message => { playing.value = false; tell(message) }); ready.value = true; sync() } } catch (e) { error.value = '三维场景未能启动，请检查浏览器是否开启硬件加速后刷新。'; console.error(e) }
   window.addEventListener('keydown', keyHandler); raf = requestAnimationFrame(animate)
 })
-onBeforeUnmount(() => { cancelAnimationFrame(raf); clearTimeout(noticeTimer); window.removeEventListener('keydown', keyHandler); scene?.dispose() })
+onBeforeUnmount(()=>{
+  window.removeEventListener('resize',resizePanels)
+  cancelAnimationFrame(raf); clearTimeout(noticeTimer); window.removeEventListener('keydown', keyHandler); scene?.dispose() })
 </script>
 
 <template>
@@ -175,7 +212,9 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); clearTimeout(noticeTimer); wi
     </div>
     <div v-if="!ready" class="yardang-loading" role="status"><Icon name="wind" :size="32" /><p>{{ error || '正在进入雅丹荒漠…' }}</p></div>
 
-    <FloatingFeatureCard v-show="panelOpen" v-model:collapsed="controlCollapsed" id="yardang-controls" class="yardang-floating-control" title="哪些作用塑造雅丹？" subtitle="单独观察，也可组合比较" variant="control" :initial-top="116" :initial-right="25" :bottom-inset="155" :min-width="280" :min-height="220">
+    <FloatingFeatureCard v-show="panelOpen" v-model:collapsed="controlCollapsed" id="yardang-controls" class="yardang-floating-control" :title="narrow&&comparing?'雅丹形成条件':'哪些作用塑造雅丹？'" variant="control" :initial-top="92" :initial-right="24" :bottom-inset="124" :min-width="280" :min-height="220">
+      <template #title-prefix><Icon name="wind" :size="23" /></template>
+      <template #header-meta><button v-if="narrow&&comparing" class="y-compare-link" @pointerdown.stop @click="openComparison">查看对照</button></template>
       <div class="yardang-controls" aria-label="实验条件">
       <fieldset class="y-process-switches"><legend>共同作用<span>可分别开关</span></legend><div class="y-options"><button v-for="factor in PROCESSES.slice(1)" :key="factor.key" :aria-pressed="conditions[factor.key] > 0" :class="{selected: conditions[factor.key] > 0}" @click="setCondition(factor.key, conditions[factor.key] ? 0 : 1)"><span>{{ factor.label }}</span><small>{{ conditions[factor.key] ? '已开启' : '已关闭' }}</small></button></div></fieldset>
       <fieldset><legend>局部过程<span>飞近并演示</span></legend><div class="y-options y-inspect-options"><button v-for="factor in PROCESSES" :key="factor.key" :class="{selected: processFocus === factor.key}" :aria-label="`演示${factor.label}`" @click="inspectProcess(factor.key)">{{ factor.short }}</button></div></fieldset>
@@ -183,7 +222,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); clearTimeout(noticeTimer); wi
       <fieldset><legend>松散沙源<span>挟沙气流参与磨蚀</span></legend><div class="y-options"><button v-for="(label, i) in SAND" :key="label" :class="{ selected: conditions.sand === i }" :aria-pressed="conditions.sand === i" @click="setCondition('sand', i)">{{ label }}</button></div></fieldset>
       <fieldset><legend>地层抗蚀差异<span>观察坡面与层间变化</span></legend><div class="y-options"><button v-for="(label, i) in LAYERS" :key="label" :class="{ selected: conditions.layers === i }" :aria-pressed="conditions.layers === i" @click="setCondition('layers', i)">{{ label }}</button></div></fieldset>
       <fieldset><legend>主导风向<span>{{ flow.label }}，吹{{ flow.flow }}</span></legend><div class="y-options"><button v-for="d in DIRECTIONS" :key="d.value" :class="{ selected: conditions.direction === d.value }" :aria-pressed="conditions.direction === d.value" @click="setCondition('direction', d.value)">{{ d.label }}</button></div></fieldset>
-      <p class="y-condition-note">修改条件会回到同一河湖沉积起点。</p>
+      <p class="y-condition-note">{{ comparing?'对照时修改条件会暂停并保留当前进度。':'修改条件会回到同一河湖沉积起点。' }}</p>
       <button class="y-keep" @click="keepReference"><Icon name="save" :size="18" />保留条件作对照</button>
       <p v-if="reference" class="y-compare-note">与 {{ reference.name }} 相比，改变了 {{ changedCount }} 项条件。<span v-if="changedCount > 1">研究单个因素时，保持其他条件相同。</span></p>
       <div class="y-toggles">
@@ -195,17 +234,28 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); clearTimeout(noticeTimer); wi
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="sectionVisible" class="yardang-floating-section" title="地表横剖面" variant="data" :initial-left="28" :initial-bottom="218" :bottom-inset="160" :min-width="280" :min-height="230">
-      <template #header-meta><button aria-label="关闭横剖面" class="y-small-close" @click="sectionVisible = false"><Icon name="close" :size="16" /></button></template>
-      <div class="yardang-section" aria-label="地表横剖面对照">
-      <div class="y-section-legend"><span class="original">沉积完成地表</span><span class="current">当前条件</span><span v-if="reference" class="reference">{{ reference.name }}</span></div>
-      <svg viewBox="0 0 360 135" role="img" aria-label="同一固定断面、同一演变进度的地表高度对照">
-        <path d="M12 15V120H348M12 68H348" class="y-chart-grid" />
-        <path :d="originalPath" class="y-chart-original" /><path v-if="reference" :d="referencePath" class="y-chart-reference" /><path :d="currentPath" class="y-chart-current" />
-        <text x="14" y="132">西</text><text x="340" y="132">东</text><text x="14" y="12">相对高低</text>
-      </svg>
-      <div v-if="records.length" class="y-record-choice"><select v-model="referenceId" aria-label="选择对照条件"><option v-for="r in records" :key="r.id" :value="r.id">{{ r.name }}：{{ describe(r.conditions) }}</option></select><button aria-label="删除所选对照" title="删除所选对照" @click="removeReference"><Icon name="trash" :size="15" /></button></div>
-      <p>地表亮线为固定断面，两组条件共用当前进度。</p>
+    <FloatingFeatureCard v-if="showData&&sectionVisible" v-model:collapsed="comparisonCollapsed" class="yardang-floating-section" title="地表横剖面" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="193" :min-width="285" :min-height="260">
+      <template #header-meta>
+        <button v-if="narrow&&reference" class="y-compare-link" @pointerdown.stop @click="panelOpen=true;controlCollapsed=false">修改条件</button>
+        <button aria-label="关闭横剖面" class="y-data-close" @pointerdown.stop @click="sectionVisible=false"><Icon name="close" :size="16"/></button>
+      </template>
+      <div class="yardang-section">
+        <template v-if="reference">
+          <div class="y-record-choice"><select id="y-record" aria-label="选择对照条件" v-model="referenceId" @change="playing=false"><option v-for="r in records" :key="r.id" :value="r.id" :title="describe(r.conditions)">{{ r.name }} · {{ describe(r.conditions).split(' · ').slice(0,4).join(' · ') }}</option></select><button class="y-remove" aria-label="删除所选对照" :title="'删除'+reference.name" @click="removeReference"><Icon name="trash" :size="15"/>删除</button></div>
+          <p class="y-reference-detail">{{ describe(reference.conditions) }}</p>
+        </template>
+        <div class="y-chart-key"><span>当前</span><span v-if="reference" class="saved">{{ reference.name }}</span><span class="original">沉积完成</span><small>进度 {{ percent }}%</small></div>
+        <svg class="y-chart" viewBox="0 0 360 135" role="img" aria-label="同一固定断面、同一演变进度的地表高度对照">
+          <path d="M12 15V120H348M12 68H348" class="y-chart-grid" />
+          <path :d="originalPath" class="y-chart-original" /><path :d="currentSection.path" class="y-chart-current"/><path v-if="savedSection" :d="savedSection.path" class="y-chart-reference"/>
+          <text x="14" y="132">西</text><text x="340" y="132">东</text><text x="14" y="12">相对高低</text>
+          </svg>
+        <template v-if="reference">
+          <div class="y-readings labels"><span>对比指标</span><b>当前</b><b>{{ reference.name }}</b></div>
+          <div class="y-readings"><span>剖面高差（模型值）</span><b>{{ currentSection.relief }}</b><b>{{ savedSection?.relief }}</b></div>
+          <p class="y-difference">{{ changedCount===0?'条件相同，剖面重合。修改一项观察差异。':'沿地表亮线观察同一时刻的垄脊和沟槽。' }}</p>
+        </template>
+        <p v-else class="y-difference">地表亮线标出固定断面。保留一组条件，再改变一项即可对照。</p>
       </div>
     </FloatingFeatureCard>
 
@@ -227,7 +277,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf); clearTimeout(noticeTimer); wi
 
     <footer class="yardang-timeline y-glass">
       <button class="y-play" :aria-label="playLabel" :title="playLabel" :disabled="!ready || Boolean(processFocus && processPhase === 'preparing')" @click="togglePlay"><Icon :name="playing ? 'pause' : 'play'" :size="21" /><span>{{ playLabel }}</span></button>
-      <div class="y-time-track"><div class="y-time-copy"><span>演变进度</span><strong>{{ percent }}<small>%</small></strong><span class="y-time-scope">{{ processFocus ? '近看动作时，地貌进度保持不变' : initialPreview ? '形态预览 · 开始后从河湖沉积播放' : '典型路径示意，过程可交替或反复' }}</span></div><input :value="progress * 100" aria-label="演变进度" type="range" min="0" max="100" step="0.1" @input="seek(Number(($event.target as HTMLInputElement).value) / 100)" /><div class="y-time-stops"><button v-for="(item, i) in FORMATION_STAGES" :key="item.short" :aria-current="formationTimeline(progress).stage === i ? 'step' : undefined" @click="jumpStage(i)">{{ item.short }}</button></div></div>
+      <div class="y-time-track"><div class="y-time-copy"><span>演变进度</span><strong>{{ percent }}<small>%</small></strong><span class="y-time-scope">{{ processFocus ? '近看动作时，地貌进度保持不变' : initialPreview ? '形态预览 · 开始后从河湖沉积播放' : '典型路径示意，过程可交替或反复' }}</span></div><input :value="progress * 100" aria-label="演变进度" type="range" :style="{'--pct': `${progress * 100}%`}" min="0" max="100" step="0.1" @input="seek(Number(($event.target as HTMLInputElement).value) / 100)" /><div class="y-time-stops"><button v-for="(item, i) in FORMATION_STAGES" :key="item.short" :aria-current="formationTimeline(progress).stage === i ? 'step' : undefined" @click="jumpStage(i)">{{ item.short }}</button></div></div>
       <button class="y-speed" :aria-label="`播放速度 ${speed} 倍，点击切换`" @click="speed = speed === 4 ? 1 : speed * 2">{{ speed }}×</button>
     </footer>
     <Transition name="y-notice"><div v-if="notice" class="yardang-notice" role="status">{{ notice }}</div></Transition>
