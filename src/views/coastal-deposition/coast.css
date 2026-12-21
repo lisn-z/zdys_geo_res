@@ -8,7 +8,6 @@
   .coastal-deposition .l-note.l-boundary {display:none}
   .coastal-deposition .lab-control.l-guide-card .l-conditions {margin-top:9px}
 }
-.coastal-deposition .lab-control.l-guide-card {height:min(612px,calc(100dvh - 230px))}
 .coastal-deposition .c-section {margin-top:11px;font-size:11px;color:var(--guide-muted);text-shadow:none}
 .coastal-deposition .c-section svg {width:100%;height:66px;display:block;background:#e6f2fa;margin:6px 0 4px;border-radius:5px}
 .coastal-deposition .c-legend,.coastal-deposition .c-axis {display:flex;align-items:center;justify-content:space-between}
@@ -21,7 +20,7 @@
   .coastal-deposition .c-section {margin-top:6px}
 }
 .coastal-deposition .l-feature-grid button {min-height:48px;font-size:14px}
-.coastal-deposition .l-note.l-boundary {padding:9px 12px;border-radius:9px;background:var(--guide-wash);border:none}
+.coastal-deposition .lab-control .l-note.l-boundary {padding:9px 12px;border-radius:9px;background:var(--guide-wash);border:none}
 .coastal-deposition .l-profile .c-waterline {stroke:#279ec7;stroke-width:1.2}
 .coastal-deposition .l-profile .saved {stroke-dasharray:5 4}
 .coastal-deposition .l-dialog-copy a {display:block;margin-top:10px}
@@ -39,6 +38,6 @@
 @media(max-width:720px){
   .coastal-deposition .lab-scene .deposition-label {font-size:11px;padding:5px 7px}
   .coastal-deposition .lab-footer .l-stops {gap:1px}
-  .coastal-deposition .lab-footer .l-stops button {font-size:10px}
+  .lab-page.coastal-deposition .lab-footer .l-stops button {font-size:10px}
   .coastal-deposition .lab-story p {font-size:13px}
 }

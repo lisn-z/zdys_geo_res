@@ -1,6 +1,6 @@
 .app-container:has(>.lab-page)>.back-home-btn{display:none!important}
 .lab-page{--l-ink:#f1e5d3;--l-muted:#bdb6a8;--l-line:#d9b87e35;--l-accent:#ecc48c;position:fixed;inset:0;height:100dvh;overflow:hidden;isolation:isolate;background:#7e715b;color:var(--l-ink);font:13px "Microsoft YaHei","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none}
-.lab-page *{box-sizing:border-box}.lab-page h1,.lab-page h2,.lab-page h3,.lab-page p{margin:0}.lab-page button,.lab-page input,.lab-page select{font:inherit}.lab-page button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lab-page button:hover{background:#675840;color:#fff5e7}.lab-page button:disabled{opacity:.4;cursor:default}.lab-page button:focus-visible,.lab-page input:focus-visible,.lab-page select:focus-visible{outline:2px solid #efcf9a;outline-offset:3px}.lab-page input[type=range]{width:100%;height:22px;margin:5px 0;accent-color:#ebc386;cursor:ew-resize;touch-action:pan-y}
+.lab-page *{box-sizing:border-box}.lab-page h1,.lab-page h2,.lab-page h3,.lab-page p{margin:0}.lab-page button,.lab-page input,.lab-page select{font:inherit}.lab-page button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.lab-page button:hover{background:var(--guide-active,#675840);color:var(--guide-ink,#fff5e7)}.lab-page button:disabled{opacity:.4;cursor:default}.lab-page button:focus-visible,.lab-page input:focus-visible,.lab-page select:focus-visible{outline:2px solid var(--guide-accent,#efcf9a);outline-offset:3px}.lab-page input[type=range]{width:100%;height:22px;margin:5px 0;accent-color:#ebc386;cursor:ew-resize;touch-action:pan-y}
 .lab-scene{position:absolute;inset:0;overflow:hidden}.lab-scene canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}.lab-shade{position:absolute;inset:0;background:linear-gradient(180deg,#1c283b50,transparent 32%,transparent 76%,#30281e45);pointer-events:none}
 .l-glass,.lab-page .floating-feature-card{background:#282e2ce8;border:1px solid var(--l-line);backdrop-filter:blur(13px);box-shadow:0 12px 35px #17202228}.lab-page button.l-glass{background:#282e2ce8;border:1px solid var(--l-line)}
 .lab-header{position:absolute;top:0;left:0;right:0;padding:23px 29px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;z-index:5;pointer-events:none}.l-brand{display:flex;align-items:center;gap:24px}.l-brand img{width:170px;height:60px;object-fit:contain;transform:scale(1.28);pointer-events:none}.l-brand>div{border-left:1px solid #e8ddbe55;padding-left:25px;text-shadow:0 2px 17px #17212b99}.l-brand p{font-size:10px;letter-spacing:5px;color:#d5e0de;margin-bottom:6px}.l-brand h1{font:500 31px/1.3 "STZhongsong","SimSun",serif;letter-spacing:4px;color:#fff3df}.l-brand span{font-size:10px;letter-spacing:2px;color:#ddd3c0;display:block;margin-top:5px}.l-actions{display:flex;gap:9px;pointer-events:auto}.l-icon{width:42px;height:42px;border-radius:9px}.l-panel-button{height:42px;border-radius:9px;padding:0 15px}
@@ -71,10 +71,10 @@
 }
 
 /* Keep light headings readable against the bright painted sky. */
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-shade{
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-shade{
  background:radial-gradient(ellipse 660px 360px at 130px 0,#092f4861,transparent),linear-gradient(180deg,#1943601c,transparent 32%)!important
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.l-brand,.lab-story h2,.l-eyebrow){
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) :is(.l-brand,.lab-story h2,.l-eyebrow){
  text-shadow:0 1px 3px #142d3a94,0 2px 12px #132f3d80
 }
 
@@ -90,7 +90,7 @@
   --guide-ink:#532b22;--guide-muted:#82594a;--guide-wash:#f5eae2;--guide-accent:#a3432c;
   --guide-active:#f8d3bc;--guide-edge:#e3c4b1;--guide-paper:#fdf5ee;
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-control,.lab-footer,.lab-compare) {
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) :is(.lab-control,.lab-footer,.lab-compare) {
   background:linear-gradient(125deg,#fffefa,var(--guide-paper));
   color:var(--guide-ink);border:1px solid #ffffffd6;border-radius:18px;
   box-shadow:0 8px 28px #0a2a392b,0 2px 6px #0a2a3915;backdrop-filter:none;
@@ -143,23 +143,23 @@
 .lab-control.l-guide-card .l-switch[aria-checked=true] i:after {transform:translateX(12px);background:#fff}
 .lab-control.l-guide-card .l-wide {grid-column:1/-1}
 .lab-control.l-guide-card .l-boundary {border-color:var(--guide-edge)}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer {
   left:50%;right:auto;transform:translateX(-50%);width:min(1120px,calc(100vw - 52px));
   bottom:19px;padding:14px 20px;min-height:86px;gap:24px;
 }
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play {border-radius:12px;background:var(--guide-accent);color:white;font-size:14px;height:46px;min-width:106px}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play:hover {filter:brightness(.9)}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy {color:var(--guide-ink);font-size:14px;font-weight:600;line-height:1.4}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy strong {color:var(--guide-accent);font:bold 15px Georgia,serif}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy>span:last-child {font-size:11px;color:var(--guide-muted);font-weight:400}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops button {font-size:12px;gap:5px;color:var(--guide-muted);line-height:1.4}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops button:is(:hover,[aria-current=step]) {background:none;color:var(--guide-accent);font-weight:bold}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops small {color:var(--guide-accent);font:600 12px Georgia,serif}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-speed {background:var(--guide-wash);color:var(--guide-accent);border:0!important;border-radius:10px;width:45px;height:39px;font-weight:bold;font-size:14px}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input {height:25px;margin:0;appearance:none;background:transparent;accent-color:var(--guide-accent)}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input::-webkit-slider-runnable-track {height:5px;border-radius:6px;background:linear-gradient(to right,var(--guide-accent) var(--progress),var(--guide-edge) var(--progress))}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;border-radius:50%;background:var(--guide-accent);border:3px solid #fff;margin-top:-5px;box-shadow:0 1px 5px #28394460}
-:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views {bottom:126px}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-play {border-radius:12px;background:var(--guide-accent);color:white;font-size:14px;height:46px;min-width:106px}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-play:hover {filter:brightness(.9)}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track-copy {color:var(--guide-ink);font-size:14px;font-weight:600;line-height:1.4}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track-copy strong {color:var(--guide-accent);font:bold 15px Georgia,serif}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track-copy>span:last-child {font-size:11px;color:var(--guide-muted);font-weight:400}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-stops button {font-size:12px;gap:5px;color:var(--guide-muted);line-height:1.4}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-stops button:is(:hover,[aria-current=step]) {background:none;color:var(--guide-accent);font-weight:bold}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-stops small {color:var(--guide-accent);font:600 12px Georgia,serif}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-speed {background:var(--guide-wash);color:var(--guide-accent);border:0!important;border-radius:10px;width:45px;height:39px;font-weight:bold;font-size:14px}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track input {height:25px;margin:0;appearance:none;background:transparent;accent-color:var(--guide-accent)}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track input::-webkit-slider-runnable-track {height:5px;border-radius:6px;background:linear-gradient(to right,var(--guide-accent) var(--progress),var(--guide-edge) var(--progress))}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track input::-webkit-slider-thumb {appearance:none;width:15px;height:15px;border-radius:50%;background:var(--guide-accent);border:3px solid #fff;margin-top:-5px;box-shadow:0 1px 5px #28394460}
+:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-views {bottom:126px}
 @media(max-height:810px){
   .lab-control.l-guide-card .l-process-grid button {min-height:31px;font-size:13px;padding:4px 9px}
   :is(.lab-control.l-guide-card,.lab-compare.theme-light) .feature-card-head {min-height:45px;padding:9px 15px}
@@ -167,57 +167,57 @@
   .lab-control.l-guide-card .l-tools {padding-top:5px;margin-top:6px}
 }
 @media(max-width:970px){
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-stops small {display:none}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {padding:12px 14px;width:calc(100vw - 30px);gap:14px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-stops small {display:none}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer {padding:12px 14px;width:calc(100vw - 30px);gap:14px}
 }
 @media(max-width:720px){
-  .lab-page:is(.karst-evolution,.danxia-landform,.coastal-deposition) .l-brand h1 {max-width:unset;font-size:clamp(12px,3.6vw,16px);letter-spacing:0;text-wrap:balance}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-brand img {width:clamp(45px,16vw,78px)}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-brand>div {padding-left:7px}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer {width:calc(100vw - 22px);bottom:12px;gap:10px;padding:10px}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play {width:38px;min-width:38px;height:38px}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-speed {width:33px;font-size:12px}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-stops button {font-size:11px}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-footer .l-play span,
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-track-copy>span:last-child {display:none}
-  :is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views {bottom:124px}
+  .lab-page:is(.karst-evolution,.danxia-landform,.coastal-deposition,.loess-landform) .l-brand h1 {max-width:unset;font-size:clamp(12px,3.6vw,16px);letter-spacing:0;text-wrap:balance}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-brand img {width:clamp(45px,16vw,78px)}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-brand>div {padding-left:7px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer {width:calc(100vw - 22px);bottom:12px;gap:10px;padding:10px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-play {width:38px;min-width:38px;height:38px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-speed {width:33px;font-size:12px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-stops button {font-size:11px}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-footer .l-play span,
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-track-copy>span:last-child {display:none}
+  :is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-views {bottom:124px}
 }
 
 
 /* 环绕场景的工具与说明跟随各课主色。 */
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-story,.lab-views,.l-actions button.l-glass,.l-detail-button) {
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) :is(.lab-story,.lab-views,.l-actions button.l-glass,.l-detail-button) {
   color:var(--guide-ink);background:var(--guide-paper);border:1px solid #ffffffbf;
   text-shadow:none;box-shadow:0 3px 14px #102a4126;backdrop-filter:none
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story {
   border-radius:17px;padding:15px 17px;box-sizing:border-box;top:clamp(116px,15vh,146px)
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow {color:var(--guide-muted);text-shadow:none;font-size:12px}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow b {color:var(--guide-accent);font-weight:600}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow i {background:var(--guide-edge)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story h2 {
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story .l-eyebrow {color:var(--guide-muted);text-shadow:none;font-size:12px}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story .l-eyebrow b {color:var(--guide-accent);font-weight:600}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story .l-eyebrow i {background:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story h2 {
   color:var(--guide-ink);text-shadow:none;margin:5px 0 0;font:bold 20px/1.4 serif;letter-spacing:1px
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story p {
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story p {
   border:0;border-top:1px solid var(--guide-edge);border-radius:0;margin-top:10px;padding:9px 0 0;color:var(--guide-ink);
   font-size:15px;line-height:1.72;background:transparent;backdrop-filter:none
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story>small {font-size:11px;margin:6px 0 0;color:var(--guide-muted);text-shadow:none}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story>small {font-size:11px;margin:6px 0 0;color:var(--guide-muted);text-shadow:none}
 @media(max-width:720px),(max-height:750px){
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {padding:11px 13px}
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story h2 {font-size:18px}
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story p {font-size:14px;line-height:1.55;margin-top:6px;padding-top:6px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story {padding:11px 13px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story h2 {font-size:18px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story p {font-size:14px;line-height:1.55;margin-top:6px;padding-top:6px}
 }
 @media(max-width:720px) {
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story {top:78px}
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-eyebrow {display:none}
-  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-story .l-detail-button {height:32px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story {top:78px}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story .l-eyebrow {display:none}
+  .lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-story .l-detail-button {height:32px}
 }
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .l-detail-button {background:var(--guide-wash);color:var(--guide-accent);font-weight:600;box-shadow:none;border-color:var(--guide-edge)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views button {color:var(--guide-ink)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-views button,.l-actions button.l-glass,.l-detail-button):hover {background:var(--guide-active);color:var(--guide-ink)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-views button.selected {color:white;background:var(--guide-accent)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) :is(.lab-notice,.l-exit,.l-pad,.l-vertical,.lab-dialog) {background:var(--guide-paper);color:var(--guide-ink);border-color:var(--guide-edge)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(h2,h3,small,a,button) {color:var(--guide-accent)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(p,li) {color:var(--guide-ink)}
-.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition) .lab-dialog :is(.selected,.l-callout) {background:var(--guide-wash);color:var(--guide-accent);border-color:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .l-detail-button {background:var(--guide-wash);color:var(--guide-accent);font-weight:600;box-shadow:none;border-color:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-views button {color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) :is(.lab-views button,.l-actions button.l-glass,.l-detail-button):hover {background:var(--guide-active);color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-views button.selected {color:white;background:var(--guide-accent)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) :is(.lab-notice,.l-exit,.l-pad,.l-vertical,.lab-dialog) {background:var(--guide-paper);color:var(--guide-ink);border-color:var(--guide-edge)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-dialog :is(h2,h3,small,a,button) {color:var(--guide-accent)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-dialog :is(p,li) {color:var(--guide-ink)}
+.lab-page:is(.danxia-landform,.karst-evolution,.coastal-deposition,.loess-landform) .lab-dialog :is(.selected,.l-callout) {background:var(--guide-wash);color:var(--guide-accent);border-color:var(--guide-edge)}

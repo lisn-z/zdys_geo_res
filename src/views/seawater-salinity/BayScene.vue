@@ -188,22 +188,23 @@ onBeforeUnmount(() => {
 .bay-labels .cold { color: #0b619f; background: #e5f3ff; }
 .bay-switches, .bay-tools, .ice-info {
   display: flex; align-items: center; position: absolute;
-  color: #fff7e9; background: #142b30bb; border: 1px solid #fff4;
+  color: var(--sal-ink); background: var(--sal-surface); border: 1px solid #ffffffb3;
   backdrop-filter: blur(12px); box-shadow: 0 2px 9px #0a213420; border-radius: 10px;
 }
 .bay-switches, .ice-info { left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .bay-switches { top: var(--sal-top); padding: 3px; gap: 2px; }
 .bay-switches button { display: flex; gap: 8px; padding: 6px 12px; align-items: center; border-radius: 7px; background: transparent; font-size: 14px; }
-.bay-switches i { display: block; width: 28px; border-radius: 10px; padding: 3px; background: #8ca3acb0; }
+.bay-switches i { display: block; width: 28px; border-radius: 10px; padding: 3px; background: #a6bfcd; }
 .bay-switches i::after { content: ''; display: block; background: white; border-radius: 50%; width: 11px; height: 11px; transition: transform .16s; }
-.bay-switches [aria-pressed=true] i { background: #18afb1; }
+.bay-switches [aria-pressed=true] i { background: var(--sal-teal); }
 .bay-switches [aria-pressed=true] i::after { transform: translateX(11px); }
 .ice-info { top: calc(var(--sal-top) + 54px); padding: 6px 14px; }
 .bay-tools { right: 24px; bottom: 24px; flex-direction: column; overflow: hidden; }
 .bay-tools.inset { right: calc(clamp(288px, 22.5vw, 335px) + 40px); }
 .bay-tools button { display: grid; place-items: center; width: 40px; height: 40px; background: transparent; }
-.bay-tools button + button { border-top: 1px solid #ffffff30; }
-.bay-display button:hover { background: #ffffff2e; }
+.bay-tools button + button { border-top: 1px solid var(--sal-line); }
+:is(.bay-switches, .bay-tools) button:hover { background: var(--sal-control-hover); }
+:is(.bay-switches, .bay-tools) button:active { background: var(--sal-control-pressed); }
 .bay-labels button:hover { background: white; }
 @media (max-width: 1080px) { .bay-tools.inset { right: 300px; } }
 @media (max-width: 929px) {

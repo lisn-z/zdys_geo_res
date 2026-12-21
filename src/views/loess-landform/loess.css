@@ -1,0 +1,46 @@
+.loess-landform {
+  --guide-ink:#173b55;--guide-muted:#4d697d;--guide-wash:#e4eff8;--guide-accent:#205f94;
+  --guide-active:#c3e1f8;--guide-edge:#bfd5e6;--guide-paper:#f4f9ff;
+}
+.loess-landform .l-brand {color:#fffefa}
+.loess-dam-section {margin-top:9px;color:var(--guide-ink);font-size:12px;line-height:16px;text-shadow:none}
+.loess-dam-section>div {display:flex;align-items:center;justify-content:space-between}
+.loess-dam-section i {color:var(--guide-accent);font-style:normal;margin:0 3px}
+.loess-dam-section svg {display:block;width:100%;height:64px;margin:5px 0;border-radius:6px;background:linear-gradient(#dfedf8,#eff7fd)}
+.loess-dam-section .loess-section-key {justify-content:center;gap:18px;color:var(--guide-muted)}
+.loess-section-key span {display:inline-flex;gap:5px;align-items:center}
+.loess-section-key span::before {content:"";width:13px;height:9px;border-radius:2px;background:#eeb04c}
+.loess-section-key span:first-child::before {width:16px;height:0;border-top:2px dashed #305673;background:none}
+.loess-section-key span:last-child::before {background:#9a563c}
+.lab-page.loess-landform .lab-story .l-detail-button.loess-dam-toggle {background:var(--guide-accent);color:white}
+.lab-page.loess-landform .lab-story .l-detail-button.loess-dam-toggle:hover {background:#174c7b;color:white}
+.loess-landform .lab-compare.theme-light:not(.collapsed) {height:min(449px,calc(100dvh - 308px))}
+.loess-landform .lab-control.l-guide-card:not(.collapsed) {height:min(596px,calc(100dvh - 224px))}
+.loess-landform .l-feature-grid+.l-field-title {margin-top:14px}
+.loess-landform .lab-control .l-control-body .l-feature-grid button {padding:10px;font-size:14px}
+.loess-landform .lab-control .l-control-body .l-tools {grid-template-columns:1fr 1fr;gap:4px 12px}
+.loess-landform .l-control-body .l-note.l-boundary {padding:8px 10px;border:0;border-radius:9px;background:var(--guide-wash)}
+.loess-landform .lab-control .l-control-body .l-conditions fieldset {margin:10px 0}
+.loess-landform .lab-control .l-control-body .l-conditions legend {margin-bottom:5px}
+.loess-landform .lab-control .l-control-body .l-conditions .l-save {margin-top:9px}
+.loess-landform .l-dialog-copy a {display:block;margin-top:8px}
+.loess-landform .l-compare-body .l-guide-tabs {position:static;margin:1px 0 7px}
+.loess-landform .l-chart-key small {margin-left:auto}
+.loess-landform .l-compare-numbers {align-items:baseline}
+.loess-landform .l-profile path.loess-profile-fill {fill:#9ccce84d;stroke:none}
+.loess-landform .loess-axis,.loess-landform .loess-record-actions {display:flex;align-items:center;justify-content:space-between}
+.loess-landform .loess-axis {font-size:11px;margin-top:3px;color:var(--guide-muted)}
+@media(max-height:810px){
+  .loess-landform .lab-control .l-control-body .l-feature-grid button {padding:7px 9px}
+  .loess-landform .lab-control .l-control-body .l-field-title {margin-bottom:6px}
+  .loess-landform .l-control-body .l-note.l-boundary {display:none}
+  .loess-landform .lab-control .l-control-body .l-conditions fieldset {margin:6px 0}
+}
+@media(max-width:899px) {
+  .loess-landform .lab-control.l-guide-card:not(.collapsed) {height:min(584px,calc(100dvh - 258px))}
+}
+@media(max-width:540px){
+  .loess-landform .lab-footer .l-stops {gap:1px}
+  .lab-page.loess-landform .lab-footer .l-stops button {font-size:10px}
+  .loess-landform .lab-control.l-guide-card,.loess-landform .lab-compare.theme-light {max-width:calc(100vw - 32px)}
+}

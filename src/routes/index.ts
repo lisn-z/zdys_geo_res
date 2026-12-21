@@ -614,6 +614,12 @@ export const routes = [
     component: () => import('@/views/coastal-deposition/index.vue'),
   },
   {
+    path: '/loess-landform',
+    name: 'loess-landform',
+    meta: { title: '黄土地貌的形成与演变', tags: ['第七批'] },
+    component: () => import('@/views/loess-landform/index.vue'),
+  },
+  {
     path: '/glacial-landform',
     name: 'glacial-landform',
     meta: { title: '冰川地貌的形成与演变', tags: ['第七批'] },

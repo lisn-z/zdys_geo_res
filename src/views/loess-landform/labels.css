@@ -1,0 +1,26 @@
+.loess-landform .lab-scene .loess-pin {
+  position:absolute;left:0;top:0;z-index:1;
+  background:#1c3847eb;color:#fff9ea;border:1px solid #fffb;border-radius:7px;
+  padding:5px 10px;font:600 13px/1.4 "Microsoft YaHei",sans-serif;
+  box-shadow:0 3px 8px #412c152d;white-space:nowrap;cursor:pointer;
+}
+.loess-landform .loess-pin[hidden]{display:none}
+.loess-landform .lab-scene .loess-pin:is(:hover,.selected){background:#185987}
+.loess-landform .loess-pin:before,.loess-landform .loess-pin:after {
+  position:absolute;content:"";top:100%;left:50%;width:1.5px;height:var(--line);
+  background:#fff5d5;box-shadow:0 0 3px #524025;pointer-events:none;
+}
+.loess-landform .loess-pin:after {
+  width:7px;height:7px;border-radius:50%;border:1.5px solid #47362a;
+  background:#ffdf7e;transform:translate(-45%,calc(var(--line) - 3px));
+}
+.loess-landform .lab-scene .loess-arrow {
+  position:absolute;left:0;top:0;transform-origin:0 50%;height:14px;
+  pointer-events:none;filter:drop-shadow(0 1px 2px #492805a6);color:#fff6d6;
+}
+.loess-landform .lab-scene .loess-arrow::before {
+  content:'';display:block;height:100%;background:linear-gradient(90deg,transparent,currentColor 45%);
+  clip-path:polygon(0 40%,calc(100% - 13px) 40%,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,calc(100% - 13px) 60%,0 60%);
+}
+.loess-landform .lab-scene .loess-arrow.head {color:#ffbc70}
+.loess-landform .lab-scene .loess-arrow.current {color:#a0eeff}

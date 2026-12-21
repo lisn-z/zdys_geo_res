@@ -382,7 +382,9 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.floating-feature-card {
+/* Vue scoped 会额外添加属性选择器。用 :where 包住默认类，让课件主题
+   在 Astro 拆包后仍能覆盖默认值。按钮保留父元素以优先于页面的 button 重置。 */
+section:where(.floating-feature-card) {
   --feature-bg: linear-gradient(145deg, rgba(3, 14, 27, 0.91), rgba(5, 23, 38, 0.76));
   --feature-head-bg: linear-gradient(90deg, rgba(5, 41, 64, 0.72), rgba(4, 23, 39, 0.28));
   --feature-border: rgba(82, 206, 255, 0.28);
@@ -412,7 +414,7 @@ onUnmounted(() => {
   transition: none !important;
 }
 
-.floating-feature-card.theme-light {
+section:where(.floating-feature-card.theme-light) {
   --feature-bg: linear-gradient(145deg, rgba(248, 253, 255, 0.93), rgba(229, 243, 249, 0.84));
   --feature-head-bg: linear-gradient(90deg, rgba(216, 240, 249, 0.92), rgba(244, 250, 253, 0.72));
   --feature-border: rgba(33, 133, 174, 0.30);
@@ -425,20 +427,20 @@ onUnmounted(() => {
   box-shadow: 0 18px 42px rgba(44, 86, 112, 0.18), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
 }
 
-.variant-data {
+section:where(.variant-data) {
   width: clamp(310px, 18vw, 420px);
 }
 
-.variant-control {
+section:where(.variant-control) {
   width: clamp(320px, 20vw, 410px);
   height: min(720px, calc(100vh - 88px));
 }
 
-.variant-track {
+section:where(.variant-track) {
   width: min(clamp(460px, 26vw, 600px), calc(100vw - 28px));
 }
 
-.feature-card-head {
+header:where(.feature-card-head) {
   min-height: 56px;
   display: flex;
   align-items: center;
@@ -464,14 +466,14 @@ onUnmounted(() => {
   min-width: 0;
 }
 
-.feature-card-title-line {
+div:where(.feature-card-title-line) {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 8px;
 }
 
-.feature-card-title-label {
+span:where(.feature-card-title-label) {
   display: block;
   min-width: 0;
   overflow: hidden;
@@ -483,7 +485,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.feature-card-title strong {
+:where(.feature-card-title) > strong {
   color: var(--feature-text);
   font-size: clamp(12px, 0.56vw, 15px);
   font-weight: 600;
@@ -492,7 +494,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.feature-card-actions {
+div:where(.feature-card-actions) {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -501,7 +503,7 @@ onUnmounted(() => {
   font-size: clamp(10px, 0.46vw, 13px);
 }
 
-.feature-card-content {
+div:where(.feature-card-content) {
   min-width: 0;
   min-height: 0;
   padding-bottom: 34px;
@@ -518,7 +520,7 @@ onUnmounted(() => {
   background: var(--feature-button-bg);
 }
 
-.collapse-btn {
+header button:where(.collapse-btn) {
   display: grid;
   place-items: center;
   width: 27px;
@@ -604,7 +606,7 @@ onUnmounted(() => {
   border-bottom-left-radius: 0;
 }
 
-.collapsed .feature-card-head {
+.collapsed header:where(.feature-card-head) {
   min-height: 48px;
   padding: 8px 10px;
   border-bottom-color: transparent;
@@ -619,66 +621,66 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-.variant-data.collapsed {
+section.collapsed:where(.variant-data) {
   width: 158px;
 }
 
-.variant-control.collapsed {
+section.collapsed:where(.variant-control) {
   width: 178px;
   height: auto;
 }
 
-.variant-track.collapsed {
+section.collapsed:where(.variant-track) {
   width: 224px;
 }
 
 @media (min-width: 1800px) and (min-height: 900px) {
-  .feature-card-head {
+  header:where(.feature-card-head) {
     min-height: 66px;
     padding: 12px 16px;
   }
 
-  .collapse-btn {
+  header button:where(.collapse-btn) {
     width: 32px;
     height: 32px;
     font-size: 20px;
   }
 
-  .variant-data.collapsed {
+  section.collapsed:where(.variant-data) {
     width: 188px;
   }
 
-  .variant-control.collapsed {
+  section.collapsed:where(.variant-control) {
     width: 208px;
   }
 
-  .variant-track.collapsed {
+  section.collapsed:where(.variant-track) {
     width: 268px;
   }
 }
 
 @media (max-width: 1100px) {
-  .variant-data {
+  section:where(.variant-data) {
     width: 292px;
   }
 
-  .variant-control {
+  section:where(.variant-control) {
     width: min(320px, calc(100vw - 22px));
   }
 
-  .variant-track {
+  section:where(.variant-track) {
     width: min(460px, calc(100vw - 22px));
   }
 
-  .variant-data.collapsed {
+  section.collapsed:where(.variant-data) {
     width: 158px;
   }
 
-  .variant-control.collapsed {
+  section.collapsed:where(.variant-control) {
     width: 178px;
   }
 
-  .variant-track.collapsed {
+  section.collapsed:where(.variant-track) {
     width: 224px;
   }
 }
