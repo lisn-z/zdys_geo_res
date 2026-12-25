@@ -23,7 +23,7 @@
           <div v-if="isRaining" class="sim-status-badge sim-running"><span class="sim-dot"></span>模拟运行中</div>
           <div v-else-if="progress > 0 && progress < 100" class="sim-status-badge sim-paused"><span
               class="sim-dot"></span>模拟已暂停</div>
-          <div v-else class="sim-status-badge sim-idle"><span class="sim-dot"></span>待机中</div>
+          <div v-else class="sim-status-badge sim-idle"><span class="sim-dot"></span>{{ progress >= 100 ? '模拟已结束' : '待机中' }}</div>
           <div v-if="progress === 0" class="scene-hint">点击"开始降雨模拟"，观察径流、侵蚀与含沙量变化</div>
         </div>
 
@@ -37,7 +37,7 @@
           </button>
           <div class="timeline-main">
             <div class="timeline-copy"><span>模拟进度</span><strong>{{ Math.round(progress) }}%</strong></div>
-            <el-slider v-model="progress" :min="0" :max="100" :show-tooltip="false" @change="onProgressSeek" />
+            <el-slider :model-value="progress" :min="0" :max="100" :show-tooltip="false" @input="onProgressSeek" />
           </div>
           <button type="button" class="theme-btn speed-btn" @click="cycleSpeed" :title="'倍速: ' + playbackSpeed + '×'">{{
             playbackSpeed }}×</button>
@@ -232,6 +232,7 @@ const activePanels = ref(['concept', 'loess', 'harm', 'treatment'])
 
 const rainLabel = computed(() => {
   const r = rainState.value
+  if (r === 0) return '无雨'
   if (r < 20) return '微雨'
   if (r < 50) return '中雨'
   if (r < 80) return '大雨'
@@ -339,17 +340,15 @@ let canvasWidth = 900
 let canvasHeight = 500
 let ctx: CanvasRenderingContext2D | null = null
 let animFrameId = 0
-let frameCount = 0
+let previousFrame: number | undefined
 
 let viewScale = 1
 let viewX = 0
 let viewY = 0
 
 let terrainPts: { x: number; y: number }[] = []
-let rainParticles: any[] = []
 let treeData: { x: number; y: number; size: number; swayOffset: number; type: string }[] = []
 
-function rand(mn: number, mx: number) { return mn + Math.random() * (mx - mn) }
 function lerp(a: number, b: number, t: number) { return a + (b - a) * t }
 function mixCol(a: number[], b: number[], t: number) {
   return [Math.round(lerp(a[0] ?? 0, b[0] ?? 0, t)), Math.round(lerp(a[1] ?? 0, b[1] ?? 0, t)), Math.round(lerp(a[2] ?? 0, b[2] ?? 0, t))]
@@ -396,15 +395,13 @@ function generateVegetation() {
   const count = Math.floor(lerp(0, 78, vegState.value / 100))
   for (let i = 0; i < count; i++) {
     const x = 28 + srand(i * 137) * (canvasWidth - 56)
-    const y = terrainYAt(x)
+    const y = Math.min(baseTerrainYAt(x), canvasHeight - 74)
     treeData.push({ x, y: y - 2, size: 14 + srand(i * 257) * 18, swayOffset: srand(i * 389) * 1000, type: srand(i * 521) > 0.28 ? 'tree' : 'bush' })
   }
 }
 
 function resetSceneObjects() {
-  terrainPts = []; treeData = []; rainParticles = []
-  accumulatedErosion.value = 0; accumulatedRunoff.value = 0
-  simStats.value = { runoff: 0, erosion: 0, sediment: 0 }
+  setSimulationTime(0)
   generateTerrain(); generateVegetation()
 }
 
@@ -476,8 +473,8 @@ function drawTerrain() {
 
   ctx.fillStyle = 'rgba(0,0,0,.12)'
   for (let i = 0; i < 180; i++) {
-    const x = (i * 53 + frameCount * 0.3) % canvasWidth
-    const y = rand(terrainYAt(x) + topsoilThickness, canvasHeight - 6)
+    const x = srand(i * 53) * canvasWidth
+    const y = lerp(terrainYAt(x) + topsoilThickness, canvasHeight - 6, srand(i * 71))
     ctx.fillRect(x, y, 1, 1)
   }
 }
@@ -487,7 +484,7 @@ function drawVegetation() {
   for (const t of treeData) {
     ctx.save()
     ctx.translate(t.x, t.y)
-    const sway = Math.sin(frameCount * 0.02 + t.swayOffset) * 1.5
+    const sway = Math.sin(elapsedTime * 1.2 + t.swayOffset) * 1.5
     const exposedRootDepth = Math.max(0, terrainYAt(t.x) - (t.y + 2))
     if (exposedRootDepth > 0.8) {
       ctx.strokeStyle = 'rgba(78, 51, 29, 0.9)'
@@ -530,7 +527,7 @@ function drawRiver() {
   ctx.beginPath()
   ctx.moveTo(0, canvasHeight - 72)
   for (let x = 0; x <= canvasWidth; x += 20) {
-    const y = canvasHeight - 72 + Math.sin(x * 0.04 + frameCount * 0.08) * 5
+    const y = canvasHeight - 72 + Math.sin(x * 0.04 - elapsedTime * 4.8) * 5
     ctx.lineTo(x, y)
   }
   ctx.lineTo(canvasWidth, canvasHeight)
@@ -539,62 +536,60 @@ function drawRiver() {
   ctx.fill()
 }
 
-function updateCanvasPhysics() {
-  if (!isRaining.value) return
+// 同一组条件下用模拟秒数计算累计量。拖动、变速、低帧率都不改变同一时刻的结果。
+function setSimulationTime(seconds: number) {
+  elapsedTime = cl(seconds, 0, SIM_DURATION)
+  progress.value = (elapsedTime / SIM_DURATION) * 100
+  remainingSeconds.value = Math.ceil(SIM_DURATION - elapsedTime)
   const vegCover = vegState.value / 100
   const rainInt = rainState.value / 100
   const slopeRad = slopeState.value * Math.PI / 180
   const slopeFactor = Math.sin(slopeRad)
   const soil = soilParams[soilTypeState.value]
   if (!soil) return
-  let runoffCoeff = rainInt * (0.4 + slopeFactor) * soil.runoffFactor * (1 - vegCover * 0.75)
-  runoffCoeff = cl(runoffCoeff, 0.03, 1.1)
-  accumulatedRunoff.value = cl(accumulatedRunoff.value + runoffCoeff * 0.58, 0, 100)
+  const runoffCoeff = rainInt * (0.4 + slopeFactor) * soil.runoffFactor * (1 - vegCover * 0.75)
+  accumulatedRunoff.value = cl(elapsedTime * runoffCoeff * 34.8, 0, 100)
   simStats.value.runoff = Math.floor(accumulatedRunoff.value)
-  let erosionIntensity = slopeFactor * soil.erodibility * rainInt * (1.2 - vegCover * 0.9)
-  erosionIntensity = cl(erosionIntensity, 0.02, 1.9)
-  if (accumulatedErosion.value < MAX_DEPOSIT) accumulatedErosion.value += erosionIntensity * 0.085
-  accumulatedErosion.value = cl(accumulatedErosion.value, 0, MAX_DEPOSIT)
+  const erosionIntensity = slopeFactor * soil.erodibility * rainInt * (1.2 - vegCover * 0.9)
+  accumulatedErosion.value = cl(elapsedTime * erosionIntensity * 5.1, 0, MAX_DEPOSIT)
   const displayErosion = (accumulatedErosion.value / MAX_DEPOSIT) * 60
   simStats.value.erosion = Math.min(99, Number(displayErosion.toFixed(1)))
   simStats.value.sediment = Math.min(100, Math.floor((simStats.value.runoff / 100) * 40 + (simStats.value.erosion / 60) * 55))
-  const rainDensity = Math.floor(lerp(2, 28, rainState.value / 100))
-  for (let i = 0; i < rainDensity; i++) {
-    rainParticles.push({ x: rand(0, canvasWidth), y: rand(-20, 10), vx: rand(-0.8, 0.8), vy: rand(5, 12), sediment: 0, onGround: false, life: 255 })
-  }
-  for (let i = rainParticles.length - 1; i >= 0; i--) {
-    const p = rainParticles[i]
-    if (!p) continue
-    if (!p.onGround) {
-      p.x += p.vx; p.y += p.vy
-      if (p.x < 0 || p.x > canvasWidth || p.y > canvasHeight + 60) { rainParticles.splice(i, 1); continue }
-      if (p.y >= terrainYAt(p.x)) { p.onGround = true; p.y = terrainYAt(p.x) }
-    } else {
-      const speed = 2 + slopeFactor * 7
-      p.x += speed
-      if (p.x >= 0 && p.x < canvasWidth) { p.y = terrainYAt(p.x) } else { p.life -= 12 }
-      if (Math.random() < erosionIntensity * 0.14) p.sediment += 0.6
-    }
-    if (p.life <= 0) rainParticles.splice(i, 1)
-  }
-  updateRainAudio()
 }
 
+// 固定每滴雨的出生时间和落点，任意拖动时都可直接还原雨滴与贴坡径流。
+const drops = Array.from({ length: 3600 }, (_, i) => ({
+  born: (i + srand(i + 15)) * SIM_DURATION / 3600,
+  threshold: srand(i + 61),
+  x: srand(i + 103),
+  speed: lerp(300, 720, srand(i + 179)),
+}))
+
 function drawRainAndFlow() {
-  if (!ctx) return
-  for (const pt of rainParticles) {
-    if (!pt.onGround) {
+  if (!ctx || !rainState.value || !elapsedTime || elapsedTime >= SIM_DURATION) return
+  const density = Math.sqrt(rainState.value / 100)
+  const flowSpeed = 120 + 420 * Math.sin(slopeState.value * Math.PI / 180)
+  for (const drop of drops) {
+    const age = elapsedTime - drop.born
+    if (age < 0) break
+    if (drop.threshold > density) continue
+    const start = drop.x * canvasWidth
+    const flight = (baseTerrainYAt(start) + 10) / drop.speed
+    if (age < flight) {
+      const y = lerp(-10, terrainYAt(start), age / flight)
       ctx.strokeStyle = 'rgba(165,210,240,.78)'
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(pt.x, pt.y)
-      ctx.lineTo(pt.x + pt.vx, pt.y + 7)
+      ctx.moveTo(start, y - 7)
+      ctx.lineTo(start, y)
       ctx.stroke()
     } else {
-      const muddy = mixCol([70, 140, 210], [220, 100, 30], cl(pt.sediment / 5, 0, 1))
+      const x = start + (age - flight) * flowSpeed
+      if (x > canvasWidth) continue
+      const muddy = mixCol([70, 140, 210], [220, 100, 30], cl((age - flight) * simStats.value.sediment / 100, 0, 1))
       ctx.fillStyle = col(muddy, 0.86)
       ctx.beginPath()
-      ctx.ellipse(pt.x, pt.y, 4, 2.5, 0, 0, Math.PI * 2)
+      ctx.ellipse(x, terrainYAt(x), 4, 2.5, 0, 0, Math.PI * 2)
       ctx.fill()
     }
   }
@@ -625,8 +620,9 @@ function drawErosionDeposit() {
   ctx.fill()
   ctx.fillStyle = 'rgba(250,150,70,.75)'
   for (let k = 0; k < 16; k++) {
-    const rx = bx + rand(12, 92)
-    const rh2 = rand(2, ph)
+    const offset = lerp(12, 92, srand(k * 53 + 1))
+    const rx = bx + offset
+    const rh2 = srand(k * 73 + 9) * Math.sin(offset / 104 * Math.PI) * ph
     ctx.beginPath()
     ctx.ellipse(rx, by - rh2, 2.2, 1.5, 0, 0, Math.PI * 2)
     ctx.fill()
@@ -652,14 +648,13 @@ let lastCanvasWidth = 0
 let lastCanvasHeight = 0
 let lastCanvasDpr = 0
 
-function renderFrame() {
+function renderFrame(now = performance.now()) {
   animFrameId = requestAnimationFrame(renderFrame)
-  frameCount++
+  const dt = cl((now - (previousFrame ?? now)) / 1000, 0, .1)
+  previousFrame = now
   if (isPlaying.value && isRaining.value) {
-    elapsedTime += 0.016 * playbackSpeed.value
-    progress.value = Math.min(100, (elapsedTime / SIM_DURATION) * 100)
-    remainingSeconds.value = Math.max(0, Math.ceil(SIM_DURATION - elapsedTime))
-    if (elapsedTime >= SIM_DURATION) { isPlaying.value = false; isRaining.value = false; updateRainAudio() }
+    setSimulationTime(elapsedTime + dt * playbackSpeed.value)
+    if (elapsedTime >= SIM_DURATION) pauseSimulation()
   }
   if (!ctx) return
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -672,7 +667,6 @@ function renderFrame() {
   drawBackground()
   drawTerrain()
   drawVegetation()
-  updateCanvasPhysics()
   drawRainAndFlow()
   drawRiver()
   drawErosionDeposit()
@@ -849,15 +843,12 @@ function cycleSpeed() {
 }
 
 function startSimulation() {
-  elapsedTime = 0; progress.value = 0; remainingSeconds.value = 10
-  accumulatedErosion.value = 0; accumulatedRunoff.value = 0
-  simStats.value = { runoff: 0, erosion: 0, sediment: 0 }
-  rainParticles = []; isRaining.value = true; isPlaying.value = true
+  setSimulationTime(0)
+  isRaining.value = true; isPlaying.value = true
   updateRainAudio()
 }
 
 function pauseSimulation() { isPlaying.value = false; isRaining.value = false; updateRainAudio() }
-function stopSimulation() { isPlaying.value = false; isRaining.value = false; elapsedTime = 0; progress.value = 0; remainingSeconds.value = 10; updateRainAudio() }
 
 function togglePlay() {
   if (!isRaining.value && progress.value === 0) { startSimulation() }
@@ -871,12 +862,12 @@ function toggleSimulation() { togglePlay() }
 function onProgressSeek(val: number | number[]) {
   const v = Array.isArray(val) ? val[0] : val
   if (v === undefined) return
-  elapsedTime = (v / 100) * SIM_DURATION; progress.value = v
-  remainingSeconds.value = Math.max(0, Math.ceil(SIM_DURATION - elapsedTime))
+  setSimulationTime((v / 100) * SIM_DURATION)
+  if (elapsedTime >= SIM_DURATION && isPlaying.value) pauseSimulation()
 }
 
-function onParamChange() { if (isRaining.value) pauseSimulation(); resetSceneObjects() }
-function selectSoil(val: string) { if (isRaining.value) pauseSimulation(); soilTypeState.value = val; resetSceneObjects() }
+function onParamChange() { if (isRaining.value) pauseSimulation(); activePreset.value = ''; resetSceneObjects() }
+function selectSoil(val: string) { soilTypeState.value = val; onParamChange() }
 
 function applyPreset(preset: string) {
   if (isRaining.value) pauseSimulation()
@@ -887,7 +878,7 @@ function applyPreset(preset: string) {
 }
 
 function resetAll() {
-  stopSimulation()
+  pauseSimulation()
   vegState.value = 55; rainState.value = 35; slopeState.value = 18; soilTypeState.value = 'loam'
   activePreset.value = ''; resetSceneObjects(); updateRainAudio()
 }

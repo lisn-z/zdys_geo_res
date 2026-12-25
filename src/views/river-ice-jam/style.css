@@ -1,0 +1,49 @@
+.ij-lab .ws-mark span.active{background:#105570;border-color:#ffe0a6;color:#fff6d7}
+.ij-lab .ij-seasons{margin-top:10px}
+.ij-lab .ij-chart{display:block;width:100%;margin:6px 0}
+.ij-lab .ws-story .ws-key{margin-top:5px;color:var(--muted)}
+.ij-lab .ws-story .ij-wet{color:#a34511;font-weight:700}
+.ij-lab .ws-body .ws-station{min-height:33px}
+.ij-lab .ws-views .ij-short{display:none}
+@media(max-width:720px){
+  .ij-lab .ws-views button>span:first-of-type{display:none}
+  .ij-lab .ws-views button>.ij-short{display:inline}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+  .ij-lab .ij-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .ij-lab .ij-measures button.ws-station{margin:0;padding:4px 2px;justify-content:center}
+}
+.water-lab.ij-lab .ij-option{margin-top:5px}
+.water-lab.ij-lab .ij-option b{width:54px;font-size:12px;color:var(--ink);flex:none}
+.water-lab.ij-lab .ij-option button{min-width:0;font-size:12px;padding:6px 1px}
+.water-lab.ij-lab .ij-note{font-size:11px;color:var(--muted);line-height:1.5}
+.water-lab.ij-lab .ij-weather{display:grid;grid-template-columns:1fr 27px 1fr;align-items:center;margin-bottom:7px}
+.water-lab.ij-lab .ij-station{padding:6px 3px 7px;background:#e2f1ff;color:#105782;text-align:center;border-radius:9px;font-size:12px;white-space:nowrap}
+.water-lab.ij-lab .ij-station.warm{background:#fff0de;color:#984717}
+.water-lab.ij-lab .ij-temp{font:700 18px/1.4 Georgia,serif}
+.water-lab.ij-lab .ij-station i{display:block;overflow:hidden;background:#fff;border-radius:4px;height:4px;margin:1px 6px 0}
+.water-lab.ij-lab .ij-station em{display:block;height:100%;background:#4da7d5}
+.water-lab.ij-lab .ij-route{grid-area:1/2;line-height:1;color:var(--blue);text-align:center;font-size:20px}
+.water-lab.ij-lab .ij-route span{display:block;font-size:11px}
+.water-lab.ij-lab .ij-cut{display:block;overflow:hidden;width:100%;border-radius:7px}
+.water-lab.ij-lab .ws-story h2{font-size:clamp(16px,1.2vw,22px)}
+.water-lab.ij-lab .ws-story p{line-height:1.62;padding:7px 0}
+@media(max-height:900px),(max-width:1100px){
+  .water-lab.ij-lab .ws-flags{margin:6px 0 3px;padding-top:5px}
+  .water-lab.ij-lab .ws-meter div{padding:4px 0}
+  .water-lab.ij-lab .ws-meter b{display:inline-block;margin-left:6px;font-size:16px}
+  .water-lab.ij-lab .ij-option{margin-top:4px}
+  .water-lab.ij-lab .ij-option button{padding-block:4px}
+  .water-lab.ij-lab .ws-caption{margin-top:7px}
+  .water-lab.ij-lab .ij-station{font-size:11px;padding:4px 1px}
+  .water-lab.ij-lab .ij-temp{font-size:15px}
+  .water-lab.ij-lab .ws-story h2{margin:5px 0}
+  .water-lab.ij-lab .ws-story p{font-size:12px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+  .water-lab.ij-lab .ij-station{display:flex;gap:4px;align-items:center;justify-content:center}
+  .water-lab.ij-lab .ij-station i{display:none}
+  .water-lab.ij-lab .ij-temp{font-size:13px}
+  .water-lab.ij-lab .ij-weather{margin-bottom:3px}
+  .water-lab.ij-lab .ws-story p{padding:3px 0}
+}

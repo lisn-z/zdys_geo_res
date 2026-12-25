@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from '@/components/common/landform-lab/Icon.vue'
@@ -8,6 +9,10 @@ import { clamp, crest, defaults, describe, fields, section, state, type Conditio
 import { cutAt, forms, interpretation, steps, topics, type Topic, type View } from './lesson'
 import { useRecords } from './records'
 import { createCoast } from './scene'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 
 const logo='https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png'
 const views=[
@@ -19,7 +24,7 @@ const host=ref<HTMLElement>(),help=ref<HTMLDialogElement>(),ready=ref(false),err
 const conditions=reactive({...defaults})
 const progress=ref(1),playing=ref(false),speed=ref(1),tab=ref(0),focus=ref<View>('overview')
 const camera=ref<View|'manual'>('overview')
-const narrow=ref(innerWidth<850),panel=ref(!narrow.value),folded=ref(false)
+const narrow=ref(innerWidth<850),panel=ref(true),folded=ref(false)
 const compare=ref(false),minimized=ref(false),tags=ref(true),particles=ref(true),tour=ref(false)
 const model=computed(()=>state(progress.value,conditions)),flags=computed(()=>forms(model.value))
 const percent=computed(()=>Math.round(progress.value*100))
@@ -49,7 +54,7 @@ const comparing=computed(()=>!!reference.value&&compare.value&&!minimized.value)
 const showCompare=computed(()=>!!reference.value&&compare.value&&!(narrow.value&&panel.value))
 const other=computed(()=>state(progress.value,reference.value?.conditions??defaults))
 const changes=computed(()=>fields.filter(f=>conditions[f.key]!==reference.value?.conditions[f.key]).length)
-const showStory=computed(()=>(!showCompare.value||minimized.value)&&!(narrow.value&&panel.value&&!folded.value))
+const showStory=computed(()=>!showCompare.value||minimized.value)
 function compareNow(keep=false){
   pause()
   if(keep)save(conditions)
@@ -115,11 +120,9 @@ function jump(i:number){
   pause();progress.value=i===steps.length-1?1:at
   frameCamera(steps[i]!.view)
   focus.value='overview'
-  if(narrow.value)panel.value=false
 }
 function inspect(v:Topic){
   pause();compare.value=false;move(v)
-  if(narrow.value)panel.value=false
 }
 function change(k:keyof Conditions,v:number){
   if(conditions[k]===v)return
@@ -127,7 +130,7 @@ function change(k:keyof Conditions,v:number){
 }
 function reset(){
   pause();progress.value=1;tags.value=particles.value=true;tour.value=false;speed.value=1
-  compare.value=false;folded.value=false;tab.value=0;panel.value=!narrow.value
+  compare.value=false;folded.value=false;tab.value=0;panel.value=true
   Object.assign(conditions,defaults);move('overview')
 }
 function resize(){narrow.value=innerWidth<850}
@@ -150,7 +153,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
- <main class="lab-page coastal-deposition">
+ <main data-landform-panels class="lab-page coastal-deposition">
   <div ref="host" class="lab-scene" />
   <div class="lab-shade"/>
   <header class="lab-header">
@@ -164,7 +167,7 @@ onBeforeUnmount(()=>{
     <button class="l-panel-button l-glass" :aria-expanded="panel" :aria-label="panel?'收起操作':'展开操作'" @click="panel=!panel;folded=false"><Icon name="panel"/><span>{{ panel?'收起操作':'展开操作' }}</span></button>
    </div>
   </header>
-  <section v-if="showStory" class="lab-story">
+  <section v-if="showStory" v-mobile-story class="lab-story">
    <div class="l-eyebrow"><b>{{ topic?'观察':'0'+(index+1) }}</b><i/>{{topic?.title||'海岸沉积过程'}}</div>
    <h2>{{ message[0] }}</h2>
    <p>{{ message[1] }}</p>
@@ -184,8 +187,8 @@ onBeforeUnmount(()=>{
    <button v-if="!topic&&progress>=.32&&camera!=='flat'" class="l-detail-button" @click="inspect('flat')">观察潮滩 ↗</button>
   </section>
   <div v-if="!ready" class="lab-loading" role="status">{{error?'场景加载失败，请检查浏览器的 WebGL 支持。':'正在铺设海床…'}}</div>
-  <FloatingFeatureCard v-if="panel" v-model:collapsed="folded" class="lab-control l-guide-card"
-    title="海岸导览" light variant="control" :initial-top="92" :initial-right="24" :bottom-inset="132" :min-width="278" :min-height="240">
+  <FloatingFeatureCard mobile-slide v-if="panel" v-model:collapsed="folded" class="lab-control l-guide-card"
+    title="海岸导览" light variant="control" :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:132" :min-width="278" :min-height="240">
    <template #title-prefix>
     <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
       <path d="M2 14Q7 13 9 8C12 1 22 5 20 11C19 8 14 9 15 12Q16 15 22 14M2 18Q4 20 7 18T12 18T17 18T22 18"/>
@@ -227,7 +230,7 @@ onBeforeUnmount(()=>{
     <p class="l-note l-boundary">时间轴按观察顺序串联各岸段，多个地点可以同时发生沉积。</p>
    </div>
   </FloatingFeatureCard>
-  <FloatingFeatureCard v-if="showCompare&&reference" v-model:collapsed="minimized" light class="lab-compare" title="湾口剖面对照" variant="data" :initial-top="120" :initial-left="26" :bottom-inset="183" :min-width="280" :min-height="250">
+  <FloatingFeatureCard mobile-slide v-if="showCompare&&reference" v-model:collapsed="minimized" light class="lab-compare" title="湾口剖面对照" variant="data" :initial-top="120" :initial-left="26" :bottom-inset="mobilePanels?148:183" :min-width="280" :min-height="250">
    <template #header-meta>
     <button class="l-close" aria-label="关闭对照" @pointerdown.stop @click="compare=false"><Icon name="close" :size="16"/></button>
    </template>

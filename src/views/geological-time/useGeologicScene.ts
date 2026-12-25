@@ -982,6 +982,10 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
   let roamPhase: SpiralRoamState['phase'] = 'idle'
   let roamProgress = 0
   let roamVelocity = 0
+  // 漫游时眼睛仍沿螺旋路线前进，手动观察只偏转视线和调整视场。
+  const roamAngles = new THREE.Spherical()
+  const roamOffset = new THREE.Vector3()
+  let roamYaw = 0, roamTilt = 0, roamFov = 55
   let lastRoamNotice = 0
   let lastRoamSightline = 0
   let tour = true
@@ -1762,6 +1766,8 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
     controls.minDistance = 0.35
     roamPhase = 'playing'
     roamVelocity = 0
+    roamYaw = roamTilt = 0
+    roamFov = 55
     applyViewOffset()
     const pose = prepareRoamPose()
     void flyTo(pose.position, pose.target, 1600, 55)
@@ -1804,12 +1810,26 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
     notifyRoam()
   }
 
+  function lookAlongRoute(position: THREE.Vector3, target: THREE.Vector3) {
+    if (!roamYaw && !roamTilt) return
+    roamAngles.setFromVector3(roamOffset.subVectors(position, target))
+    roamAngles.theta += roamYaw
+    // 与暂停时的轨道角度一致，避免暂停一瞬间相机跳回。
+    roamAngles.phi = THREE.MathUtils.clamp(roamAngles.phi + roamTilt, controls.minPolarAngle, controls.maxPolarAngle)
+    target.copy(position).sub(roamOffset.setFromSpherical(roamAngles))
+  }
+
   function advanceRoam(dt: number, now: number) {
     if (roamPhase !== 'playing' || flight) return
     roamVelocity = THREE.MathUtils.damp(roamVelocity, 1, 2.5, dt)
     // Integrating visible frame time avoids jumps after tab suspension.
     roamProgress = Math.min(1, roamProgress + dt * roamVelocity / roamPath.durationSeconds)
     const pose = roamPath.sample(roamProgress)
+    lookAlongRoute(pose.position, pose.target)
+    if (Math.abs(camera.fov - roamFov) > 0.001) {
+      camera.fov = THREE.MathUtils.damp(camera.fov, roamFov, 10, dt)
+      camera.updateProjectionMatrix()
+    }
     camera.position.copy(pose.position)
     controls.target.copy(pose.target)
     updateRoamFocus(pose, now)
@@ -2052,22 +2072,30 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
     }))
   }
 
-  function pauseAutomatic() {
+  function interruptCamera() {
     stopFocusOrbit()
-    pauseRoam()
     manualUntil = performance.now() + 6500
-    cancelFlight()
+    if (roamPhase !== 'playing') cancelFlight()
+  }
+
+  function zoomLook(delta: number) {
+    if (roamPhase === 'playing') {
+      roamFov = THREE.MathUtils.clamp(roamFov + delta, 32, 78)
+      if (flight) flight.toFov = roamFov
+    } else {
+      targetFov = THREE.MathUtils.clamp(targetFov + delta, 40, camera.aspect < 0.7 ? 120 : 100)
+    }
   }
 
   function onPointerDown(event: PointerEvent) {
     // OrbitControls also accepts middle/right-button drags in overview.
     if (mode === 'overview') stopFocusOrbit()
     if (event.button !== 0 && event.pointerType === 'mouse') return
-    pauseAutomatic()
+    interruptCamera()
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    pointerStart = { x: event.clientX, y: event.clientY, at: performance.now() }
+    pointerStart = pointers.size === 1 ? { x: event.clientX, y: event.clientY, at: performance.now() } : null
     previousPointer = { x: event.clientX, y: event.clientY }
-    if (mode === 'panorama') renderer.domElement.setPointerCapture(event.pointerId)
+    if (mode === 'panorama' || roamPhase === 'playing') renderer.domElement.setPointerCapture(event.pointerId)
     if (pointers.size === 2) {
       const pair = Array.from(pointers.values())
       if (pair[0] && pair[1]) pinchDistance = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y)
@@ -2075,8 +2103,9 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
   }
 
   function onPointerMove(event: PointerEvent) {
-    if (mode === 'overview') {
-      if (pointerStart) return
+    if (pointerStart && Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 6) pointerStart = null
+    if (mode === 'overview' && roamPhase !== 'playing') {
+      if (pointers.size) return
       const bounds = renderer.domElement.getBoundingClientRect()
       pointerNdc.set((event.clientX - bounds.left) / bounds.width * 2 - 1, -(event.clientY - bounds.top) / bounds.height * 2 + 1)
       raycaster.setFromCamera(pointerNdc, camera)
@@ -2090,14 +2119,20 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
       const pair = Array.from(pointers.values())
       if (pair[0] && pair[1]) {
         const distance = Math.hypot(pair[0].x - pair[1].x, pair[0].y - pair[1].y)
-        if (pinchDistance > 0) targetFov = THREE.MathUtils.clamp(targetFov - (distance - pinchDistance) * 0.09, 40, camera.aspect < 0.7 ? 120 : 100)
+        if (pinchDistance > 0) zoomLook((pinchDistance - distance) * 0.09)
         pinchDistance = distance
       }
     } else if (previousPointer) {
-      const sensitivity = targetFov / Math.max(400, height) * Math.PI / 180
-      targetYaw -= (event.clientX - previousPointer.x) * sensitivity
-      targetPitch += (event.clientY - previousPointer.y) * sensitivity
-      targetPitch = THREE.MathUtils.clamp(targetPitch, -Math.PI * 0.38, Math.PI * 0.38)
+      const sensitivity = (roamPhase === 'playing' ? roamFov : targetFov) / Math.max(400, height) * Math.PI / 180
+      const dx = (event.clientX - previousPointer.x) * sensitivity
+      const dy = (event.clientY - previousPointer.y) * sensitivity
+      if (roamPhase === 'playing') {
+        roamYaw = THREE.MathUtils.clamp(roamYaw + dx, -Math.PI / 2, Math.PI / 2)
+        roamTilt = THREE.MathUtils.clamp(roamTilt + dy, -0.7, 0.7)
+      } else {
+        targetYaw -= dx
+        targetPitch = THREE.MathUtils.clamp(targetPitch + dy, -Math.PI * 0.38, Math.PI * 0.38)
+      }
     }
     previousPointer = { x: event.clientX, y: event.clientY }
   }
@@ -2130,10 +2165,10 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
   }
 
   function onWheel(event: WheelEvent) {
-    pauseAutomatic()
-    if (mode !== 'panorama') return
+    interruptCamera()
+    if (mode !== 'panorama' && roamPhase !== 'playing') return
     event.preventDefault()
-    targetFov = THREE.MathUtils.clamp(targetFov + Math.sign(event.deltaY) * Math.min(Math.abs(event.deltaY) * 0.035, 4), 40, camera.aspect < 0.7 ? 120 : 100)
+    zoomLook(Math.sign(event.deltaY) * Math.min(Math.abs(event.deltaY) * 0.035, 4))
   }
 
   function onContextLost(event: Event) {
@@ -2183,6 +2218,7 @@ export function createGeologicScene(host: HTMLElement, periods: GeologicPeriod[]
         const ease = progress * progress * (3 - 2 * progress)
         camera.position.lerpVectors(flight.from, flight.to, ease)
         controls.target.lerpVectors(flight.fromTarget, flight.toTarget, ease)
+        if (roamPhase === 'playing') lookAlongRoute(camera.position, controls.target)
         if (flight.fromFov !== undefined && flight.toFov !== undefined) {
           camera.fov = THREE.MathUtils.lerp(flight.fromFov, flight.toFov, ease)
           camera.updateProjectionMatrix()

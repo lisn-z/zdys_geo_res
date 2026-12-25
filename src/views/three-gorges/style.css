@@ -1,0 +1,56 @@
+.water-lab.gorge-lab .ws-mark span{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;
+  font-size:13px;line-height:1.35;font-weight:600;color:white;background:#113a50ee;
+  border-radius:7px;border:1px solid #d7f3ff99;box-shadow:0 3px 9px #04283b34;padding:5px 8px
+}
+.water-lab.gorge-lab .ws-mark span.current{color:#122c3b;background:#ffdb8c;border-color:#fff0bc}
+.water-lab.gorge-lab .ws-story>svg{display:block;width:100%;max-height:154px;overflow:hidden;font:12px "Microsoft YaHei",sans-serif;fill:var(--ink)}
+.water-lab.gorge-lab .ws-story h2{line-height:1.38}
+/* 调度解说换行时，曲线和读数保持在原位。 */
+.water-lab.gorge-lab .ws-story.tg-hydro p{box-sizing:content-box;min-height:3lh}
+.water-lab.gorge-lab .ws-key{margin-top:7px}
+.water-lab.gorge-lab .ws-story .ws-key b{color:var(--blue)}
+.water-lab.gorge-lab .ws-story .ws-key b.tg-orange{color:#af470d}
+.water-lab.gorge-lab .ws-meter{grid-template-columns:1fr 1fr}
+.water-lab.gorge-lab .tg-works{margin:10px 0}
+.water-lab.gorge-lab .ws-body .ws-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.water-lab.gorge-lab .ws-body .ws-tabs button{min-width:0;padding:6px 0}
+.water-lab.gorge-lab .tg-trail{display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line)}
+.water-lab.gorge-lab .tg-trail span{font-size:12px;padding:4px 6px}
+.water-lab.gorge-lab .tg-trail .on{background:#125d96;color:white;border-radius:6px}
+.water-lab.gorge-lab .tg-reach{border-top:1px solid var(--line);margin-top:8px}
+.water-lab.gorge-lab .tg-bar{display:grid;grid-template-columns:32px 1fr 52px;gap:5px;align-items:center;font-size:12px;padding:4px 0;color:var(--muted)}
+.water-lab.gorge-lab .tg-bar.on{font-weight:700;color:var(--ink)}
+.water-lab.gorge-lab .tg-bar i{background:#d0e0eb;height:7px;border-radius:6px}
+.water-lab.gorge-lab .tg-bar b{display:block;border-radius:6px;height:100%;background:#b96022}
+.water-lab.gorge-lab .tg-bar:last-of-type b{background:#1677ab}
+.water-lab.gorge-lab .tg-bar strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ .water-lab.gorge-lab .ws-views{max-width:96vw}
+ .water-lab.gorge-lab .ws-views button{padding:4px 5px;white-space:nowrap}
+ .water-lab.gorge-lab .ws-views button svg{display:none}
+}
+.water-lab.gorge-lab .ws-body .tg-actions button{font-weight:600;color:#075485;border-color:#b0d6eb;background:#f5fbff}
+.water-lab.gorge-lab .ws-body .tg-actions button:hover:not(:disabled){background:#c7e8fb}
+.water-lab.gorge-lab .ws-body .tg-hint{color:#125175;background:#e0f0fa;border-radius:9px;font-size:13px;line-height:1.6;padding:8px 10px;margin:10px 0;font-weight:600}
+.water-lab.gorge-lab .ws-body .tg-hint.warn{background:#fff0db;color:#954010}
+.water-lab.gorge-lab .ws-story{overflow:auto;max-height:calc(100dvh - 340px)}
+@media (max-height:810px),(max-width:1000px){
+ .water-lab.gorge-lab .ws-story{max-height:calc(100dvh - 266px)}
+ .water-lab.gorge-lab .ws-story p{padding:6px 0;line-height:1.65}
+ .water-lab.gorge-lab .ws-mark span{font-size:12px;padding:4px 6px}
+}
+@media(max-height:530px){
+ .water-lab.gorge-lab .ws-story{max-height:calc(100dvh - 240px)}
+ .water-lab.gorge-lab .ws-body .ws-row button{font-size:11px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ .water-lab.gorge-lab .ws-story.tg-hydro p{min-height:2lh}
+ .water-lab.gorge-lab .ws-story{max-height:var(--water-card-height)}
+ .water-lab.gorge-lab .ws-story p{line-height:1.4;padding:3px 0}
+ .water-lab.gorge-lab .ws-story>svg{max-height:100px}
+ .water-lab.gorge-lab .ws-mark span{font-size:11px;padding:3px 5px}
+ .water-lab.gorge-lab .ws-key{margin-top:3px}
+ .water-lab.gorge-lab .ws-time button{font-size:10px}
+ .water-lab.gorge-lab .ws-time{font-size:11px}
+}

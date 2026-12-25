@@ -157,7 +157,8 @@ export function createYardangScene(host: HTMLElement, onFlightMode: (enabled: bo
     const phase = formationTimeline(state.progress)
     const stageShotKey = phase.stage === 1 && state.progress >= .32 ? 5 : phase.stage
     if (!state.focus && followStages && stageShotKey !== formationStage) visitStage(phase.stage)
-    genesis.update(phase, state.progress * 100, !state.focus && (state.playing || terrainMoving) ? dt * (state.playing ? state.speed : 1) : 0, state.conditions, !state.focus)
+    const waterDt = state.playing && !state.focus ? dt * state.speed : 0
+    genesis.update(phase, waterDt, !state.focus && terrainMoving && !state.playing ? dt : waterDt, state.conditions, !state.focus)
     if (terrainMoving) renderer.shadowMap.needsUpdate = true
     if (pendingInspection && pendingInspection !== state.focus) pendingInspection = null
     if (pendingInspection === 'collapse' && terrain.breakaway.failed) { pendingInspection = null; processState('collapse', 'unavailable', '崩塌演示暂未加载成功，请刷新页面后重试。') }

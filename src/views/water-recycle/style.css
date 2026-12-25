@@ -1,0 +1,56 @@
+.water-lab.wc-lab{--paper:rgba(249,253,255,.97);--blue:#105981}
+.wc-lab .wc-legend,.wc-lab .wc-budget{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;color:var(--muted);font-size:12px}
+.wc-lab .wc-legend span,.wc-lab .wc-budget span{display:flex;align-items:center;gap:5px}
+.wc-lab .wc-legend i{display:inline-block;width:16px;height:4px;background:#e59842;border-radius:5px}
+.wc-lab .wc-legend .wc-water{background:#179bb7}
+.wc-lab .wc-below span:first-child i{background:#104879}
+.wc-lab .wc-below span i.wc-surface{background:#056bad}
+.wc-lab .wc-below span i.wc-deep{background:#6dcac8}
+.wc-lab .wc-legend.wc-below{gap:4px 9px}
+.wc-lab .wc-legend .wc-dim{opacity:.5;filter:grayscale(1)}
+.wc-lab .wc-alert{color:#954617;display:block;margin-top:7px}
+.wc-lab .wc-strip{display:flex;overflow:hidden;height:9px;border-radius:6px;margin:6px 0}
+.wc-lab .wc-strip i,.wc-lab .wc-budget span:before{background:#228bbd}
+.wc-lab .wc-strip i:nth-child(2),.wc-lab .wc-budget span:nth-child(2):before{background:#148272}
+.wc-lab .wc-strip i:last-child,.wc-lab .wc-budget span:last-child:before{background:#d69737}
+.wc-lab .wc-budget span:before{content:'';width:7px;height:7px;border-radius:50%}
+.wc-lab .wc-budget{gap:4px 8px}
+.wc-lab .wc-modes,.wc-lab .wc-questions{margin-top:10px}
+.wc-lab .wc-land{margin:8px 0}
+.wc-lab .ws-caption{margin:13px 1px 6px}
+.wc-lab .ws-guide .wc-steps button{display:flex;justify-content:start;gap:8px;width:100%;min-height:31px;margin-top:3px;padding:5px;background:transparent}
+.wc-lab .ws-guide .wc-steps button:hover{background:#e6f3fd}
+.wc-lab .ws-guide .wc-steps button[aria-pressed=true]{background:#d9effd}
+.wc-lab .wc-steps button span{display:grid;place-items:center;border-radius:50%;width:22px;height:22px;font:600 11px Georgia;background:#e2eef6;color:#37618a}
+.wc-lab .wc-steps button[aria-pressed=true] span{background:#136594;color:white}
+.wc-lab .wc-steps button small{margin-left:auto;text-align:right;font-weight:400}
+.wc-lab .wc-layers button{justify-content:flex-start}
+.wc-lab .wc-layers i{width:8px;height:8px;border-radius:50%;background:#9eb4c9}
+.wc-lab .wc-layers button[aria-pressed=true] i{background:#1472a7}
+.wc-lab :is(.wc-legend,.wc-layers button[aria-pressed=true]) i.wc-vapor{background:#e99c1e}
+.wc-lab :is(.wc-legend,.wc-layers button[aria-pressed=true]) i.wc-wind{background:#8051d6}
+.wc-lab .ws-mark .active{border-color:#fff2b2;background:#055379}
+.wc-lab .ws-guide .ws-answers{grid-template-columns:1fr}
+.wc-lab .ws-help a{font-size:12px}
+@media(max-height:810px),(max-width:1100px){
+ .wc-lab .ws-guide .wc-steps button{padding:2px 4px;margin-top:2px;min-height:28px}
+ .wc-lab .ws-guide .wc-steps small{font-size:11px}
+ .wc-lab .ws-caption{margin:7px 0 4px}
+}
+@media(max-width:720px){
+ .wc-lab .ws-views button{font-size:11px;padding:4px 5px;gap:3px}
+ .wc-lab .ws-views button svg{display:none}
+ .wc-lab .ws-views{max-width:calc(100% - 18px)}
+ .wc-lab .wc-legend,.wc-lab .wc-budget{font-size:11px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ .wc-lab .ws-story h2{display:block;font-size:14px}
+ .wc-lab .ws-story .ws-over{display:flex}
+ .wc-lab .ws-guide .wc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ .wc-lab .ws-guide .wc-steps button{justify-content:center;background:var(--tint)}
+ .wc-lab .wc-steps :is(small,span){display:none}
+}
+@media(min-width:481px) and (max-width:640px) and (max-height:479px){
+ .water-lab.wc-lab .ws-views button{font-size:10px;padding:3px 2px}
+}
+

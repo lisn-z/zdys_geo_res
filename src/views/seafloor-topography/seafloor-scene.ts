@@ -9,7 +9,6 @@ export type ViewId = 'oblique' | 'section' | 'dive'
 export interface OverlayItem { id: string; x: number; y: number; visible: boolean; anchorX?: number; anchorY?: number }
 export interface SeafloorCallbacks {
   onOverlay?: (items: OverlayItem[]) => void
-  onUserInteract?: () => void
   onDiveState?: (state: { underwater: boolean; landform: LandformId | null }) => void
 }
 export interface SeafloorController {
@@ -181,7 +180,10 @@ export function createSeafloorScene(host: HTMLElement, callbacks: SeafloorCallba
       p.y = Math.max(p.y, bed + (view === 'dive' ? 0.045 : 0.12))
     }
   }
-  controls.addEventListener('start', () => { flight = null; cameraTouched = true; callbacks.onUserInteract?.() })
+  // 手动接管当前镜头，导览计时继续。跨站时也不打断正在进行的手势。
+  let navigating = false
+  controls.addEventListener('start', () => { flight = null; cameraTouched = true; navigating = true })
+  controls.addEventListener('end', () => { navigating = false })
   function projected(point: THREE.Vector3) {
     const p = point.clone().project(camera)
     return { x: (p.x + 1) * width / 2, y: (1 - p.y) * height / 2, visible: p.z > -1 && p.z < 1 && Math.abs(p.x) < 1.3 && Math.abs(p.y) < 1.3 }
@@ -256,7 +258,7 @@ export function createSeafloorScene(host: HTMLElement, callbacks: SeafloorCallba
     setView(next) { if (disposed) return; view = next; cameraTouched = false; applyView() },
     pauseFlight() { flight = null },
     flyToStop(fx, durationMs) {
-      if (disposed) return
+      if (disposed || navigating) return
       if (fx === null) { const pose = overviewPose(view === 'section'); beginFlight(pose.eye, pose.target, durationMs); return }
       const def = LANDFORMS.reduce((a, b) => Math.abs(a.anchorFx - fx) < Math.abs(b.anchorFx - fx) ? a : b)
       if (view === 'section') return
@@ -267,7 +269,7 @@ export function createSeafloorScene(host: HTMLElement, callbacks: SeafloorCallba
     setSelected(id) {
       if (disposed) return; selected = id
       if (id) { const p = anchor(id); p.y += 0.11; selectedDot.position.copy(p) }
-      if (view === 'dive') applyView(1100)
+      if (view === 'dive' && !navigating) applyView(1100)
     },
     setLabelsVisible(visible) { labelsVisible = visible; pushOverlay() },
     setRulerVisible(visible) { rulerVisible = visible; pushOverlay() },

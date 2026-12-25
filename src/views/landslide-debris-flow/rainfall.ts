@@ -101,9 +101,14 @@ export function createRainfall(scene: THREE.Scene, heightAt: (x: number, z: numb
     }
   }
 
+  let lastTime: number | undefined
+  let seconds = 0
   function update(time: number, camera: THREE.Camera) {
+    const dt = Math.min(.1, Math.max(0, (time - (lastTime ?? time)) * .001))
+    lastTime = time
     if (!root.visible) return
-    const seconds = time * .001
+    // Changing intensity alters the next displacement, never the drop's history.
+    seconds += dt * (.75 + intensity * .125)
     camera.getWorldQuaternion(cameraQuaternion)
     inverseCamera.copy(cameraQuaternion).invert()
     localFall.copy(fallDirection).applyQuaternion(inverseCamera)
@@ -113,7 +118,7 @@ export function createRainfall(scene: THREE.Scene, heightAt: (x: number, z: numb
     dummy.quaternion.copy(cameraQuaternion).multiply(streakRotation)
     for (let i = 0; i < drops.count; i++) {
       const drop = rainSeeds[i]!
-      const aboveGround = 30 - ((seconds * drop.speed * (.75 + intensity * .125) + drop.phase) % 30)
+      const aboveGround = 30 - ((seconds * drop.speed + drop.phase) % 30)
       dummy.position.set(drop.x, drop.ground + 1.05 + aboveGround, drop.z)
       // Near overhead, shorten the trail without collapsing it into invisible edge-on lines.
       dummy.scale.set(drop.width, drop.length * (.7 + intensity * .15) * Math.max(.32, projectedLength), 1)

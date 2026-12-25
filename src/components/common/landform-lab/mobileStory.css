@@ -1,0 +1,16 @@
+@media (max-width:640px), (max-width:940px) and (max-height:540px) {
+  main [data-mobile-story] {
+    pointer-events:auto;
+    overscroll-behavior:contain;
+  }
+  [data-mobile-story] :is(h2,h3,.ws-over,.l-eyebrow,.d-eyebrow,.m-eyebrow,[data-story-grip]) {
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  main.water-lab [data-mobile-story].ws-story :is(h2,.ws-over) {
+    display:inline-block;
+    vertical-align:middle;
+  }
+}

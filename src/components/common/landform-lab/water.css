@@ -1,0 +1,236 @@
+.app-container:has(> .water-lab)>.back-home-btn{display:none!important}
+.water-lab {
+  --ink:#173c53;--blue:#105e94;--muted:#486779;--tint:#e6f1f9;--line:#c9dce8;--paper:rgba(250,253,255,.974);
+  --shadow:0 8px 30px #10334925,0 2px 5px #10334919;--serif:"STZhongsong","Songti SC",SimSun,serif;
+  position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#79bfdd;color:var(--ink);
+  font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;text-align:left;color-scheme:light;
+}
+.water-lab *{box-sizing:border-box}
+.water-lab :is(h1,h2,h3,p,small){margin:0;padding:0}
+.water-lab :is(input,button){font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;margin:0}
+.water-lab :is(.ws-actions,.ws-tools,.ws-views,.ws-deck,.ws-body,.ws-help) button{
+  border:1px solid transparent;border-radius:8px;background:var(--tint);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  color:var(--ink);font-size:13px;line-height:1.35;padding:7px 9px;font-weight:500
+}
+.water-lab :is(.ws-actions,.ws-tools,.ws-views,.ws-deck,.ws-body,.ws-help) button:hover:not(:disabled){background:#d0eafa;color:#104873}
+.water-lab button:focus-visible{outline:3px solid #ffb354;outline-offset:1px}
+.water-lab button:disabled{cursor:default}
+.water-lab .ws-world,.water-lab .ws-overlay{position:absolute;inset:0;overflow:hidden}
+.water-lab .ws-world canvas{width:100%;height:100%;display:block;cursor:grab}
+.water-lab .ws-world canvas:active{cursor:grabbing}
+.water-lab .ws-world:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#092f484f,transparent 19%)}
+
+.water-lab .ws-brand{position:absolute;top:18px;left:2.1vw;display:flex;gap:22px;align-items:center;pointer-events:none;color:#fffbea;text-shadow:0 1px 9px #05254694}
+.water-lab .ws-brand div{border-left:1px solid #fffb;padding-left:19px}
+.water-lab .ws-brand small{letter-spacing:.32em;font-size:12px}
+.water-lab .ws-brand h1{font:700 clamp(24px,1.7vw,35px)/1.48 var(--serif);letter-spacing:.1em}
+.water-lab .ws-box,.water-lab .ws-tools button{position:absolute;color:var(--ink);background:var(--paper);box-shadow:var(--shadow);border:1px solid white;border-radius:16px}
+.water-lab .ws-tools{position:absolute;right:22px;top:21px;display:flex;gap:9px}
+.water-lab .ws-tools button{position:static;border-radius:10px;min-width:42px;height:42px;padding:8px 11px}
+.water-lab .ws-story{top:clamp(103px,14.5vh,159px);left:2.1vw;width:clamp(266px,21vw,348px);padding:17px 18px;max-height:calc(100dvh - 303px);overflow:auto}
+.water-lab .ws-over,.water-lab .ws-actions{display:flex;align-items:center;gap:9px;color:var(--blue);font-size:12px}
+.water-lab .ws-over{white-space:nowrap}
+.water-lab .ws-over b{font:700 clamp(14px,1.34vw,21px)/1.25 var(--serif)}
+.water-lab .ws-over i{background:#a5c4d9;width:28px;height:1px}
+.water-lab :is(.ws-story,.ws-help) h2{font:700 clamp(17px,1.34vw,23px)/1.5 var(--serif);margin:8px 0 10px}
+.water-lab :is(.ws-story,.ws-help) p{line-height:1.85;font-size:clamp(14px,.85vw,17px)}
+.water-lab .ws-story p{padding:10px 0;border-top:1px solid var(--line)}
+.water-lab .ws-actions{margin-top:13px}
+.water-lab .ws-actions button{font-size:12px;padding:9px 11px}
+.water-lab .ws-actions button:first-child,.water-lab .ws-deck button.ws-play{background:var(--blue);color:white}
+.water-lab .ws-guide.floating-feature-card{
+  --feature-bg:var(--paper);--feature-head-bg:transparent;--feature-title:var(--blue);--feature-text:var(--ink);
+  --feature-muted:var(--muted);--feature-border:white;--feature-divider:transparent;--feature-button-bg:var(--tint);--feature-button-border:transparent;
+  border-radius:17px;box-shadow:var(--shadow);backdrop-filter:none;height:auto
+}
+.water-lab .ws-guide.floating-feature-card:not(.collapsed){width:clamp(303px,21vw,368px);max-height:calc(100dvh - 212px)}
+.water-lab .ws-guide .feature-card-head{padding:10px 15px}
+.water-lab .ws-guide .feature-card-title-label{font:700 18px/1.5 var(--serif);color:var(--ink)}
+.water-lab .ws-guide .feature-card-content{padding:0 15px 24px;scrollbar-color:#a9c8d8 transparent}
+.water-lab .ws-guide .feature-resize-handle{width:21px;height:21px;box-shadow:none;bottom:3px;left:4px}
+.water-lab .ws-guide .collapse-btn{width:30px;height:30px}
+.water-lab .ws-row,.water-lab .ws-pair,.water-lab .ws-caption,.water-lab .ws-time>div{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.water-lab .ws-caption{margin:11px 0 5px;font-weight:700;font-size:13px}
+.water-lab :is(.ws-body,.ws-time,.ws-help) small{font-size:11.5px;color:var(--muted);font-weight:400}
+.water-lab .ws-row button{flex:1;padding:7px 3px;white-space:nowrap}
+.water-lab .ws-tabs{border-radius:10px;background:var(--tint);padding:4px}
+.water-lab .ws-grid,.water-lab .ws-flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.water-lab .ws-body button[aria-pressed=true],.water-lab .ws-views button[aria-pressed=true]{background:#cce9fc;color:#084c7f;border-color:#95cef5;font-weight:700}
+.water-lab .ws-tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #0f54761a;border-color:transparent}
+.water-lab .ws-flags{margin:12px 0 7px;border-top:1px solid var(--line);padding-top:9px}
+.water-lab .ws-body .ws-flags button{font-size:12px;padding:3px;background:transparent;color:#244760;border:none;justify-content:start;font-weight:400}
+.water-lab .ws-flags i{background:#b3c9d6;border-radius:10px;width:28px;height:16px;padding:2px}
+.water-lab .ws-flags i:before{content:"";display:block;background:#fff;border-radius:50%;width:12px;height:12px}
+.water-lab .ws-flags [aria-pressed=true] i{background:#16699d}
+.water-lab .ws-flags [aria-pressed=true] i:before{margin-left:auto}
+.water-lab .ws-body p{font-size:13px;line-height:1.7;margin:7px 0}
+.water-lab .ws-answers{display:grid;gap:6px}
+.water-lab .ws-feedback{background:#edf6f6;padding:9px;margin-top:10px;border-radius:8px}
+.water-lab :is(.ws-body,.ws-help) h3{font-size:16px;font-weight:bold;margin-top:15px}
+.water-lab .ws-views{bottom:121px;left:2.1%;display:flex;gap:2px;padding:5px;border-radius:11px}
+.water-lab .ws-views button{background:transparent}
+.water-lab .ws-deck{display:flex;align-items:center;gap:18px;bottom:15px;left:50%;transform:translateX(-50%);width:min(94%,1090px);padding:13px 18px}
+.water-lab .ws-deck button.ws-play{height:46px;min-width:105px;border-radius:10px;font-size:14px}
+.water-lab .ws-time{flex:1;min-width:0;font-size:13px;color:var(--blue)}
+.water-lab .ws-time input{display:block;width:100%;height:22px;appearance:none;background:transparent}
+.water-lab .ws-time input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:3px solid white;border-radius:50%;background:#17639a;box-shadow:0 1px 5px #06426964}
+.water-lab .ws-time button{background:transparent;font-size:12px;color:var(--muted);padding:1px}
+.water-lab .ws-time button[aria-pressed=true]{color:#045e9a;font-weight:700}
+.water-lab .ws-help,.water-lab .ws-error{margin:auto;padding:24px;width:min(94vw,540px);max-height:86vh}
+.water-lab .ws-help::backdrop{background:#0822397a}
+.water-lab .ws-help button{float:right}
+.water-lab .ws-help p{font-size:14px;margin-bottom:12px}
+.water-lab .ws-help a{color:var(--blue);text-decoration:underline}
+@media(max-height:810px),(max-width:1000px){
+ .water-lab .ws-body .ws-row button{padding:5px 2px;font-size:12px}
+ .water-lab .ws-caption{margin-top:7px}
+ .water-lab .ws-guide .feature-card-head{padding:6px 11px;min-height:42px}
+ .water-lab .ws-guide .feature-card-content{padding-inline:10px}
+ .water-lab .ws-story{top:86px;width:clamp(205px,25vw,264px);max-height:calc(100dvh - 265px);padding:12px;overflow:auto}
+ .water-lab .ws-story p{font-size:13px}
+}
+@media(max-width:1000px){
+ .water-lab .ws-guide.floating-feature-card:not(.collapsed){width:clamp(225px,28vw,276px)}
+ .water-lab .ws-brand{top:6px;gap:13px}
+ .water-lab .ws-brand div{padding-left:10px}
+ .water-lab .ws-brand h1{font-size:21px;letter-spacing:0}
+ .water-lab .ws-views button{font-size:11px;padding:4px}
+}
+@media(max-width:720px){
+ .water-lab .ws-brand{top:0;left:12px;right:124px;gap:7px}
+ .water-lab .ws-brand .lesson-brand-logo{flex-shrink:0}
+ .water-lab .ws-brand h1{text-wrap:balance}
+ .water-lab .ws-brand h1{font-size:clamp(12px,3.6vw,18px)}
+ .water-lab .ws-brand small,.water-lab .ws-tools span,.water-lab .ws-time small{display:none}
+ .water-lab .ws-tools{top:10px;right:10px;gap:5px}
+ .water-lab .ws-tools button{height:32px;min-width:32px;padding:4px}
+ .water-lab .ws-story{top:61px}
+ .water-lab .ws-deck{gap:6px;padding:8px;bottom:9px;width:96%}
+ .water-lab .ws-deck button.ws-play{min-width:64px;font-size:12px;padding:5px;height:40px}
+ .water-lab .ws-deck .ws-play svg{display:none}
+ .water-lab .ws-time button{font-size:10px}
+ .water-lab .ws-views{bottom:102px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ /* 与 water-stage 预留的观察区一致，矮屏也能同时看见两张卡和井底。 */
+ .water-lab{--water-card-height:min(26dvh,219px,max(92px,calc(50dvh - 168.5px)))}
+ .water-lab .ws-guide.floating-feature-card:not(.collapsed){width:min(354px,calc(100vw - 24px));max-height:var(--water-card-height)}
+ .water-lab .ws-story{width:calc(100vw - 22px);left:11px;max-height:var(--water-card-height);padding:6px 11px}
+ .water-lab .ws-tabs{margin-bottom:7px}
+ .water-lab .ws-answers{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
+ .water-lab .ws-body .ws-answers button{font-size:12px;padding:5px 1px}
+ .water-lab .ws-story :is(h2,.ws-over){display:inline;font-size:14px;margin:0 8px 0 0}
+ .water-lab .ws-story p{padding:5px 0;line-height:1.55}
+ .water-lab .ws-actions{margin-top:5px}
+ .water-lab .ws-actions button{padding:4px}
+}
+
+.water-lab .ws-mark {position:absolute;width:0;height:0;pointer-events:none;z-index:1}
+.water-lab .ws-mark:before{content:'';position:absolute;left:-4px;top:-4px;border:1px solid #38260f;background:#ffe196;box-shadow:0 0 0 3px #fff5;border-radius:50%;width:7px;height:7px}
+.water-lab .ws-mark i{position:absolute;left:0;top:0;height:1.4px;background:#fff2be;transform-origin:left;box-shadow:0 1px 2px #143438bd}
+.water-lab .ws-mark :is(button,span){position:absolute;transform:translate(-50%,-50%);border-radius:7px;padding:5px 9px;background:#11313deb;box-shadow:0 2px 7px #09253355;pointer-events:auto;color:#fff;border:1px solid #e4fcff88;font:600 13px/1.3 'Microsoft Yahei',sans-serif;white-space:nowrap}
+.water-lab .ws-mark span{pointer-events:none}
+.water-lab .ws-mark button:is(.lit,:hover){background:#07577a;color:#fff3c4;border-color:#ffdf9a}
+.water-lab :is(.ws-story,.ws-brand,.ws-tools,.ws-views,.ws-deck){z-index:3}
+.water-lab .ws-meter{display:flex;gap:4px;align-items:stretch;padding:7px 0 2px}
+.water-lab .ws-meter div{background:#e7f2fa;flex:1;text-align:center;border-radius:7px;padding:7px 0;color:#34556d;font-size:12px}
+.water-lab .ws-meter b{display:block;font:700 20px/1.45 Georgia,serif;color:#115a8e}
+.water-lab .ws-bar{height:9px;border-radius:3px;display:flex;overflow:hidden;margin:7px 0;background:#d3e5ed}
+.water-lab .ws-bar i{display:block;height:100%;background:#0f789c}
+.water-lab .ws-key{display:flex;justify-content:space-between;gap:4px;font-size:12px}
+.water-lab .ws-story .ws-over b{font:700 16px/1.28 var(--serif)}
+.water-lab .ws-story .ws-over small{font-size:12px}
+.water-lab .ws-body .ws-station{display:flex;width:100%;justify-content:space-between;margin:4px 0;min-height:31px}
+.water-lab .ws-station strong{margin-right:10px;font-size:11px;letter-spacing:.09em;color:var(--blue)}
+.water-lab .ws-body .ws-station small{font-size:11px}
+.water-lab .ws-body .ws-compare{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:5px;font-size:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.water-lab .ws-compare b{text-align:center;color:var(--blue)}
+.water-lab .ws-actions{flex-wrap:wrap;margin-top:5px}
+.water-lab .ws-tools button,.water-lab .ws-box{border-radius:11px}
+.water-lab .ws-deck{width:min(94vw,1060px);gap:14px}
+.water-lab .ws-time input{background:linear-gradient(var(--blue),var(--blue)) no-repeat left center/var(--done) 5px,linear-gradient(#c8dce8,#c8dce8) no-repeat center/100% 5px;touch-action:none}
+.water-lab .ws-time input::-moz-range-thumb{background:var(--blue);border:2px solid white}
+.water-lab .ws-time button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+.water-lab .ws-help{overflow:auto}
+.water-lab .ws-help h3{margin:10px 0 4px}
+.water-lab .ws-notes{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}
+.water-lab .ws-help:not([open]){display:none}
+.water-lab .ws-compare small{text-align:center}
+.water-lab button:disabled{opacity:.7}
+.water-lab .ws-answers button{white-space:normal}
+@media(max-width:1100px){
+.water-lab .ws-body button,.water-lab .ws-actions button{font-size:12px;padding:5px}
+.water-lab .ws-body .ws-station small{font-size:10px}
+.water-lab .ws-meter b{font-size:17px}
+.water-lab .ws-meter div,.water-lab .ws-story .ws-over small{font-size:11px}
+.water-lab .ws-story .ws-over b{font-size:14px}
+.water-lab .ws-mark :is(button,span){padding:4px 6px;font-size:12px}
+}
+@media(max-width:720px){
+.water-lab .ws-deck{gap:6px}
+.water-lab .ws-deck>button{padding:6px}
+.water-lab .ws-time button{white-space:nowrap;padding:2px 0}
+.water-lab .ws-time>div{gap:3px}
+.water-lab .ws-meter div{padding:3px 0}
+.water-lab .ws-mark :is(button,span){font-size:11px;padding:3px 5px}
+.water-lab .ws-story p{font-size:12px}
+.water-lab .ws-key{font-size:11px}
+.water-lab .ws-story .ws-over small{margin:0 6px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+.water-lab .ws-story .ws-meter{padding:3px 0}
+.water-lab .ws-story .ws-meter b{display:inline;margin-left:5px;font-size:14px}
+.water-lab .ws-actions button{padding:4px 6px}
+.water-lab .ws-body .ws-station{min-height:28px}
+.water-lab .ws-brand h1{font-size:clamp(11px,3.5vw,16px)}
+.water-lab .ws-brand div{padding-left:7px}
+}
+/* 窄屏把刻度放在整行，保留月份按钮的点击范围和滑块的可拖动宽度。 */
+@media(max-width:480px){
+ .water-lab .ws-deck{display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:0}
+ .water-lab .ws-time{display:contents}
+ .water-lab .ws-deck button.ws-play{grid-area:1/1/3/2;height:34px}
+ .water-lab .ws-time>div:first-child{grid-area:1/2/2/3}
+ .water-lab .ws-time input{grid-area:2/2/3/3}
+ .water-lab .ws-time>div:last-child{grid-area:3/1/4/-1;gap:1px}
+ .water-lab .ws-time button{flex:auto;min-height:21px}
+ .water-lab .ws-deck>button:last-child{grid-area:1/3/3/4}
+}
+@media(max-width:360px){
+ /* 四个视角按钮折行会盖住上方卡片的末行，保留完整的文字按钮。 */
+ .water-lab .ws-views button{white-space:nowrap}
+ .water-lab .ws-views button svg{display:none}
+}
+/* 为本地开发工具浮标让出中央刻度，保持进度栏上缘与视角栏的间隔。 */
+@media(min-width:721px){
+ body:has(#__vue-devtools-container__) .water-lab .ws-deck{bottom:32px;padding-block:5px}
+}
+@media(max-width:720px){
+ body:has(#__vue-devtools-container__) .water-lab .ws-deck{padding:4px 8px 28px}
+ body:has(#__vue-devtools-container__) .water-lab .ws-time input{height:17px}
+}
+@media(min-width:481px) and (max-width:640px) and (max-height:479px){
+ .water-lab .ws-story{max-height:calc(100dvh - 202px)}
+ .water-lab .ws-views{bottom:102px;gap:0;padding:3px}
+ .water-lab .ws-views button{gap:3px;font-size:10px;padding:3px}
+ .water-lab .ws-views button svg{display:none}
+}
+@media(min-width:641px) and (max-height:530px){
+.water-lab .ws-story{max-height:calc(100dvh - 232px);top:68px}
+.water-lab .ws-views{bottom:114px}
+.water-lab .ws-guide.floating-feature-card:not(.collapsed){max-height:calc(100dvh - 192px)}
+}
+.water-lab .ws-scenario{display:flex;gap:4px;background:#e0edf6;padding:3px;border-radius:10px;margin-bottom:10px}
+.water-lab .ws-scenario button{flex:1;line-height:1.6;font-family:inherit;font-size:13px;cursor:pointer;border:0;padding:6px;background:transparent;color:#305575;border-radius:7px}
+.water-lab .ws-scenario button[aria-pressed=true]{background:#166299;color:white;box-shadow:0 2px 4px #15394d26;font-weight:bold}
+.water-lab .ws-scenario button:hover:not([aria-pressed=true]){background:#f7fcff}
+.water-lab .ws-guide .feature-card-content{padding-left:21px}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ .water-lab .ws-story p{padding:3px 0}
+ .water-lab .ws-story .ws-actions button{padding:2px 6px}
+ .water-lab .ws-story .ws-key{font-size:10px;line-height:1.24}
+ .water-lab .ws-scenario{margin-bottom:4px}
+ .water-lab .ws-scenario button{padding:3px;font-size:12px}
+ .water-lab .ws-bar{height:5px;margin:3px 0}
+ .water-lab .ws-meter{padding:1px}
+}

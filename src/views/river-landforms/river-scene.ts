@@ -321,9 +321,9 @@ export function createRiverScene(host:HTMLElement, get:()=>Frame, tick:(dt:numbe
     }
     dirty=false
     water.update(waterClock+=dt,s.layers.flow,s.layers.sediment)
-    headcut.update(s.id==='capture'?phase(s):-1,waterClock,s.level,s.resistance??1,s.slope??1)
+    headcut.update(s.id==='capture'?phase(s):-1,dt,s.level,s.resistance??1,s.slope??1)
     if(people)hydro.update(waterClock,s.run)
-    melt.update(waterClock,s.thaw)
+    melt.update(dt,s.thaw)
     renderer.render(scene,camera)
     loaded=true
   }

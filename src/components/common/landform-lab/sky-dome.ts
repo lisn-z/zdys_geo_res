@@ -53,6 +53,47 @@ export function createCloudDome(sun: THREE.Vector3, fragmentShader: string, opti
   }
 }
 
+/** 远山和低空用相同的地平线颜色，避免拉远时出现一条亮边。 */
+export function createMountainSky(sun: THREE.Vector3, horizon: THREE.Color, winter = false) {
+  const dome = createCloudDome(sun, /* glsl */`
+    uniform vec3 horizon,zenith,shadow;
+    void main(){
+      vec3 ray=normalize(skyDirection);
+      float h=max(ray.y,0.);
+      float mu=max(0.,dot(ray,sunDirection));
+      vec3 day=mix(horizon,zenith,1.-exp(-18.*h));
+      day.g+=.10*(1.-exp(-35.*h))*exp(-4.*h);
+      day+=vec3(.22,.13,.052)*pow(mu,7.);
+      // 高空薄云与积云分层。球面投影不依赖视口，绕山转一圈也没有经线接缝。
+      vec2 uv=1.05*ray.xz/(1.+1.83*h)+vec2(.28,.35);
+      float cirrus=texture2D(cloudMap,ray.xz*vec2(.21,.87)/(h+.24)).r;
+      day=mix(day,vec3(.93,.97,1.),smoothstep(.55,.72,cirrus)*smoothstep(.01,.14,h)*.34);
+      float broad=texture2D(cloudMap,uv).r;
+      float detail=texture2D(cloudMap,uv*3.35+vec2(.57,.45)).r;
+      float shape=.70*broad+.30*detail-.085*smoothstep(.18,.6,h);
+      float cloud=smoothstep(.502,.515,shape)*smoothstep(.005,.043,h);
+      // 以云顶和向光侧的密度差形成分级的高光、暖色镶边和蓝紫色云底。
+      vec2 inward=uv-vec2(.28,.35);
+      float above=texture2D(cloudMap,uv-.037*inward+.018*sunDirection.xz).r;
+      float light=broad-above+.18*(detail-.5)+min(h,.26)*.4;
+      vec3 shade=mix(shadow,vec3(.79,.87,1.),smoothstep(-.018,.015,light));
+      shade=mix(shade,vec3(1.,.986,.92),smoothstep(.053,.079,light));
+      float rim=(1.-smoothstep(.516,.54,shape))*smoothstep(.0,.085,light);
+      day=mix(day,mix(shade,vec3(1.,.9,.66),rim),cloud);
+      day+=vec3(1.,.76,.4)*(.35*pow(mu,49.)+.9*smoothstep(.99967,.99995,mu));
+      gl_FragColor=vec4(day,1.);
+      #include <colorspace_fragment>
+    }
+  `, {toneMapped:false,uniforms:{
+    horizon:{value:horizon},
+    zenith:{value:new THREE.Color(winter?'#3173bc':'#0977dd')},
+    shadow:{value:new THREE.Color(winter?'#9db6dc':'#94b9e6')},
+  }})
+  // 在不透明地表之后画天空，近景和俯视时由深度缓冲跳过绝大多数像素。
+  dome.object.renderOrder=900
+  return dome
+}
+
 /** 沙丘和风蚀课件共用干旱区的天空配色。 */
 export function createSandSky(sun: THREE.Vector3) {
   const dome = createCloudDome(sun, /* glsl */`

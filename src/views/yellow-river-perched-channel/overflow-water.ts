@@ -59,10 +59,16 @@ export function createOverflowWater(source: {water:THREE.MeshPhysicalMaterial;wa
       #ifdef USE_NORMALMAP_TANGENTSPACE
         vec2 floodUv=vNormalMapUv;
         float outward=smoothstep(6.3,8.2,abs(vFloodPosition.x));
-        vec2 flow=mix(vec2(0.,-.036),vec2(-sign(vFloodPosition.x)*(.032+.065*vFloodStrength),-.018*sin(abs(vFloodPosition.x)*.55+vFloodPosition.z*.23)),outward);
-        vec3 a=texture2D(normalMap,floodUv+flow*floodTime).xyz*2.-1.;
-        vec3 b=texture2D(normalMap,floodUv*1.83+flow*floodTime*.68+.37).xyz*2.-1.;
-        vec3 c=texture2D(normalMap,floodUv*3.17+flow*floodTime*1.3+.71).xyz*2.-1.;
+        vec2 flow=mix(vec2(0.,.036),vec2(sign(vFloodPosition.x)*(.032+.065*vFloodStrength),.012),outward);
+        // Cross-fade short advection cycles to prevent the UV field folding
+        // back on itself where overbank currents turn away from the channel.
+        float phase=fract(floodTime*.5);
+        vec2 uvA=floodUv-flow*(phase-.5)*2.;
+        vec2 uvB=floodUv-flow*(fract(phase+.5)-.5)*2.;
+        float blend=abs(phase*2.-1.);
+        vec3 a=mix(texture2D(normalMap,uvA),texture2D(normalMap,uvB),blend).xyz*2.-1.;
+        vec3 b=mix(texture2D(normalMap,uvA*1.83+.37),texture2D(normalMap,uvB*1.83+.37),blend).xyz*2.-1.;
+        vec3 c=mix(texture2D(normalMap,uvA*3.17+.71),texture2D(normalMap,uvB*3.17+.71),blend).xyz*2.-1.;
         normal=normalize(tbn*normalize(vec3((a.xy+b.xy*.45+c.xy*.17)*normalScale,1.)));
       #endif`)
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
@@ -81,7 +87,7 @@ export function createOverflowWater(source: {water:THREE.MeshPhysicalMaterial;wa
       diffuseColor.a*=mix(1.,.23,smoothstep(13.5,15.5,vFloodPosition.z)*floodReveal);
       #include <opaque_fragment>`)
   }
-  water.customProgramCacheKey=()=> 'fixed-levee-clipped-muddy-streams-v3'
+  water.customProgramCacheKey=()=> 'fixed-levee-clipped-muddy-streams-v4'
 
   const BASE=COLS*ROWS,CAPACITY=BASE+ROWS*16+COLS*8
   const INDEX_CAPACITY=(COLS-1)*(ROWS-1)*6+ROWS*40+COLS*16

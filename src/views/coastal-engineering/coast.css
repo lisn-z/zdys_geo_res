@@ -1,0 +1,153 @@
+.app-container:has(> .coast-lab)>.back-home-btn{display:none!important}
+.coast-lab {
+  --ink:#173c53;--blue:#105e94;--muted:#486779;--tint:#e6f1f9;--line:#c9dce8;--paper:rgba(250,253,255,.974);
+  --shadow:0 8px 30px #10334925,0 2px 5px #10334919;--serif:"STZhongsong","Songti SC",SimSun,serif;
+  position:fixed;inset:0;overflow:hidden;isolation:isolate;background:#79bfdd;color:var(--ink);
+  font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:0;text-align:left;color-scheme:light;
+}
+.coast-lab *{box-sizing:border-box}
+.coast-lab :is(h1,h2,h3,p,small){margin:0;padding:0}
+.coast-lab :is(input,button){font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;margin:0}
+.coast-lab :is(.ce-actions,.ce-tools,.ce-views,.ce-deck,.ce-body,.ce-help) button{
+  border:1px solid transparent;border-radius:8px;background:var(--tint);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  color:var(--ink);font-size:13px;line-height:1.35;padding:7px 9px;font-weight:500
+}
+.coast-lab :is(.ce-actions,.ce-tools,.ce-views,.ce-deck,.ce-body,.ce-help) button:hover:not(:disabled){background:#d0eafa;color:#104873}
+.coast-lab button:focus-visible{outline:3px solid #ffb354;outline-offset:1px}
+.coast-lab button:disabled{cursor:default}
+.coast-lab .ce-world,.coast-lab .ce-overlay{position:absolute;inset:0;overflow:hidden}
+.coast-lab .ce-world canvas{width:100%;height:100%;display:block;cursor:grab}
+.coast-lab .ce-world canvas:active{cursor:grabbing}
+.coast-lab .ce-world:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#092f484f,transparent 19%)}
+.coast-lab .ce-overlay{pointer-events:none}
+.coast-lab .ce-overlay svg{filter:drop-shadow(0 1px 1.3px #082b44ad)}
+.coast-lab .ce-pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.coast-lab .ce-pin i{position:absolute;top:50%;left:50%;height:1.6px;background:white;box-shadow:0 1px 2px #0a233ab3;transform-origin:0 50%}
+.coast-lab .ce-pin i:after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;background:#ffe6a6;border:1px solid #18364a;border-radius:50%}
+.coast-lab .ce-pin span{display:block;position:relative;background:#123047ed;color:white;font-weight:bold;font-size:clamp(12px,.84vw,16px);padding:5px 10px;border-radius:7px;border:1px solid #fff7;box-shadow:var(--shadow)}
+.coast-lab .ce-brand{position:absolute;top:18px;left:2.1vw;display:flex;gap:22px;align-items:center;pointer-events:none;color:#fffbea;text-shadow:0 1px 9px #05254694}
+.coast-lab .ce-brand div{border-left:1px solid #fffb;padding-left:19px}
+.coast-lab .ce-brand small{letter-spacing:.32em;font-size:12px}
+.coast-lab .ce-brand h1{font:700 clamp(24px,1.7vw,35px)/1.48 var(--serif);letter-spacing:.1em}
+.coast-lab .ce-box,.coast-lab .ce-tools button{position:absolute;color:var(--ink);background:var(--paper);box-shadow:var(--shadow);border:1px solid white;border-radius:16px}
+.coast-lab .ce-tools{position:absolute;right:22px;top:21px;display:flex;gap:9px}
+.coast-lab .ce-tools button{position:static;border-radius:10px;min-width:42px;height:42px;padding:8px 11px}
+.coast-lab .ce-story{top:clamp(103px,14.5vh,159px);left:2.1vw;width:clamp(266px,21vw,348px);padding:17px 18px}
+.coast-lab .ce-over,.coast-lab .ce-actions{display:flex;align-items:center;gap:9px;color:var(--blue);font-size:12px}
+.coast-lab .ce-over b{font:700 21px/1.25 var(--serif)}
+.coast-lab .ce-over i{background:#a5c4d9;width:28px;height:1px}
+.coast-lab :is(.ce-story,.ce-help) h2{font:700 clamp(17px,1.34vw,23px)/1.5 var(--serif);margin:8px 0 10px}
+.coast-lab :is(.ce-story,.ce-help) p{line-height:1.85;font-size:clamp(14px,.85vw,17px)}
+.coast-lab .ce-story p{padding:10px 0;border-top:1px solid var(--line)}
+.coast-lab .ce-key{display:flex;gap:7px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.coast-lab .ce-key span:nth-child(2){color:#935909}
+.coast-lab .ce-actions{margin-top:13px}
+.coast-lab .ce-actions button{font-size:12px;padding:9px 11px}
+.coast-lab .ce-actions button:first-child,.coast-lab .ce-deck button.ce-play{background:var(--blue);color:white}
+.coast-lab .ce-guide.floating-feature-card{
+  --feature-bg:var(--paper);--feature-head-bg:transparent;--feature-title:var(--blue);--feature-text:var(--ink);
+  --feature-muted:var(--muted);--feature-border:white;--feature-divider:transparent;--feature-button-bg:var(--tint);--feature-button-border:transparent;
+  border-radius:17px;box-shadow:var(--shadow);backdrop-filter:none;height:auto
+}
+.coast-lab .ce-guide.floating-feature-card:not(.collapsed){width:clamp(303px,21vw,368px);max-height:calc(100dvh - 212px)}
+.coast-lab .ce-guide .feature-card-head{padding:10px 15px}
+.coast-lab .ce-guide .feature-card-title-label{font:700 18px/1.5 var(--serif);color:var(--ink)}
+.coast-lab .ce-guide .feature-card-content{padding:0 15px 24px;scrollbar-color:#a9c8d8 transparent}
+.coast-lab .ce-guide .feature-resize-handle{width:21px;height:21px;box-shadow:none;bottom:3px;left:4px}
+.coast-lab .ce-guide .collapse-btn{width:30px;height:30px}
+.coast-lab .ce-row,.coast-lab .ce-pair,.coast-lab .ce-caption,.coast-lab .ce-time>div{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.coast-lab .ce-caption{margin:11px 0 5px;font-weight:700;font-size:13px}
+.coast-lab :is(.ce-body,.ce-time,.ce-help) small{font-size:11.5px;color:var(--muted);font-weight:400}
+.coast-lab .ce-row button{flex:1;padding:7px 3px;white-space:nowrap}
+.coast-lab .ce-config{display:flex;flex-direction:column}
+.coast-lab .ce-comparing .ce-readings{order:-1}
+.coast-lab .ce-tabs{border-radius:10px;background:var(--tint);padding:4px}
+.coast-lab .ce-grid,.coast-lab .ce-flags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.coast-lab .ce-body button[aria-pressed=true],.coast-lab .ce-views button[aria-pressed=true]{background:#cce9fc;color:#084c7f;border-color:#95cef5;font-weight:700}
+.coast-lab .ce-tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 5px #0f54761a;border-color:transparent}
+.coast-lab .ce-readings{margin-top:13px;border-top:1px solid var(--line)}
+.coast-lab .ce-pair>div{display:flex;flex:1;justify-content:space-between;align-items:center;padding:7px;font-size:12px;color:#204553;border-radius:8px;background:#edf4f4}
+.coast-lab .ce-centre{margin-top:4px}
+.coast-lab .ce-observe{margin-bottom:7px}
+.coast-lab .ce-observe strong{padding:0 6px;color:#006e65;font-variant-numeric:tabular-nums}
+.coast-lab .ce-pair b{font-size:17px;font-variant-numeric:tabular-nums;color:#006e65}
+.coast-lab .ce-pair .loss{color:#b44724}
+.coast-lab .ce-body .ce-save{width:100%;color:#094771;border:1px solid #97c9ea;background:#edf7ff;margin-top:8px}
+.coast-lab .ce-flags{margin:12px 0 7px;border-top:1px solid var(--line);padding-top:9px}
+.coast-lab .ce-body .ce-flags button{font-size:12px;padding:3px;background:transparent;color:#244760;border:none;justify-content:start;font-weight:400}
+.coast-lab .ce-flags i{background:#b3c9d6;border-radius:10px;width:28px;height:16px;padding:2px}
+.coast-lab .ce-flags i:before{content:"";display:block;background:#fff;border-radius:50%;width:12px;height:12px}
+.coast-lab .ce-flags [aria-pressed=true] i{background:#16699d}
+.coast-lab .ce-flags [aria-pressed=true] i:before{margin-left:auto}
+.coast-lab .ce-plot{display:block;background:linear-gradient(#fbf1de 48%,#deeff7 48%);width:100%;margin-top:7px;border-radius:8px}
+.coast-lab .ce-body p{font-size:13px;line-height:1.7;margin:7px 0}
+.coast-lab .ce-body .ce-saved{color:#78418d}
+.coast-lab .ce-answers{display:grid;gap:6px}
+.coast-lab .ce-feedback{background:#edf6f6;padding:9px;margin-top:10px;border-radius:8px}
+.coast-lab :is(.ce-body,.ce-help) h3{font-size:16px;font-weight:bold;margin-top:15px}
+.coast-lab .ce-views{bottom:121px;left:2.1%;display:flex;gap:2px;padding:5px;border-radius:11px}
+.coast-lab .ce-views button{background:transparent}
+.coast-lab .ce-deck{display:flex;align-items:center;gap:18px;bottom:15px;left:50%;transform:translateX(-50%);width:min(94%,1090px);padding:13px 18px}
+.coast-lab .ce-deck button.ce-play{height:46px;min-width:105px;border-radius:10px;font-size:14px}
+.coast-lab .ce-time{flex:1;min-width:0;font-size:13px;color:var(--blue)}
+.coast-lab .ce-time input{display:block;width:100%;height:22px;appearance:none;background:linear-gradient(to right,#17639a var(--progress),#c7dce9 var(--progress)) center/100% 4px no-repeat}
+.coast-lab .ce-time input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:3px solid white;border-radius:50%;background:#17639a;box-shadow:0 1px 5px #06426964}
+.coast-lab .ce-time button{background:transparent;font-size:12px;color:var(--muted);padding:1px}
+.coast-lab .ce-time button[aria-pressed=true]{color:#045e9a;font-weight:700}
+.coast-lab .ce-help,.coast-lab .ce-error{margin:auto;padding:24px;width:min(94vw,540px);max-height:86vh}
+.coast-lab .ce-help::backdrop{background:#0822397a}
+.coast-lab .ce-help button{float:right}
+.coast-lab .ce-help p{font-size:14px;margin-bottom:12px}
+.coast-lab .ce-help a{color:var(--blue);text-decoration:underline}
+@media(max-height:810px),(max-width:1000px){
+ .coast-lab .ce-body .ce-row button{padding:5px 2px;font-size:12px}
+ .coast-lab .ce-caption{margin-top:7px}
+ .coast-lab .ce-guide .feature-card-head{padding:6px 11px;min-height:42px}
+ .coast-lab .ce-guide .feature-card-content{padding-inline:10px}
+ .coast-lab .ce-story{top:86px;width:clamp(205px,25vw,264px);max-height:calc(100dvh - 265px);padding:12px;overflow:auto}
+ .coast-lab .ce-story p{font-size:13px}
+}
+@media(max-width:1000px){
+ .coast-lab .ce-guide.floating-feature-card:not(.collapsed){width:clamp(225px,28vw,276px)}
+ .coast-lab .ce-brand{top:10px;gap:13px}
+ .coast-lab .ce-brand div{padding-left:10px}
+ .coast-lab .ce-brand h1{font-size:21px;letter-spacing:0}
+ .coast-lab .ce-views button{font-size:11px;padding:4px}
+}
+@media(max-width:720px){
+ .coast-lab .ce-brand{top:3px;left:12px;gap:7px}
+ .coast-lab .ce-brand h1{font-size:clamp(12px,3.6vw,18px)}
+ .coast-lab .ce-brand small,.coast-lab .ce-tools span,.coast-lab .ce-time small{display:none}
+ .coast-lab .ce-tools{top:10px;right:10px;gap:5px}
+ .coast-lab .ce-tools button{height:32px;min-width:32px;padding:4px}
+ .coast-lab .ce-story{top:61px}
+ .coast-lab .ce-deck{gap:6px;padding:8px;bottom:9px;width:96%}
+ .coast-lab .ce-deck button.ce-play{min-width:64px;font-size:12px;padding:5px;height:40px}
+ .coast-lab .ce-deck .ce-play svg{display:none}
+ .coast-lab .ce-time button{font-size:10px}
+ .coast-lab .ce-views{bottom:102px}
+}
+@media(max-width:640px) and (min-height:540px){
+ .coast-lab .ce-guide.floating-feature-card:not(.collapsed){width:min(354px,calc(100vw - 24px));max-height:clamp(140px,26dvh,245px)}
+ .coast-lab .ce-story{width:calc(100vw - 22px);left:11px;max-height:20vh;padding:9px 11px}
+ .coast-lab .ce-time button span,.coast-lab .ce-prompt-copy,.coast-lab .ce-task-count{display:none}
+ .coast-lab .ce-tabs{margin-bottom:7px}
+ .coast-lab .ce-answers{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
+ .coast-lab .ce-body .ce-answers button{font-size:12px;padding:5px 1px}
+ .coast-lab .ce-story .ce-over b{margin-right:6px}
+ .coast-lab .ce-story :is(h2,.ce-over){display:inline-block;font-size:14px;margin:0 8px 0 0}
+ .coast-lab .ce-story p{padding:5px 0;line-height:1.55}
+ .coast-lab .ce-actions{margin-top:5px}
+ .coast-lab .ce-actions button{padding:4px}
+ .coast-lab .ce-pin span{font-size:11px;padding:3px 6px}
+}
+/* 本地开发时让出底栏中央的浮标区域。 */
+body:has(#__vue-devtools-container__) .coast-lab .ce-deck{bottom:34px;padding-block:3px}
+@media(min-width:541px) and (max-height:539px){
+  .coast-lab .ce-story{top:78px;max-height:calc(100dvh - 228px);padding:8px 10px}
+}
+@media(max-width:720px){
+  body:has(#__vue-devtools-container__) .coast-lab .ce-time>div{gap:1px}
+  body:has(#__vue-devtools-container__) .coast-lab .ce-time input{height:17px}
+  body:has(#__vue-devtools-container__) .coast-lab .ce-time button{padding:1px 0}
+}

@@ -31,6 +31,10 @@ export interface Channel {
   id: string
   points: Sample[]
 }
+// For these reaches only the upstream end moves during river capture.
+export function movingHead(id: string) {
+  return id === 'capture' || id === 'old'
+}
 export interface Basin {
   /** 从 z=-58 到 56，x=-56 到 56，按 (iz * (nx + 1) + ix) 逐行存储 */
   nx: number

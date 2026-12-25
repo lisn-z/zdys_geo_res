@@ -179,7 +179,17 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
     return p.visible ? p : null
   }
 
+  let lastTime = 0, vaporTravel = 0, riverTravel = 0, exchangeTravel = 0
   function update(timeSec: number, params: Conditions, opts: OverlayOptions) {
+    const t = Number.isFinite(timeSec) ? timeSec : lastTime
+    const dt = opts.reducedMotion ? 0 : Math.max(0, t - lastTime)
+    lastTime = t
+    const evaporation = Math.max(0, Number(params.evap) || 0)
+    const river = Math.max(0, Number(params.river) || 0)
+    const opening = clamp(Number(params.opening) || 0, 0, 100)
+    if (evaporation > 0) vaporTravel += dt * (0.23 + evaporation * 0.019)
+    if (river > 0) riverTravel += dt * (30 + river * 1.2)
+    if (opening > 0) exchangeTravel += dt * (24 + opening * 0.18)
     width = canvas.clientWidth
     height = canvas.clientHeight
     pixelRatio = clamp(window.devicePixelRatio || 1, 1, 2)
@@ -192,8 +202,6 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
     if (opts.arrows === false || width < 2 || height < 2) return
 
     const scale = clamp(Math.min(width / 1400, height / 850), 0.7, 1.25)
-    const t = opts.reducedMotion ? 0 : Number.isFinite(timeSec) ? timeSec : 0
-    const evaporation = Math.max(0, Number(params.evap) || 0)
     if (evaporation > 0) {
       const base = project('evapBase'),
         top = project('evapTop')
@@ -215,7 +223,7 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
           }
           const full = measure(curve([a, bend1, bend2, b]))
           for (let pulse = 0; pulse < pulses; pulse++) {
-            const phase = (t * (0.23 + evaporation * 0.019) + i * 0.19 + pulse / pulses) % 1
+            const phase = (vaporTravel + i * 0.19 + pulse / pulses) % 1
             const tail = Math.max(0, phase * 1.45 - (0.56 + 0.12 * intensity)),
               head = Math.min(1, phase * 1.45)
             const segment = Array.from({ length: 12 }, (_, j) =>
@@ -236,7 +244,6 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
       }
     }
 
-    const river = Math.max(0, Number(params.river) || 0)
     if (river > 0) {
       const mouth = project('river0'),
         up = project('riverUp0'),
@@ -247,7 +254,7 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
           [up, mouth, out],
           (4.8 + Math.sqrt(Math.min(river, 20) / 20) * 3) * scale,
           COOL,
-          t * (30 + river * 1.2),
+          riverTravel,
           0.9,
         )
     }
@@ -259,7 +266,6 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
         b = project('offshoreOut')
       if (a && m && b) drawArrow(ctx, [a, m, b], 6.2 * scale, currentColor, t * 40, 0.85)
     }
-    const opening = clamp(Number(params.opening) || 0, 0, 100)
     if (opening > 0) {
       const inside = project('exchangeIn'),
         outside = project('exchangeOut')
@@ -279,7 +285,7 @@ export function createProcessOverlay(canvas: HTMLCanvasElement, terrain: BayTerr
               [a, mid, b],
               (5 + opening * 0.023) * scale,
               currentColor,
-              t * (24 + opening * 0.18) + i * 23,
+              exchangeTravel + i * 23,
               0.55 + opening * 0.004,
             )
           }

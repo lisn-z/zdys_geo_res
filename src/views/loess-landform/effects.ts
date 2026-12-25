@@ -169,7 +169,7 @@ function sheetFlow(scene:THREE.Scene,surface:Surface,streams:Stream[]){
     strength.value=ramp(.208,.24,m.p)*ramp(.57,.32,m.p)*(.68+.48*q.runoff)
     mesh.visible=m.effects&&strength.value>.005
     if(!mesh.visible)return
-    time.value=t*(1.8+2.5*q.runoff)
+    time.value=t
     if(!refresh)return
     let cursor=0
     for(const site of sites){
@@ -315,12 +315,12 @@ function channel(scene:THREE.Scene,surface:Surface,stream:Stream,id:number,emit:
     }
     pos.needsUpdate=info.needsUpdate=true
   }
-  return (m:Model,q:Phase,t:number,refresh:boolean)=>{
+  return (m:Model,q:Phase,travel:number,sediment:number,refresh:boolean)=>{
     if(refresh)update(m,q)
-    time.value=m.effects?t*(2.1+q.runoff*2.4):0
+    time.value=travel
     if(!m.effects||!mesh.visible||q.storm<.01)return
     for(const {s,a,b,c} of grains){
-      const u=(s+t*(2.9+3.5*q.runoff)*(.73+.42*a)/length)%1
+      const u=(s+sediment*(.73+.42*a)/length)%1
       const f=u*(rows-1),i=Math.floor(f),v=f-i
       const p=samples[i]!,r=samples[i+1]!
       const side=(b-.5)*p.w
@@ -503,13 +503,18 @@ export function addEffects(scene:THREE.Scene,surface:Surface,streams:Stream[]){
   const head=gullyHead(surface,streams[1]!.path,pool.emit)
   const blocks=collapse(scene,surface,pool.emit)
   let previous=''
-  return (m:Model,clock:number)=>{
+  // 降雨和植被只改变之后的流速，不能用新流速重算已走过的路程。
+  let slopeTravel=0,streamTravel=0,grainTravel=0
+  return (m:Model,clock:number,dt:number)=>{
     const key=[m.p,m.rain,m.cover,m.resistance,m.dam,m.terrace,m.effects,m.human].join('/')
     const refresh=key!==previous
     const q=processes(m)
     weather(m,q,clock)
-    slopes(m,q,clock,refresh)
-    for(const flow of rivers)flow(m,q,clock,refresh)
+    slopeTravel+=dt*(1.8+2.5*q.runoff)
+    streamTravel+=dt*(2.1+q.runoff*2.4)
+    grainTravel+=dt*(2.9+3.5*q.runoff)
+    slopes(m,q,slopeTravel,refresh)
+    for(const flow of rivers)flow(m,q,streamTravel,grainTravel,refresh)
     head(m,q,clock)
     blocks(m,refresh||(m.effects&&m.p>.70&&m.p<.77))
     pool.flush()

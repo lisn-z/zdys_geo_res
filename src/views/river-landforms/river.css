@@ -70,18 +70,18 @@
 }
 @media(max-width:970px) {
   .rv-key{display:none}
-  .lab-page.river-lab .l-brand h1{font-size:21px}
+  .river-lab .l-brand h1{font-size:21px}
   .river-lab .l-brand img{width:100px}
   .river-lab .l-stops small{display:none}
   .river-lab .l-legend,.river-lab .l-stops button {font-size:10px}
 }
 @media(max-width:720px) {
   .river-lab .rv-tag {font-size:12px;padding:5px 7px}
-  .river-lab .l-brand img,.river-lab .l-brand p,.lab-page.river-lab .l-detail-button svg{display:none}
+  .river-lab .l-brand p,.lab-page.river-lab .l-detail-button svg{display:none}
   .river-lab .l-brand>div{border:none;padding:0}
   .lab-page.river-lab .l-brand span{max-width:none}
-  .lab-page.river-lab .l-brand h1{font-size:17px;letter-spacing:.5px}
-  .river-lab .lab-story{top:68px;left:13px;width:calc(100% - 26px);max-height:44dvh;overflow:auto;pointer-events:auto}
+  .river-lab .l-brand h1{font-size:17px;letter-spacing:.5px}
+  .river-lab .lab-story{top:90px;left:13px;width:265px;max-height:44dvh;overflow:auto;pointer-events:auto}
   .river-lab .lab-story h2{font-size:17px;margin:0}
   .river-lab .lab-story p{font-size:13px;line-height:1.5;padding:6px 0 0}
   .lab-page.river-lab .l-detail-button{font-size:11px}
@@ -185,7 +185,7 @@
   left:50%;right:auto;transform:translateX(-50%);width:min(1120px,calc(100vw - 52px));
   bottom:19px;padding:14px 20px;min-height:86px;gap:24px;
 }
-.river-lab .lab-footer.directory {min-height:82px}
+.river-lab .lab-footer:where(.directory) {min-height:82px}
 .river-lab .lab-footer .l-play {border-radius:12px;background:#225984;color:white;font-size:14px;height:46px;min-width:106px}
 .river-lab .lab-footer .l-play:hover {background:#184360}
 .river-lab .l-track-copy {font-size:14px;color:#23415c;line-height:1.4;font-weight:600}
@@ -238,4 +238,10 @@
  .river-lab .directory .l-stops {display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-top:4px}
  .river-lab .lab-views {bottom:114px}
  .river-lab .lab-views button {font-size:11px}
+}
+@media (max-width:640px), (max-width:940px) and (max-height:540px) {
+ .river-lab .rv-progress {height:20px}
+ .river-lab .directory .l-stops {margin-top:0}
+ .river-lab .rv-reading {padding:10px 12px}
+ .river-lab .lab-story .l-detail-button {height:34px;margin-right:4px}
 }

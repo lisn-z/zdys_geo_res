@@ -21,12 +21,12 @@ export function createGenesis(stone: THREE.MeshStandardMaterial) {
   function update(s: State, t: number, ground: (x: number, z: number) => number) {
     const h = history(s.progress); root.visible = s.progress < .43; stage.value = h.cement; section.position.z = cutPosition(s.progress); if (!root.visible) return;
     if (Math.abs(s.progress - last) > .001) { for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, i < 241 ? ground(x, section.position.z) : -1200) } p.needsUpdate = true; sectionG.computeVertexNormals(); sectionG.computeBoundingSphere(); last = s.progress }
-    transport.update(s, ground)
+    transport.update(s, ground, t)
     lithification.update(s.progress, height(0, section.position.z, s.progress, s.conditions), section.position.z)
 
     arrows.forEach(a => { a.visible = s.progress >= .25 && s.progress < .32; a.position.y = height(a.position.x, 180, s.progress, s.conditions) - 80; })
   }
-  return { root, update, dispose() { sectionG.dispose(); sectionM.dispose(); transport.dispose(); lithification.dispose(); arrows.forEach(a => { a.line.geometry.dispose(); a.cone.geometry.dispose(); (a.line.material as THREE.Material).dispose(); (a.cone.material as THREE.Material).dispose() }) } }
+  return { root, update, moveSediment: transport.update, dispose() { sectionG.dispose(); sectionM.dispose(); transport.dispose(); lithification.dispose(); arrows.forEach(a => { a.line.geometry.dispose(); a.cone.geometry.dispose(); (a.line.material as THREE.Material).dispose(); (a.cone.material as THREE.Material).dispose() }) } }
 }
 
 export function createRiverLoad() {

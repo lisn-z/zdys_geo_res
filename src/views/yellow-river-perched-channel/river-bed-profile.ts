@@ -17,6 +17,11 @@ export function riverHeights(progress:number,scenario:LeveeScenario='raised') {
   return {bed,water:bed+.75,levee:scenario==='fixed'?1.3:1.3+5.6*p,plain:0}
 }
 
+/** Match the overflow mesh even when seeking between the chapter presets. */
+export function fixedLeveeState({ water, levee }: ReturnType<typeof riverHeights>) {
+  return water - levee > 1e-9 ? 'overflow' : water > levee - .15 ? 'near' : 'below'
+}
+
 /** The fixed levee shoulder never rises above its unchanged crest. */
 function terrainDesign(x:number,progress:number,scenario:LeveeScenario) {
   const a=Math.abs(x),h=riverHeights(progress,scenario)

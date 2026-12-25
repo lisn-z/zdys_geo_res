@@ -50,6 +50,7 @@ const TAG_STYLES: Record<string, { background: string; color: string; boxShadow:
   '第六批': { background: 'rgba(34, 211, 238, 0.95)', color: '#083344', boxShadow: '0 2px 8px rgba(34, 211, 238, 0.35)' },
   '第七批': { background: 'rgba(251, 146, 60, 0.95)', color: '#431407', boxShadow: '0 2px 8px rgba(251, 146, 60, 0.35)' },
   '第八批': { background: 'rgba(163, 230, 53, 0.95)', color: '#1a2e05', boxShadow: '0 2px 8px rgba(163, 230, 53, 0.35)' },
+  '重构': { background: 'rgba(219, 234, 254, 0.98)', color: '#173f77', boxShadow: '0 2px 8px rgba(30, 64, 175, 0.18)' },
   '第九批': { background: 'rgba(129, 140, 248, 0.95)', color: '#1e1b4b', boxShadow: '0 2px 8px rgba(129, 140, 248, 0.35)' },
   '第十批': { background: 'rgba(251, 113, 133, 0.95)', color: '#4c0519', boxShadow: '0 2px 8px rgba(251, 113, 133, 0.35)' },
 

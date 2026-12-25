@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from '@/components/common/landform-lab/Icon.vue'
@@ -9,6 +10,10 @@ import { features, landforms, uses, isUse, views, stages, story, intro, sources,
 import { differences, effective, useRecords } from './records'
 import { compareProfile } from './terrain'
 import { createLoess } from './scene'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 
 const logo='https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png'
 const host=ref<HTMLElement>(), help=ref<HTMLDialogElement>()
@@ -44,7 +49,7 @@ const message=computed(()=>damStep.value??(topic.value?features[topic.value]:int
 const playLabel=computed(()=>playing.value?'暂停':model.p>=1?'重新演示':model.p===0?'开始演示':'继续')
 const percent=computed(()=>Math.floor(model.p*100+.00001))
 const two=(v:number)=>String(v+1).padStart(2,'0')
-const narrow=ref(window.innerWidth<900),panel=ref(!narrow.value),folded=ref(false),tab=ref(0)
+const narrow=ref(window.innerWidth<900),panel=ref(true),folded=ref(false),tab=ref(0)
 const layers=[
   {key:'labels',name:'地貌标注'},{key:'effects',name:'过程动态'},{key:'human',name:'人类活动'},
 ] as const
@@ -69,7 +74,7 @@ const {list,reference,selected,save,remove}=useRecords(tell)
 const comparing=ref(false),minimized=ref(false),slope=ref(false)
 const showGuide=computed(()=>panel.value&&!folded.value)
 const showCompare=computed(()=>comparing.value&&reference.value&&!(narrow.value&&showGuide.value))
-const showStory=computed(()=>!showCompare.value&&!(narrow.value&&showGuide.value))
+const showStory=computed(()=>!showCompare.value||minimized.value)
 const current=computed(()=>effective(model))
 const profile=computed(()=>{
   if(!reference.value)return
@@ -111,12 +116,11 @@ function removeRecord(){remove();if(!list.value.length)comparing.value=false}
 let scene:ReturnType<typeof createLoess>|undefined
 let raf=0,last=0,until=1
 function fly(to:View){view.value=to;scene?.fly(to)}
-function leaveDetail(){topic.value=undefined;comparing.value=false;if(narrow.value)panel.value=false}
+function leaveDetail(){topic.value=undefined;comparing.value=false}
 function observe(to:View){
   if(damStep.value)pause()
   topic.value=undefined;tour.value=false
   introduction.value=model.p===1
-  if(narrow.value)panel.value=false
   fly(to)
 }
 function pause(){playing.value=false;cancelAnimationFrame(raf)}
@@ -201,7 +205,7 @@ function toggleLayer(k:typeof layers[number]['key']){
 }
 function reset(){
   pause();until=1;speed.value=1;tour.value=false
-  panel.value=!narrow.value;folded.value=false;tab.value=0
+  panel.value=true;folded.value=false;tab.value=0
   topic.value=undefined;comparing.value=false;slope.value=false;introduction.value=true
   Object.assign(model,initial)
   fly('wide')
@@ -228,7 +232,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <main class="lab-page loess-landform">
+  <main data-landform-panels class="lab-page loess-landform">
     <div ref="host" class="lab-scene"/>
     <div class="lab-shade"/>
     <header class="lab-header">
@@ -244,7 +248,7 @@ onBeforeUnmount(()=>{
       </div>
     </header>
 
-    <section v-if="showStory" class="lab-story">
+    <section v-if="showStory" v-mobile-story class="lab-story">
       <div v-if="damStep" class="l-eyebrow"><b>{{model.dam?'有坝':'无坝'}}</b><i/>淤地坝 · {{damStep.phase}}</div>
       <div v-else class="l-eyebrow"><b>{{topic?'观察':introduction?'总览':two(index)}}</b><i/>{{topic?features[topic].name:introduction?'塬 · 梁 · 峁':'高原演变 · '+stage.name}}</div>
       <h2>{{message.title}}</h2>
@@ -278,8 +282,8 @@ onBeforeUnmount(()=>{
 
     <div v-if="!ready" class="lab-loading" role="status">{{failed?'场景加载失败，请检查浏览器的 WebGL 支持。':'正在铺设黄土层…'}}</div>
 
-    <FloatingFeatureCard v-if="panel" v-model:collapsed="folded" class="lab-control l-guide-card" title="黄土高原导览"
-      variant="control" light :initial-top="narrow?78:92" :initial-right="narrow?16:24" :bottom-inset="narrow?180:132" :min-width="278" :min-height="240">
+    <FloatingFeatureCard mobile-slide v-if="panel" v-model:collapsed="folded" class="lab-control l-guide-card" title="黄土高原导览"
+      variant="control" light :initial-top="narrow?78:92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:narrow?16:24" :bottom-inset="mobilePanels?148:narrow?180:132" :min-width="278" :min-height="240">
       <template #title-prefix>
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
           <path d="M2 14l4-9h8l4 9M9 14l3-5M15 9h4l3 5M2 17h8l3 3h9M2 20h6M16 17h6"/>
@@ -330,9 +334,9 @@ onBeforeUnmount(()=>{
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="showCompare&&reference" v-model:collapsed="minimized" light closable
+    <FloatingFeatureCard mobile-slide v-if="showCompare&&reference" v-model:collapsed="minimized" light closable
       class="lab-compare" title="地形剖面对照" variant="data" :initial-top="114" :initial-left="26"
-      :bottom-inset="182" :min-width="272" :min-height="246" @close="comparing=false">
+      :bottom-inset="mobilePanels?148:182" :min-width="272" :min-height="246" @close="comparing=false">
       <div v-if="profile" class="l-compare-body">
         <label for="loess-record">对照条件<small>本机保留最近 4 组</small></label>
         <select id="loess-record" v-model="selected">

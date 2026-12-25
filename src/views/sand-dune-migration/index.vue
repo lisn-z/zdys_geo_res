@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import {computed,nextTick,onBeforeUnmount,onMounted,reactive,ref,watch} from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from './Icon.vue'
@@ -7,6 +8,10 @@ import type {AnnotationTarget} from './annotations'
 import {DUNE_KINDS,FORM_COPY,formFeatures,formMechanismText,FORM_WINDS,FORM_SOURCES,isFormFeature,type DuneKind,type FormFeature} from './dune-forms'
 import {DEFAULTS,FEATURES,H0,SOURCES,STAGES,SUPPLY_NAMES,WIND_NAMES,clamp,profile,stageIndex,stateAt,validConditions,type Conditions,type Feature,type Mode,type Motion,type View} from './model'
 import './sand-dune.css'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 const allSources=[...SOURCES,...FORM_SOURCES].filter((source,index,list)=>list.findIndex(item=>item.url===source.url)===index)
 const host=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>(),ready=ref(false),error=ref('')
 const kind=ref<DuneKind>('barchan'),formProgress=ref(1),formPlaying=ref(false),formWind=ref(0),formSelected=ref<FormFeature|null>(null),exploring=computed(()=>kind.value!=='barchan')
@@ -112,7 +117,6 @@ function animate(t:number){const dt=Math.min(.08,(t-(previous||t))/1000);previou
 onMounted(async()=>{
   resizePanels()
   window.addEventListener('resize',resizePanels)
-  panelOpen.value=!narrow.value
   try{const parsed:unknown=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(parsed))records.value=parsed.filter((r):r is Saved=>r&&typeof r.id==='string'&&r.id.length<80&&typeof r.name==='string'&&r.name.length<30&&validConditions(r.conditions)).slice(-4);referenceId.value=records.value[records.value.length-1]?.id||''}catch{}
   await nextTick();try{if(host.value){scene=createDuneScene(host.value,choose,()=>{autoTour.value=false;view.value='feature'},text=>{error.value=text;playing.value=false});ready.value=true;sync();scene.fly('overview')}}catch(e){console.error(e);error.value='场景未能启动，请刷新页面后重试。'}
   window.addEventListener('keydown',keys);document.addEventListener('visibilitychange',visibility);raf=requestAnimationFrame(animate)
@@ -123,15 +127,15 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <main class="dune-page" :class="{'is-roaming':roaming}" @contextmenu.prevent>
+  <main data-landform-panels class="dune-page" :class="{'is-roaming':roaming}" @contextmenu.prevent>
     <div ref="host" class="dune-scene"/><div class="dune-shade" aria-hidden="true"/>
     <header class="dune-header">
       <div class="dune-brand"><img src="https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png" alt="智地有申" draggable="false"/><div><p>风经过的地方</p><h1>沙丘的形成与演变</h1><span>{{ exploring?'六类形态 · 风向、供沙与植被':'新月形沙丘 · 风的搬运与堆积' }}</span></div></div>
       <div class="d-header-actions"><button class="d-icon d-glass" title="复位" aria-label="复位" :disabled="!ready" @click="reset"><Icon name="reset"/></button><button class="d-icon d-glass" title="教材说明" aria-label="教材说明" @click="showInfo"><Icon name="info"/></button><button class="d-panel-button d-glass" :aria-expanded="panelOpen" :aria-label="panelOpen?'收起操作':'展开操作'" @click="panelOpen=!panelOpen"><Icon name="panel"/><span>{{ panelOpen?'收起操作':'展开操作' }}</span></button></div>
     </header>
-    <section v-if="!roaming" class="dune-story"><div class="d-eyebrow"><span>{{ exploring?'形态':trace||focus?'观察':experiment?'实验':`0${step+1}` }}</span><i/>{{ exploring?'风况与形态对照':experiment?'相同沙丘 · 相对时间':'形成与演变' }}</div><h2>{{ storyTitle }}</h2><p>{{ storyBody }}</p><button v-if="!exploring&&conditions.wind>0" class="d-process-button" :aria-pressed="trace" @click="toggleTrace"><Icon name="wind" :size="16"/>{{ trace?'退出沙粒追踪':'看沙粒怎样堆积' }}<span>↗</span></button><small v-if="exploring">风线随当前来风流动 · 沙粒跃移后落下停积</small><small v-else-if="trace">{{ sand?'沙粒与轨迹放大 · 地貌暂停，搬运与停积继续':'风沙运动显示已关闭 · 沙粒和示意路径已隐藏' }}</small><small v-else-if="experiment||progress>.7">浅色虚线标示起始丘脊在地面的投影</small><small v-else>沙粒放大示意 · 暂停地貌仍可观察搬运与停积</small></section>
+    <section v-if="!roaming" v-mobile-story class="dune-story"><div class="d-eyebrow"><span>{{ exploring?'形态':trace||focus?'观察':experiment?'实验':`0${step+1}` }}</span><i/>{{ exploring?'风况与形态对照':experiment?'相同沙丘 · 相对时间':'形成与演变' }}</div><h2>{{ storyTitle }}</h2><p>{{ storyBody }}</p><button v-if="!exploring&&conditions.wind>0" class="d-process-button" :aria-pressed="trace" @click="toggleTrace"><Icon name="wind" :size="16"/>{{ trace?'退出沙粒追踪':'看沙粒怎样堆积' }}<span>↗</span></button><small v-if="exploring">风线随当前来风流动 · 沙粒跃移后落下停积</small><small v-else-if="trace">{{ sand?'沙粒与轨迹放大 · 地貌暂停，搬运与停积继续':'风沙运动显示已关闭 · 沙粒和示意路径已隐藏' }}</small><small v-else-if="experiment||progress>.7">浅色虚线标示起始丘脊在地面的投影</small><small v-else>沙粒放大示意 · 暂停地貌仍可观察搬运与停积</small></section>
     <div v-if="!ready||error" class="dune-loading"><Icon name="wind" :size="35"/><span>{{ error||'正在铺展沙海…' }}</span></div>
-    <FloatingFeatureCard v-show="panelOpen&&!roaming" v-model:collapsed="collapsed" class="dune-control" title="探索风沙地貌" variant="control" :initial-top="92" :initial-right="24" :bottom-inset="124" :min-width="280" :min-height="260">
+    <FloatingFeatureCard mobile-slide v-if="panelOpen&&!roaming" v-model:collapsed="collapsed" class="dune-control" title="探索风沙地貌" variant="control" :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:124" :min-width="280" :min-height="260">
       <template #title-prefix><Icon name="wind" :size="23" /></template>
       <template #header-meta><button v-if="narrow&&comparing" class="d-compare-link" @pointerdown.stop @click="openComparison">查看对照</button></template>
       <div class="d-control-body">
@@ -167,7 +171,7 @@ onBeforeUnmount(()=>{
         </div>
       </div>
     </FloatingFeatureCard>
-    <FloatingFeatureCard v-if="showData&&compareOpen&&reference&&experiment&&!roaming&&!section" v-model:collapsed="comparisonCollapsed" class="dune-compare" title="沙丘迁移对比" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="193" :min-width="285" :min-height="260">
+    <FloatingFeatureCard mobile-slide v-if="showData&&compareOpen&&reference&&experiment&&!roaming&&!section" v-model:collapsed="comparisonCollapsed" class="dune-compare" title="沙丘迁移对比" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="mobilePanels?148:193" :min-width="285" :min-height="260">
       <template #header-meta>
         <button v-if="narrow" class="d-compare-link" @pointerdown.stop @click="panelOpen=true;collapsed=false">修改条件</button>
         <button aria-label="关闭条件对比" class="d-data-close" @pointerdown.stop @click="compareOpen=false"><Icon name="close" :size="16"/></button>
@@ -185,7 +189,7 @@ onBeforeUnmount(()=>{
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="showData&&section&&!roaming" class="dune-section" title="沿主导风向的纵剖面" subtitle="迎风坡缓，背风坡陡" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="193" :min-width="280" :min-height="220">
+    <FloatingFeatureCard mobile-slide v-if="showData&&section&&!roaming" class="dune-section" title="沿主导风向的纵剖面" subtitle="迎风坡缓，背风坡陡" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="mobilePanels?148:193" :min-width="280" :min-height="220">
       <template #header-meta><button aria-label="关闭纵剖面" class="d-data-close" @click="toggleSection"><Icon name="close" :size="15"/></button></template>
       <div class="d-profile"><div class="d-chart-key"><span>当前剖面</span><span v-if="experiment" class="saved">初始剖面</span></div><svg class="d-chart" viewBox="0 0 330 161" role="img" aria-label="沙丘纵剖面，风从左向右，纵向放大约3.6倍"><path class="d-grid" d="M18 135H314"/><path v-if="experiment" class="d-chart-saved" :d="profileInitial"/><path class="d-chart-current" :d="profileCurrent"/><text x="18" y="18">主导风向 →</text><text x="18" y="151">迎风侧</text><text x="312" y="151" text-anchor="end">背风侧</text></svg><p>图表纵向放大约3.6倍，不能直接量取坡度；主场景按实际比例展示半座沙丘。</p></div>
     </FloatingFeatureCard>

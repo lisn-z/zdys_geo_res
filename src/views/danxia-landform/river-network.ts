@@ -20,7 +20,7 @@ function flowCoordinates(x: number, z: number) {
 // never the unrelated distances along the branch and the main channel.
 const rippleField = `
  vec2 riverRipples(float along,float across,float speed){
-  float s=along-waterClock*waterFlow*speed;
+  float s=along-waterClock*speed;
   float phase=s*.147+1.45*sin(across*.089+s*.027)+.53*sin(across*.22);
   float swell=sin(phase+.67*sin(s*.081-across*.047));
   float detail=sin(phase*1.61+across*.16+.83*sin(across*.17-s*.074));
@@ -34,17 +34,17 @@ const rippleField = `
 export function createRiverNetwork(terrain: THREE.BufferGeometry, cut: THREE.Plane) {
    const ground = terrain.getAttribute('position'), indices = terrain.getIndex()!
    const geometry = new THREE.BufferGeometry()
-   const clock = { value: 0 }, flow = { value: 1 }
+   const clock = { value: 0 }
+   let previous = 0
    const material = new THREE.MeshStandardMaterial({
       roughness: .58, transparent: true, depthWrite: false, side: THREE.FrontSide,
       clippingPlanes: [cut], polygonOffset: true, polygonOffsetFactor: -.3, polygonOffsetUnits: -1
    })
    material.onBeforeCompile = shader => {
       shader.uniforms.waterClock = clock
-      shader.uniforms.waterFlow = flow
       shader.vertexShader = 'attribute float streamDepth; attribute vec3 channel; varying float depthOfFlow; varying vec4 current;\n' + shader.vertexShader.replace(
          '#include <begin_vertex>', '#include <begin_vertex>\ndepthOfFlow=streamDepth;current=vec4(channel,position.z);')
-      shader.fragmentShader = 'uniform float waterClock,waterFlow; varying float depthOfFlow; varying vec4 current;\n' + rippleField + '\n' + shader.fragmentShader.replace(
+      shader.fragmentShader = 'uniform float waterClock; varying float depthOfFlow; varying vec4 current;\n' + rippleField + '\n' + shader.fragmentShader.replace(
          '#include <color_fragment>', `#include <color_fragment>
     if(depthOfFlow<=0.) discard;
     float farFade=smoothstep(1150.,4600.,length(vViewPosition));
@@ -102,7 +102,8 @@ export function createRiverNetwork(terrain: THREE.BufferGeometry, cut: THREE.Pla
    }
    function update(s: State, t: number) {
       mesh.visible = s.progress >= .38 && !!source.length
-      clock.value = t; flow.value = .68 + .31 * s.conditions.rain!
+      clock.value += Math.max(0, t - previous) * (.68 + .31 * s.conditions.rain!)
+      previous = t
       material.opacity = .99 * smooth(.38, .485, s.progress)
    }
    return { mesh, update, refresh, dispose() { geometry.dispose(); material.dispose() } }

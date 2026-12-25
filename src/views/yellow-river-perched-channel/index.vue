@@ -5,7 +5,7 @@ import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import LessonIcon from './LessonIcon.vue'
 import { BRAND_LOGO, FEATURES, FIXED_LEVEE_FEATURES, FIXED_LEVEE_INTRO, FIXED_LEVEE_MODEL_NOTE, FIXED_LEVEE_QUESTION, FIXED_LEVEE_STAGES, MODEL_NOTE, SOURCES, STAGES } from './lesson'
 import { createRiverScene, type ProjectedLabel, type RiverSceneController, type ViewMode } from './river-scene'
-import type { LeveeScenario } from './river-bed-profile'
+import { fixedLeveeState, riverHeights, scenarioProgress, type LeveeScenario } from './river-bed-profile'
 
 const page = ref<HTMLElement>()
 const sceneHost = ref<HTMLElement>()
@@ -66,11 +66,18 @@ const question = computed(() => scenario.value === 'fixed' ? FIXED_LEVEE_QUESTIO
   incorrectFeedback: '再看看两岸地面。地上河指河床高于两岸地面，判断时不以堤顶为参照。',
 })
 const activeFeature = computed(() => features.value.find(feature => feature.id === selected.value))
-const activeStage = computed(() => [...stages.value].reverse().find(stage => progress.value >= stage.progress - .0001) ?? stages.value[0]!)
+const activeStage = computed(() => {
+  if (scenario.value === 'fixed') {
+    const state = fixedLeveeState(riverHeights(scenarioProgress(progress.value, 'fixed'), 'fixed'))
+    if (state === 'overflow') return FIXED_LEVEE_STAGES[3]!
+    if (state === 'near') return FIXED_LEVEE_STAGES[2]!
+  }
+  return [...stages.value].reverse().find(stage => progress.value >= stage.progress - .0001) ?? stages.value[0]!
+})
 const visibleLabels = computed(() => guidesVisible.value ? projected.value.filter(label => label.visible &&
   (label.id !== 'water' || waterVisible.value) && (label.id !== 'sediment' || sedimentVisible.value))
   .map(label => ({ ...label, feature: features.value.find(feature => feature.id === label.id) })).filter(label => label.feature) : [])
-const progressPercent = computed(() => Math.round(progress.value * 100))
+const progressPercent = computed(() => Math.round(progress.value * 1000) / 10)
 const sceneDescription = computed(() => {
   const subject = scenario.value === 'fixed' ? '不加高堤防对比' : '黄河地上河'
   return view.value === 'perspective'
@@ -473,7 +480,7 @@ onBeforeUnmount(() => {
           <div class="timeline-copy"><label for="river-progress">{{ processTitle }}</label><span>{{ progressPercent
               }}%</span></div><input id="river-progress" type="range" min="0" max="1000" step="1"
             :value="Math.round(progress * 1000)" :disabled="unavailable"
-            :aria-valuetext="`${activeStage.title}，演示进度${Math.round(progress * 1000) / 10}%`"
+            :aria-valuetext="`${activeStage.title}，演示进度${progressPercent}%`"
             :style="{ '--progress': `${progressPercent}%` }" @pointerdown="stopPlayback" @input="seek" />
         </div>
         <nav class="stage-options" aria-label="选择演示阶段"><button v-for="(stage, index) in stages" :key="stage.id"

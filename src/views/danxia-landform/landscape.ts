@@ -51,6 +51,7 @@ export function createLandscape(renderer: THREE.WebGLRenderer, invalidate?: () =
     network.update(next, t)
     if (rainDirty && (next.rain && next.progress > .32 || rain.root.visible)) { rain.refresh(next, ground); rainDirty = false }
     if (key !== lastGenesisKey) { genesis.update(next, t, ground); lastGenesisKey = key }
+    else if (next.progress < .25) genesis.moveSediment(next, ground, t)
     rain.update(next, t, dt)
     failure.update(next, lastKey)
   }

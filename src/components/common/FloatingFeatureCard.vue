@@ -1,11 +1,13 @@
 <template>
   <section ref="cardRef" class="floating-feature-card"
-    :class="[`variant-${variant}`, { collapsed, resizing, 'theme-light': light, 'resize-from-right': resizeFromRight }]"
+    :class="[`variant-${variant}`, { collapsed, resizing, lowered: !!lowered, 'theme-light': light, 'resize-from-right': resizeFromRight }]"
     :style="{
       left: `${position.x}px`,
       top: `${position.y}px`,
       width: !collapsed && size.width ? `${size.width}px` : undefined,
       height: !collapsed && size.height ? `${size.height}px` : undefined,
+      maxHeight: !collapsed && lowered ? `${lowered.visible}px` : !collapsed && manualHeight ? `calc(100dvh - ${62 + bottomInset}px)` : undefined,
+      minHeight: !collapsed && (lowered || manualHeight) ? '0' : undefined,
       zIndex: cardZIndex,
     }" @pointerdown.capture="bringToFront">
     <header class="feature-card-head" :class="{ draggable }" @pointerdown.stop.prevent="startDrag">
@@ -19,9 +21,9 @@
 
       <div class="feature-card-actions">
         <slot v-if="!collapsed" name="header-meta"></slot>
-        <button type="button" class="collapse-btn" :aria-label="collapsed ? `展开${title}` : `收起${title}`"
-          :title="collapsed ? `展开${title}` : `收起${title}`" @pointerdown.stop @click.stop="toggleCollapsed">
-          {{ collapsed ? '+' : '−' }}
+        <button type="button" class="collapse-btn" :aria-label="toggleLabel" :aria-expanded="!collapsed && !lowered?.atLimit"
+          :title="toggleLabel" @pointerdown.stop @touchend="restoreAfterSlide" @click.stop="toggleCollapsed">
+          {{ collapsed || lowered?.atLimit ? '+' : '−' }}
         </button>
         <button v-if="closable" type="button" class="collapse-btn close-btn" :aria-label="`关闭${title}`"
           :title="`关闭${title}`" @pointerdown.stop @click.stop="emit('close')">
@@ -33,14 +35,18 @@
       </div>
     </header>
 
-    <div v-show="!collapsed" class="feature-card-content">
+    <div v-show="!collapsed && !lowered?.atLimit" class="feature-card-content">
       <slot></slot>
     </div>
 
-    <button v-if="resizable && !collapsed" type="button" class="feature-resize-handle" title="拖动调整卡片大小"
-      aria-label="拖动调整卡片大小" @pointerdown.stop.prevent="startResize">
-      <i></i>
-    </button>
+    <template v-if="resizable && !collapsed && !lowered?.atLimit">
+      <div class="feature-height-grip" title="上下拖动调整高度"
+        @pointerdown.stop.prevent="startResize($event, true)"></div>
+      <button v-if="!lowered" type="button" class="feature-resize-handle" title="拖动调整卡片大小"
+        aria-label="拖动调整卡片大小" @pointerdown.stop.prevent="startResize($event)">
+        <i></i>
+      </button>
+    </template>
   </section>
 </template>
 
@@ -63,6 +69,7 @@ const props = withDefaults(defineProps<{
   initialCollapsed?: boolean
   closable?: boolean
   draggable?: boolean
+  mobileSlide?: boolean
   resizable?: boolean
   minWidth?: number
   minHeight?: number
@@ -82,6 +89,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:collapsed': [value: boolean]
+  'slide-end': [visibleHeight: number | undefined]
   close: []
 }>()
 
@@ -102,11 +110,19 @@ const collapsed = computed({
   },
 })
 const resizing = ref(false)
+const manualHeight = ref(false)
+function isMobilePanel() {
+  return props.mobileSlide && window.matchMedia('(max-width: 640px), (max-width: 940px) and (max-height: 540px)').matches
+}
 const cardZIndex = ref(44)
 const position = reactive({ x: 10, y: 76 })
 const size = reactive({ width: 0, height: 0 })
+// 拉满屏宽时中心可能只越过中线 1px。连续缩放期间保持原来的把手，
+// 仅在用户移动面板或重新布局后再判断左右。
+const resizeEdge = ref<boolean>()
 const resizeFromRight = computed(() => {
   if (typeof window === 'undefined') return props.initialLeft !== undefined
+  if (resizeEdge.value !== undefined) return resizeEdge.value
   const width = size.width || cardRef.value?.offsetWidth || getVariantDefaults().width
   return position.x + width * 0.5 <= window.innerWidth * 0.5
 })
@@ -114,8 +130,20 @@ const relativePosition = reactive({
   x: 1,
   y: props.initialBottom === undefined ? 0 : 1,
 })
-let dragState: { startX: number; startY: number; x: number; y: number } | null = null
+// 手机主动下拖时仅收短可滚动的正文。保留原有尺寸，拉回时恢复，不改变折叠状态。
+const lowered = ref<{ full: number; visible: number; atLimit: boolean } | null>(null)
+const toggleLabel = computed(() => (collapsed.value || lowered.value?.atLimit ? '展开' : '收起') + props.title)
+let dragState: {
+  pointerId: number; startX: number; startY: number; x: number; y: number
+  width: number; full: number; minVisible: number
+} | null = null
 let resizeState: {
+  pointerId: number
+  mobile: boolean
+  heightOnly: boolean
+  priorHeight: number
+  y: number
+  widthLimit: number
   startX: number
   startY: number
   x: number
@@ -158,12 +186,9 @@ function getVariantDefaults() {
 function getCardSize() {
   const defaults = getVariantDefaults()
   return {
-    width: !collapsed.value && size.width
-      ? size.width
-      : cardRef.value?.offsetWidth || defaults.width,
-    height: !collapsed.value && size.height
-      ? size.height
-      : cardRef.value?.offsetHeight || defaults.height,
+    // 课件可以通过 max-width / max-height 限制手动缩放后的实际尺寸。
+    width: cardRef.value?.offsetWidth || (!collapsed.value && size.width) || defaults.width,
+    height: cardRef.value?.offsetHeight || (!collapsed.value && size.height) || defaults.height,
   }
 }
 
@@ -204,8 +229,11 @@ function getBounds(): { x: number; y: number; width: number; height: number } | 
 /** Left takes precedence over right; omitted coordinates keep their current position. */
 function moveTo(target: { left?: number; top?: number; right?: number }) {
   if (!cardRef.value || typeof window === 'undefined') return
+  resizeEdge.value = undefined
   // Page-level layout limits may cap an explicitly resized card in CSS.
-  const { width, height } = cardRef.value.getBoundingClientRect()
+  const { width, height: rendered } = cardRef.value.getBoundingClientRect()
+  const height = lowered.value?.full ?? rendered
+  lowered.value = null
   const bounds = getPositionBounds(width, height)
   const x = target.left ?? (target.right === undefined ? position.x : window.innerWidth - width - target.right)
   const y = target.top ?? position.y
@@ -242,21 +270,37 @@ function setInitialPosition() {
 }
 
 function toggleCollapsed() {
+  if (lowered.value?.atLimit) {
+    // 拖到仅剩标题时，点一次 + 也能复原，不需要先折叠再展开。
+    moveTo({top: position.y})
+    emit('slide-end', undefined)
+    return
+  }
   collapsed.value = !collapsed.value
-  nextTick(() => {
-    const currentY = position.y
-    const { width, height } = getCardSize()
-    const bounds = getPositionBounds(width, height)
+}
 
-    position.x = bounds.minX + (bounds.maxX - bounds.minX) * relativePosition.x
-    position.y = Math.max(bounds.minY, Math.min(currentY, bounds.maxY))
-    updateRelativePosition()
-  })
+// 快速滑动后浏览器可能吞掉第一次合成 click。只对停在底部的 + 处理轻触，
+// 并取消本次合成点击，避免展开后又触发下方的场景或按钮。
+function restoreAfterSlide(event: TouchEvent) {
+  if (!lowered.value?.atLimit || !event.cancelable || event.touches.length) return
+  const touch = event.changedTouches[0]
+  const button = event.currentTarget as HTMLElement
+  if (!touch || !button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) return
+  event.preventDefault()
+  toggleCollapsed()
 }
 
 function startDrag(event: PointerEvent) {
-  if (!props.draggable) return
+  if (!props.draggable || !event.isPrimary || event.button !== 0 || dragState || resizeState) return
+  if (event.target instanceof Element && event.target.closest('button, input, select, a')) return
+  const head = event.currentTarget as HTMLElement
+  const { width, height } = getCardSize()
+  const full = lowered.value?.full ?? height
+  const phone = isMobilePanel()
+  head.setPointerCapture(event.pointerId)
   dragState = {
+    pointerId: event.pointerId, width, full,
+    minVisible: phone && !collapsed.value ? Math.min(full, head.offsetHeight + 2) : full,
     startX: event.clientX,
     startY: event.clientY,
     x: position.x,
@@ -266,21 +310,27 @@ function startDrag(event: PointerEvent) {
   document.body.style.cursor = 'grabbing'
   document.body.style.userSelect = 'none'
   window.addEventListener('pointermove', moveDrag)
-  window.addEventListener('pointerup', endDrag, { once: true })
-  window.addEventListener('pointercancel', endDrag, { once: true })
+  window.addEventListener('pointerup', endDrag)
+  window.addEventListener('pointercancel', endDrag)
 }
 
 function moveDrag(event: PointerEvent) {
-  if (!dragState) return
-  Object.assign(position, clampPosition(
-    dragState.x + event.clientX - dragState.startX,
-    dragState.y + event.clientY - dragState.startY,
-  ))
+  if (!dragState || event.pointerId !== dragState.pointerId) return
+  resizeEdge.value = undefined
+  const { width, full, minVisible, x, y, startX, startY } = dragState
+  const bounds = getPositionBounds(width, minVisible)
+  position.x = Math.max(bounds.minX, Math.min(x + event.clientX - startX, bounds.maxX))
+  position.y = Math.max(bounds.minY, Math.min(y + event.clientY - startY, bounds.maxY))
+  const visible = window.innerHeight - props.bottomInset - position.y
+  lowered.value = minVisible < full && visible < full - .5
+    ? { full, visible: Math.max(minVisible, visible), atLimit: visible <= minVisible + .5 } : null
 }
 
-function endDrag() {
+function endDrag(event?: PointerEvent) {
+  if (!dragState || (event && event.pointerId !== dragState.pointerId)) return
   dragState = null
   updateRelativePosition()
+  if (props.mobileSlide) emit('slide-end', lowered.value?.visible)
   document.body.classList.remove('geo-panel-resizing')
   document.body.style.cursor = ''
   document.body.style.userSelect = ''
@@ -289,12 +339,26 @@ function endDrag() {
   window.removeEventListener('pointercancel', endDrag)
 }
 
-function startResize(event: PointerEvent) {
+function startResize(event: PointerEvent, heightOnly = false) {
+  if (!event.isPrimary || event.button !== 0 || dragState || resizeState) return
   const rect = cardRef.value?.getBoundingClientRect()
-  if (!rect) return
-  size.width = rect.width
-  size.height = rect.height
+  if (!rect || !cardRef.value) return
+  const limit = getComputedStyle(cardRef.value).maxWidth
+  const handle = event.currentTarget as HTMLElement
+  handle.setPointerCapture(event.pointerId)
+  resizeEdge.value = resizeFromRight.value
+  // 先锁住实测尺寸，避免拉宽时正文重排或课件解除初始高度限制导致纵向跳变。
+  const priorHeight = size.height
+  if (!heightOnly) size.width = rect.width
+  // 下拖过的面板仍保留展开高度，轻触蓝条不应覆盖它。
+  if (!lowered.value) size.height = rect.height
   resizeState = {
+    pointerId: event.pointerId,
+    mobile: isMobilePanel() || heightOnly,
+    heightOnly,
+    priorHeight,
+    y: position.y,
+    widthLimit: limit.endsWith('px') ? Number.parseFloat(limit) : Infinity,
     startX: event.clientX,
     startY: event.clientY,
     x: position.x,
@@ -304,35 +368,45 @@ function startResize(event: PointerEvent) {
   }
   resizing.value = true
   document.body.classList.add('geo-panel-resizing')
-  document.body.style.cursor = resizeState.fromRight ? 'nwse-resize' : 'nesw-resize'
+  document.body.style.cursor = heightOnly ? 'ns-resize' : resizeState.fromRight ? 'nwse-resize' : 'nesw-resize'
   document.body.style.userSelect = 'none'
   window.addEventListener('pointermove', moveResize)
-  window.addEventListener('pointerup', endResize, { once: true })
-  window.addEventListener('pointercancel', endResize, { once: true })
+  window.addEventListener('pointerup', endResize)
+  window.addEventListener('pointercancel', endResize)
 }
 
 function moveResize(event: PointerEvent) {
-  if (!resizeState) return
+  if (!resizeState || resizeState.pointerId !== event.pointerId) return
   const minimum = getMinimumSize()
-  const maxHeight = Math.max(minimum.height, window.innerHeight - position.y - props.bottomInset)
-  const requestedHeight = resizeState.height + event.clientY - resizeState.startY
-  size.height = Math.max(minimum.height, Math.min(requestedHeight, maxHeight))
-
-  if (resizeState.fromRight) {
-    const maxWidth = Math.max(minimum.width, window.innerWidth - resizeState.x - 10)
-    const requestedWidth = resizeState.width + event.clientX - resizeState.startX
-    size.width = Math.max(minimum.width, Math.min(requestedWidth, maxWidth))
-    position.x = resizeState.x
-  } else {
-    const rightEdge = resizeState.x + resizeState.width
-    const maxWidth = Math.max(minimum.width, rightEdge - 10)
-    const requestedWidth = resizeState.width + resizeState.startX - event.clientX
-    size.width = Math.max(minimum.width, Math.min(requestedWidth, maxWidth))
-    position.x = rightEdge - size.width
+  const { mobile, fromRight, width, height, x, y, startX, startY, widthLimit, heightOnly } = resizeState
+  const dx = (event.clientX - startX) * (fromRight ? 1 : -1)
+  const dy = event.clientY - startY
+  if (lowered.value) {
+    if (!dy) return
+    // 从当前可见高度开始调整，解除下拖时的高度上限。
+    lowered.value = null
+    emit('slide-end', undefined)
   }
+  // 手机 max-height 只决定初始占屏比例。触及宽度边界后仍独立处理纵向位移。
+  if (dy || manualHeight.value || !mobile) {
+    manualHeight.value = mobile
+    const minHeight = mobile ? Math.min(height, minimum.height, 112) : minimum.height
+    // 首次打开时面板下沿已经贴着时间轴。允许向下拉高时将上沿相应上移。
+    const bottom = window.innerHeight - props.bottomInset
+    const maxHeight = Math.max(minHeight, bottom - (mobile ? 62 : y))
+    size.height = Math.max(minHeight, Math.min(height + dy, maxHeight))
+    if (mobile) position.y = Math.max(62, Math.min(y, bottom - size.height))
+  }
+  if (heightOnly) return
+  const minWidth = mobile ? Math.min(minimum.width, width) : minimum.width
+  const available = fromRight ? window.innerWidth - x - 10 : x + width - 10
+  size.width = Math.max(minWidth, Math.min(width + dx, available, widthLimit))
+  position.x = fromRight ? x : x + width - size.width
 }
 
-function endResize() {
+function endResize(event?: PointerEvent) {
+  if (!resizeState || (event && event.pointerId !== resizeState.pointerId)) return
+  if (resizeState.mobile && !manualHeight.value) size.height = resizeState.priorHeight
   resizeState = null
   resizing.value = false
   updateRelativePosition()
@@ -344,7 +418,9 @@ function endResize() {
   window.removeEventListener('pointercancel', endResize)
 }
 
+let portrait = false
 onMounted(() => {
+  portrait = window.innerHeight >= window.innerWidth
   nextTick(() => {
     setInitialPosition()
     bringToFront()
@@ -353,12 +429,23 @@ onMounted(() => {
 })
 
 function handleViewportResize() {
+  if (dragState) endDrag()
+  if (resizeState) endResize()
+  resizeEdge.value = undefined
+  const nextPortrait = window.innerHeight >= window.innerWidth
+  if (manualHeight.value && (portrait !== nextPortrait || !isMobilePanel())) {
+    manualHeight.value = false
+    size.height = 0
+  }
+  portrait = nextPortrait
+  lowered.value = null
   nextTick(applyRelativePosition)
 }
 
-watch(() => props.bottomInset, () => nextTick(applyRelativePosition))
+watch(() => props.bottomInset, handleViewportResize)
 
 watch(collapsed, (isCollapsed, wasCollapsed) => {
+  lowered.value = null
   nextTick(() => {
     const currentY = position.y
     const { width, height } = getCardSize()
@@ -371,6 +458,8 @@ watch(collapsed, (isCollapsed, wasCollapsed) => {
 })
 
 onUnmounted(() => {
+  if (dragState) endDrag()
+  if (resizeState) endResize()
   window.removeEventListener('resize', handleViewportResize)
   window.removeEventListener('pointermove', moveDrag)
   window.removeEventListener('pointerup', endDrag)
@@ -542,6 +631,7 @@ header button:where(.collapse-btn) {
 
 .feature-resize-handle {
   position: absolute;
+  touch-action: none;
   left: 7px;
   bottom: 7px;
   z-index: 20;
@@ -586,6 +676,33 @@ header button:where(.collapse-btn) {
 .feature-resize-handle:hover {
   border-color: var(--feature-title);
   filter: drop-shadow(0 0 7px color-mix(in srgb, var(--feature-title) 45%, transparent));
+}
+
+/* 底边独占一行，颜色与各课主题解耦，触摸和鼠标都可直接调整高度。 */
+.floating-feature-card > .feature-height-grip {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  flex: none;
+  touch-action: none;
+  cursor: ns-resize;
+  user-select: none;
+}
+.feature-height-grip::before {
+  content: '';
+  width: 46px;
+  height: 4px;
+  border-radius: 4px;
+  background: #368ace;
+}
+.feature-height-grip:is(:hover, :active)::before { background: #1475bf }
+
+@media (max-width: 640px), (max-width: 940px) and (max-height: 540px) {
+  .feature-height-grip + .feature-resize-handle::after {
+    content: '';
+    position: absolute;
+    inset: -8px -12px -10px;
+  }
 }
 
 .floating-feature-card.resize-from-right .feature-resize-handle {

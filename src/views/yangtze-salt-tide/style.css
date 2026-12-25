@@ -1,0 +1,18 @@
+.ys-lab .ws-story .ys-cut{display:block;width:100%;font:12px system-ui;fill:#173f60;margin:10px 0 3px}
+.ys-lab .ws-story .ys-stock{height:6px;background:#d2e5ed;border-radius:6px;overflow:hidden;margin-top:9px}
+.ys-lab .ys-stock i{display:block;height:100%;background:#158b98}
+.ys-lab .ws-story .warn{color:#9a430b}
+.ys-lab .ws-story .ws-key{font-size:12px}
+.ys-lab .ws-mark span.active{background:#124768;border-color:#ffda65;color:#fff3c8}
+.ys-lab .ws-body .ws-grid button{padding:7px 5px}
+@media(max-width:720px){
+  .ys-lab .ws-views button svg{display:none}
+  .ys-lab .ws-views button{font-size:11px;white-space:nowrap;padding:5px}
+  .ys-lab .ws-story .ys-cut{max-height:70px}
+  .ys-lab .ws-brand h1{letter-spacing:0}
+}
+.ys-lab .ws-views .brief{display:none}
+@media(max-width:640px) and (max-height:479px),(max-width:360px){
+  .ys-lab .ws-views button span:first-of-type{display:none}
+  .ys-lab .ws-views button .brief{display:inline}
+}

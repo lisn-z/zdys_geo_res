@@ -1,0 +1,206 @@
+main.front-lab{
+  --ink:#163b54;--sub:#486980;--blue:#14619c;--pale:#e5f1fb;--line:#c3dcea;
+  --paper:linear-gradient(135deg,#fffefdfe,#f3f9fff7);--shadow:0 6px 26px #072c4930,0 2px 5px #0e3a5812;
+  --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#9accdf;color:var(--ink);
+  font:14px/1.56 "Microsoft YaHei","PingFang SC",sans-serif;touch-action:none
+}
+.front-lab *{box-sizing:border-box}
+.front-lab :is(h1,h2,h3,p,small){margin:0;padding:0;color:inherit}
+.front-lab button{font:inherit;font-size:13px;line-height:1.35;color:inherit;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.front-lab svg{display:block;flex:none}
+.front-lab button:focus-visible,.front-lab input:focus-visible{outline:3px solid #ea9934;outline-offset:-2px}
+.front-lab .fr-canvas,.front-lab .fr-shade,.front-lab .fr-pins{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.front-lab .fr-shade,.front-lab .fr-pins{pointer-events:none}
+.front-lab .fr-shade{background:linear-gradient(#082b545c,transparent 17%,transparent 82%,#072e4d2e),radial-gradient(ellipse 43% 17% at 6% 0,#12395e68,transparent)}
+.front-lab .fr-brand{position:absolute;display:flex;color:white;text-shadow:0 2px 7px #1c3f5b8c;pointer-events:none}
+.front-lab .fr-brand>div{border-left:1px solid #ffffff8a;padding:3px 0 3px 22px}
+.front-lab .fr-brand h1{font:700 clamp(21px,1.9vw,31px)/1.42 var(--serif);letter-spacing:.075em}
+.front-lab .fr-brand small{font-size:11px;letter-spacing:.23em;font-weight:600}
+.front-lab .fr-card,.front-lab .fr-tools button{background:var(--paper);border:1px solid white;box-shadow:var(--shadow);border-radius:16px}
+.front-lab .fr-card,.front-lab .fr-tools{position:absolute}
+.front-lab .fr-tools{display:flex;right:24px;top:23px;gap:9px}
+.front-lab .fr-tools button{height:42px;min-width:42px;border-radius:11px;color:#164a74}
+.front-lab .fr-tools button:last-child{padding-inline:14px}
+.front-lab .fr-tools button:hover{background:#d9efff}
+.front-lab .fr-pins :is(span,button){position:absolute;padding:4px 10px;font-size:12px;line-height:1.45;white-space:nowrap;font-weight:600;letter-spacing:.045em;transform:translate(-50%,calc(-100% - 19px));border-radius:7px;color:white;background:#092b3edb;border:1px solid #e6f7ff99;box-shadow:0 3px 9px #0d2c3d4a;--node:#ffde92}
+.front-lab .fr-pins .cold{background:#08558fe8;--node:#83deff}
+.front-lab .fr-pins .warm{background:#9f4122eb;--node:#ffb36b}
+.front-lab .fr-pins button.station{pointer-events:auto;touch-action:manipulation;gap:4px;color:white;background:#103d55ed;--node:#9beafe}
+.front-lab .fr-pins button.station:is(.current,:hover,:focus-visible){background:#fff6dafa;color:#593a08;border-color:#f9ca58;--node:#ffde92}
+.front-lab .fr-dial{width:17px;height:17px;color:var(--blue)}
+.front-lab .fr-pins button.station .fr-dial{color:#adf1ff;width:16px;height:16px}
+.front-lab .fr-pins button.station:is(.current,:hover,:focus-visible) .fr-dial{color:#9b4011}
+.front-lab .fr-pins :is(span,button):before,.front-lab .fr-pins :is(span,button):after{content:'';position:absolute;left:50%;transform:translateX(-50%);background:var(--node);top:100%;height:18px;width:1px}
+.front-lab .fr-pins :is(span,button):after{height:6px;width:6px;border-radius:50%;border:1px solid #16334d;top:calc(100% + 15px)}
+.front-lab .fr-story{top:132px;left:29px;width:clamp(264px,21vw,340px);padding:16px 18px;max-height:calc(100dvh - 324px);overflow:auto;scrollbar-width:thin;touch-action:pan-y}
+.front-lab .fr-kicker,.front-lab .fr-wind,.front-lab .fr-wind span{display:flex;align-items:center;gap:7px;color:var(--sub);font-size:12px}
+.front-lab .fr-kicker i{width:24px;height:1px;background:#98bcd6}
+.front-lab .fr-kicker b{font:700 18px/1.4 var(--serif);color:var(--blue)}
+.front-lab .fr-story h2,.front-lab .fr-help h2{font:700 20px/1.6 var(--serif);margin:5px 0 8px}
+.front-lab .fr-story p{font-size:14px;line-height:1.85;padding-top:9px;border-top:1px solid var(--line)}
+.front-lab .fr-readings{margin-top:13px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.front-lab .fr-readings>div{background:#fff1e6;color:#ae4d21;padding:6px 1px;border-radius:8px;text-align:center;font-size:11px}
+.front-lab .fr-readings>div:nth-child(2){color:#305ba0;background:#e6effe}
+.front-lab .fr-readings>div:last-child{color:#016e7d;background:#e0f4f5}
+.front-lab .fr-readings small{font-size:11px}
+.front-lab .fr-readings strong{display:block;font:700 19px/1.38 Georgia,serif}
+.front-lab .fr-chart{width:100%;height:62px;margin-block:10px 6px}
+.front-lab .fr-wind{justify-content:space-between;gap:2px}
+.front-lab .fr-wind small{font-size:10px}
+.front-lab .fr-guide.floating-feature-card{
+  --feature-bg:var(--paper);--feature-head-bg:transparent;--feature-title:var(--ink);--feature-text:var(--ink);
+  --feature-muted:var(--sub);--feature-button-border:#c2dfee;--feature-button-bg:var(--pale);
+  --feature-divider:var(--line);--feature-border:#fff;
+  background:var(--paper);box-shadow:var(--shadow);border:1px solid white;border-radius:17px;color:var(--ink);
+  max-width:calc(100vw - 20px);max-height:calc(100dvh - 236px)
+}
+.front-lab .fr-guide:not(.collapsed){width:clamp(298px,21.8vw,355px);height:auto}
+.front-lab .fr-guide .feature-card-head{min-height:51px;padding:10px 16px 6px;background:transparent;border:0}
+.front-lab .fr-guide .feature-card-title-line{display:flex;align-items:center;gap:10px;color:var(--blue)}
+.front-lab .fr-guide .feature-card-title-label{color:var(--ink);font:700 18px/1.55 var(--serif);letter-spacing:.06em}
+.front-lab .fr-guide .collapse-btn,.front-lab .fr-help button{background:#e5f1fc;color:var(--blue);width:31px;height:31px;border-radius:9px;font-size:17px}
+.front-lab .fr-guide .feature-card-content{overflow:auto;min-height:0;padding:6px 16px 6px;scrollbar-width:thin;scrollbar-color:#a4c7df transparent;touch-action:pan-y;overscroll-behavior:contain}
+.front-lab .fr-guide .feature-resize-handle{height:19px;width:19px;bottom:3px;background:transparent;box-shadow:none;border:none}
+.front-lab :is(.fr-models,.fr-stations,.fr-hemisphere,.fr-tabs){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.front-lab :is(.fr-models,.fr-stations,.fr-hemisphere,.fr-task) button{min-height:34px;background:var(--pale);border-radius:8px}
+.front-lab .fr-models button{justify-content:flex-start;padding-left:13px;gap:9px}
+.front-lab .fr-models b{font-size:17px;font-family:Arial,sans-serif;color:#177bba;text-align:center;width:17px}
+.front-lab .fr-models .warm b,.front-lab .fr-models .cyclone b,.front-lab .fr-models .frontal b{color:#d55d36}
+.front-lab .fr-models .stationary b{color:#8475b9}
+.front-lab :is(.fr-models,.fr-stations,.fr-hemisphere,.fr-task,.fr-camera) button[aria-pressed=true]{background:#cde9fe;border-color:#8ec8fa;color:#064d85;font-weight:700}
+.front-lab .fr-models button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 2px 6px #1164a62f}
+.front-lab .fr-models button[aria-pressed=true] b{color:white}
+.front-lab .fr-tabs{margin:14px 0 12px;border-radius:10px;padding:4px;background:#e2eff9}
+.front-lab .fr-tabs button{min-height:31px}
+.front-lab .fr-tabs button[aria-pressed=true]{background:white;color:var(--blue);font-weight:700;box-shadow:0 2px 5px #23557c15}
+.front-lab h3,.front-lab .fr-params span{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:11px 0 5px;gap:5px}
+.front-lab h3 small{font-size:11px;font-weight:400;color:var(--sub)}
+.front-lab .fr-stations{grid-template-columns:repeat(3,1fr)}
+.front-lab .fr-params b{font-variant-numeric:tabular-nums;color:var(--blue);font-size:12px}
+.front-lab .fr-params label{display:block}
+.front-lab input[type=range]{display:block;appearance:none;width:100%;margin:0;cursor:pointer;height:22px;touch-action:none;background:linear-gradient(to right,var(--blue) var(--pc),#cde1ef var(--pc)) center/100% 5px no-repeat}
+.front-lab input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;border:3px solid #fff;background:var(--blue);box-shadow:0 1px 6px #143b6159}
+.front-lab input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;border:3px solid white;background:var(--blue)}
+.front-lab .fr-tip,.front-lab .fr-answer{font-size:12px;line-height:1.75;color:var(--sub);margin:9px 0 13px}
+.front-lab .fr-features{font-size:13px;line-height:1.72}
+.front-lab .fr-features button{width:100%;white-space:normal;text-align:left;justify-content:space-between;font-size:inherit;line-height:1.65;margin:8px 0;padding:7px 9px;color:#17496a;background:var(--pale)}
+.front-lab .fr-features b{color:var(--blue);padding-right:.55em}
+.front-lab .fr-features button[aria-expanded=true] svg{transform:rotate(180deg)}
+.front-lab .fr-features dl{margin:8px 0 13px}
+.front-lab .fr-features dt{color:var(--blue);font-weight:700;margin-top:8px}
+.front-lab .fr-features dd{margin:1px 0 0}
+.front-lab .fr-task button{width:100%;text-align:left;white-space:normal;justify-content:start;margin-bottom:6px;padding:8px}
+.front-lab .fr-answer{background:#e2f2fa;padding:10px;border-radius:8px}
+.front-lab .fr-answer b{display:block;color:var(--blue)}
+.front-lab .fr-layers{display:grid;grid-template-columns:repeat(3,auto);row-gap:6px;padding:12px 0 2px;border-top:1px solid var(--line)}
+.front-lab .fr-layers button{justify-content:flex-start;font-size:12px;min-height:24px}
+.front-lab .fr-layers i{border-radius:20px;width:28px;height:16px;background:#b9cfde;position:relative}
+.front-lab .fr-layers :is([aria-checked=true],.fr-thunder[aria-pressed=true]) i{background:var(--blue)}
+.front-lab .fr-layers i:after{content:'';position:absolute;left:2px;top:2px;background:#fff;width:12px;height:12px;border-radius:50%}
+.front-lab .fr-layers :is([aria-checked=true],.fr-thunder[aria-pressed=true]) i:after{left:14px}
+.front-lab .fr-camera{display:flex;gap:2px;bottom:133px;left:27px;padding:5px;border-radius:12px}
+.front-lab .fr-camera button{padding:7px 9px;font-size:12px}
+.front-lab .fr-bottom{bottom:32px;left:50%;transform:translateX(-50%);width:min(1050px,95vw);display:flex;align-items:center;gap:22px;padding:11px 19px}
+.front-lab .fr-play,.front-lab .fr-speed{height:44px;min-width:96px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600}
+.front-lab .fr-speed{min-width:44px;background:var(--pale);color:var(--ink)}
+.front-lab .fr-timeline{flex:1;min-width:0}
+.front-lab .fr-timeline>div{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.front-lab .fr-timeline b{color:var(--blue);font-variant-numeric:tabular-nums}
+.front-lab .fr-timeline small{color:var(--sub)}
+.front-lab .fr-stops button{color:var(--sub);font-size:12px;min-height:20px}
+@media(min-width:855px){
+  .front-lab .fr-stops{position:relative;height:20px;margin-inline:7px}
+  .front-lab .fr-stops button{position:absolute;left:var(--at);transform:translateX(-50%);white-space:nowrap}
+  .front-lab .fr-stops button:first-child{transform:none}
+  .front-lab .fr-stops button:last-child{transform:translateX(-100%)}
+}
+.front-lab .fr-stops button[aria-current=step]{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.front-lab button:hover:not([aria-pressed=true],.fr-play){color:#095889;background-color:#d7ecfb}
+.front-lab .fr-help{position:fixed;margin:auto;color:var(--ink);padding:26px;border:1px solid white;border-radius:19px;max-width:min(520px,92vw);max-height:84dvh;background:var(--paper);touch-action:pan-y}
+.front-lab .fr-help::backdrop{background:#0c293f70}
+.front-lab .fr-help button{float:right}
+.front-lab .fr-help h3{font-size:15px;color:var(--blue)}
+.front-lab .fr-help p{line-height:1.8}
+.front-lab .fr-error{position:absolute;top:44%;left:30%;color:#91230d;background:#fff;padding:20px}
+.app-container main.front-lab ~ button.back-home-btn{width:30px;height:30px;top:67px;bottom:auto;right:12px}
+
+
+@media(max-width:1160px){
+  .front-lab .fr-story{width:234px;left:15px;top:108px;padding:13px}
+  .front-lab .fr-guide:not(.collapsed){width:266px}
+  .front-lab .fr-guide .feature-card-content{padding-inline:11px}
+  .front-lab .fr-brand>div{padding-left:11px}
+  .front-lab .fr-story h2{font-size:17px}
+  .front-lab .fr-story p{font-size:13px}
+  .front-lab .fr-models button{padding-left:7px;gap:5px;font-size:12px}
+  .front-lab .fr-wind small{font-size:9px}
+}
+@media(max-height:800px){
+  .front-lab .fr-story{top:106px;max-height:calc(100dvh - 295px)}
+  .front-lab .fr-models button,.front-lab .fr-stations button,.front-lab .fr-hemisphere button{min-height:30px}
+  .front-lab .fr-guide .feature-card-head{min-height:39px;padding-block:5px}
+  .front-lab h3,.front-lab .fr-params span{margin:5px 0 3px}
+  .front-lab .fr-tabs{margin:8px 0}
+  .front-lab .fr-tip{margin:5px 0 7px}
+  .front-lab .fr-layers{padding-top:6px;row-gap:2px}
+}
+@media(max-width:854px),(max-width:940px) and (max-height:540px){
+  .front-lab .fr-brand>div{padding-left:7px}
+  .front-lab .fr-brand h1{font-size:clamp(13px,3.6vw,18px);letter-spacing:.03em}
+  .front-lab .fr-brand small,.front-lab .fr-tools span,.front-lab .fr-timeline small{display:none}
+  .front-lab .fr-tools{right:8px;top:15px;gap:4px}
+  .front-lab .fr-tools button,.front-lab .fr-tools button:last-child{padding:0;min-width:32px;height:32px;border-radius:9px}
+  .front-lab .fr-tools svg{width:17px}
+  .front-lab .fr-story{top:74px;left:10px;width:min(460px,100vw - 20px);padding:9px 13px;max-height:min(23dvh,185px);border-radius:12px}
+  .front-lab .fr-kicker,.front-lab .fr-story h2{display:inline-flex;align-items:center;font-size:11px;gap:5px}
+  .front-lab .fr-kicker i{width:10px}
+  .front-lab .fr-kicker b,.front-lab .fr-story h2{font-size:14px}
+  .front-lab .fr-story h2{margin:0 0 4px}
+  .front-lab .fr-features{font-size:12px}
+  .front-lab .fr-features button{margin:3px 0 5px;padding:4px 6px;line-height:1.5}
+  .front-lab .fr-story p{font-size:12px;line-height:1.58;padding-top:4px}
+  .front-lab .fr-readings{margin-top:6px}
+  .front-lab .fr-readings>div{padding:2px}
+  .front-lab .fr-readings strong{display:inline-block;font-size:15px;margin-left:4px}
+  .front-lab .fr-chart{height:36px;margin-block:4px}
+  .front-lab .fr-wind{font-size:11px}
+  .front-lab .fr-pins :is(span,button){font-size:10px;padding:2px 5px}
+  .front-lab .fr-guide:not(.collapsed){min-height:0;width:min(342px,100vw - 20px);max-height:min(28dvh,78dvh - 248px)}
+  .front-lab .fr-guide .feature-card-head{min-height:34px;padding:4px 10px}
+  .front-lab .fr-guide .feature-card-title-label{font-size:15px}
+  .front-lab .fr-guide .feature-card-content{padding:4px 11px}
+  .front-lab .fr-guide .collapse-btn{width:27px;height:27px}
+  .front-lab .fr-models button{min-height:28px}
+  .front-lab .fr-camera{bottom:104px;left:9px;padding:3px}
+  .front-lab .fr-camera button{padding:6px 5px;gap:4px;font-size:11px}
+  .front-lab .fr-bottom{bottom:33px;padding:5px 7px;gap:7px;border-radius:11px}
+  .front-lab .fr-play,.front-lab .fr-speed{min-width:30px;width:32px;font-size:11px;height:35px}
+  .front-lab .fr-play svg{display:none}
+  .front-lab .fr-timeline>div{font-size:11px}
+  .front-lab .fr-stops button{font-size:clamp(8px,2.48vw,11px)}
+  .app-container main.front-lab ~ button.back-home-btn{top:auto;bottom:105px}
+}
+@media(min-width:541px) and (max-width:854px) and (min-height:541px){
+  .front-lab .fr-story{top:92px}
+}
+@media(max-width:940px) and (max-height:540px){
+  main.front-lab>header.fr-brand:has(> .lesson-brand-logo){height:44px;top:6px;left:11px}
+  .front-lab .fr-brand img.lesson-brand-logo{width:72px;height:42px}
+  .front-lab .fr-story{top:62px;width:26vw;max-height:calc(100dvh - 212px);padding:6px 9px}
+  .front-lab .fr-story h2{display:block;font-size:13px;margin:0}
+  .front-lab .fr-guide:not(.collapsed){width:min(35vw,243px);max-height:calc(100dvh - 168px)}
+  .front-lab .fr-models button{padding-left:4px;gap:2px;font-size:11px}
+  .front-lab .fr-guide .feature-card-content{padding-inline:6px}
+  .front-lab .fr-tabs button{font-size:11px}
+  .front-lab .fr-layers button{font-size:10px;gap:3px}
+  .front-lab .fr-camera button svg{display:none}
+  .app-container main.front-lab ~ button.back-home-btn{right:auto;left:284px}
+}
+
+.front-lab .fr-camera button.fr-clear{margin-left:3px;background:#e5f1fa;color:#105783}
+.front-lab .fr-camera button.fr-clear[aria-pressed=true]{background:#116394;color:white}
+@media(max-width:385px){.front-lab .fr-camera button svg{display:none}}
+@media(max-width:540px) and (max-height:664px){
+  .front-lab .fr-story{top:56px;max-height:17dvh;padding:6px 10px}
+}

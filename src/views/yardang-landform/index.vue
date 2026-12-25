@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Icon from './Icon.vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
@@ -8,6 +9,10 @@ import { DEFAULTS, DIRECTIONS, LAYERS, PROCESSES, QUESTIONS, SAND, SOURCES, WIND
 import {FORMATION_STAGES,formationTimeline} from './timeline'
 import type { Conditions, SavedCondition, View, YardangScene, MoveDirection, Process, ProcessPhase } from './types'
 import './yardang.css'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 
 const host = ref<HTMLElement>(), dialog = ref<HTMLDialogElement>()
 const ready = ref(false), error = ref(''), panelOpen = ref(true), playing = ref(false), walking = ref(false)
@@ -77,7 +82,6 @@ async function inspectProcess(process: Process) {
   exitWalk(); if (!processFocus.value) sectionBeforeInspect = sectionVisible.value
   thermalStep.value = 0
   sectionVisible.value = false; processFocus.value = process; processPhase.value = 'preparing'; processMessage.value = ''; initialPreview.value = false; progress.value = process==='runoff'?.75:process==='wind'?.78:process==='weathering'?.83:.90; playing.value = true
-  if (window.innerWidth < 880) panelOpen.value = false
   if (process === 'wind') windVisible.value = true
   await nextTick(); if (processFocus.value !== process || walking.value) return
   scene?.inspect(process)
@@ -172,7 +176,6 @@ function animate(time: number) {
 onMounted(() => {
   resizePanels()
   window.addEventListener('resize', resizePanels)
-  panelOpen.value = !narrow.value
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(STORE) || '[]')
     if (Array.isArray(raw)) records.value = raw.map(r => r && typeof r === 'object' && r.conditions ? { ...r, conditions: { runoff: 0, weathering: 0, collapse: 0, ...r.conditions } } : r).filter((r): r is SavedCondition => r && typeof r.id === 'string' && typeof r.name === 'string' && validConditions(r.conditions)).slice(-4)
@@ -187,7 +190,7 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <main class="yardang-page" :class="{ 'is-walking': walking }" @contextmenu.prevent>
+  <main data-landform-panels class="yardang-page" :class="{ 'is-walking': walking }" @contextmenu.prevent>
     <div ref="host" class="yardang-scene" />
     <div class="yardang-vignette" aria-hidden="true" />
     <header class="yardang-header">
@@ -202,7 +205,7 @@ onBeforeUnmount(()=>{
       </div>
     </header>
 
-    <div class="yardang-stage" aria-live="polite">
+    <div v-mobile-story class="yardang-stage" aria-live="polite">
       <div class="y-stage-heading"><span>{{ stage.number }}</span><div><small>{{ observationLabel }}</small><h2>{{ stage.title }}</h2><p v-if="processFocus==='weathering'" class="y-wind-reading">{{ weatherStage[0] }} · 裂隙与位移放大示意</p><p v-else class="y-wind-reading"><Icon name="wind" :size="16" />{{ !processFocus && progress < .50 ? '一种河湖相沉积地层的形成路径' : conditions.wind === 0 ? '无风' : `${flow.label} · 吹${flow.flow}` }}</p></div></div>
       <div v-if="!walking" class="y-stage-note y-glass">
         <strong v-if="focusedProcess">{{ focusedProcess.label }}<span>{{ phaseLabel }}</span></strong>
@@ -212,7 +215,7 @@ onBeforeUnmount(()=>{
     </div>
     <div v-if="!ready" class="yardang-loading" role="status"><Icon name="wind" :size="32" /><p>{{ error || '正在进入雅丹荒漠…' }}</p></div>
 
-    <FloatingFeatureCard v-show="panelOpen" v-model:collapsed="controlCollapsed" id="yardang-controls" class="yardang-floating-control" :title="narrow&&comparing?'雅丹形成条件':'哪些作用塑造雅丹？'" variant="control" :initial-top="92" :initial-right="24" :bottom-inset="124" :min-width="280" :min-height="220">
+    <FloatingFeatureCard mobile-slide v-if="panelOpen" v-model:collapsed="controlCollapsed" id="yardang-controls" class="yardang-floating-control" :title="narrow&&comparing?'雅丹形成条件':'哪些作用塑造雅丹？'" variant="control" :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:124" :min-width="280" :min-height="220">
       <template #title-prefix><Icon name="wind" :size="23" /></template>
       <template #header-meta><button v-if="narrow&&comparing" class="y-compare-link" @pointerdown.stop @click="openComparison">查看对照</button></template>
       <div class="yardang-controls" aria-label="实验条件">
@@ -234,7 +237,7 @@ onBeforeUnmount(()=>{
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="showData&&sectionVisible" v-model:collapsed="comparisonCollapsed" class="yardang-floating-section" title="地表横剖面" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="193" :min-width="285" :min-height="260">
+    <FloatingFeatureCard mobile-slide v-if="showData&&sectionVisible" v-model:collapsed="comparisonCollapsed" class="yardang-floating-section" title="地表横剖面" variant="data" :initial-left="26" :initial-top="126" :bottom-inset="mobilePanels?148:193" :min-width="285" :min-height="260">
       <template #header-meta>
         <button v-if="narrow&&reference" class="y-compare-link" @pointerdown.stop @click="panelOpen=true;controlCollapsed=false">修改条件</button>
         <button aria-label="关闭横剖面" class="y-data-close" @pointerdown.stop @click="sectionVisible=false"><Icon name="close" :size="16"/></button>

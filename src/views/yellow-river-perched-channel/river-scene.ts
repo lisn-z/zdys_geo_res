@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createRiverModel } from './river-model'
 import { createCameraTransition } from './camera-transition'
-import { riverHeights, scenarioProgress, type LeveeScenario } from './river-bed-profile'
+import { fixedLeveeState, riverHeights, scenarioProgress, type LeveeScenario } from './river-bed-profile'
 import { createSedimentParticles } from './sediment-particles'
 import { createDepositionBed, depositionSurfaceHeight } from './deposition-bed'
 
@@ -135,7 +135,7 @@ export function createRiverScene(host: HTMLElement, callbacks: {
     lineGeo.computeBoundingSphere()
     captionAnchor.set(17.1, Math.max(1.3, (lower + upper) * 0.5), 16.5)
     heightCaption.textContent = scenario === 'fixed'
-      ? heights.water > heights.levee + .01 ? '水面超过原堤顶 · 漫溢' : heights.water > heights.levee - .15 ? '水面接近原堤顶' : '水面低于原堤顶'
+      ? { overflow: '水面超过原堤顶 · 漫溢', near: '水面接近原堤顶', below: '水面低于原堤顶' }[fixedLeveeState(heights)]
       : bed > .2 ? '河床高于两岸地面' : bed < -.2 ? '河床低于两岸地面' : '河床接近两岸地面'
     guide.visible = guidesVisible && mode !== 'overhead' && (scenario !== 'fixed' || waterVisible)
   }

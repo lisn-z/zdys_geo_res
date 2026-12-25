@@ -175,3 +175,22 @@
   .sal-heading h1 { font-size: 14px; }
   .sal-actions button { width: 26px; }
 }
+@media (max-width: 929px) {
+  .sal-header { display: grid; grid-template-columns: minmax(0,1fr) auto; padding-block: 8px; gap: 6px 3px; }
+  .sal-presets { grid-column: 1/-1; }
+  .sal-heading img { height: 48px; }
+  .salinity-page .sal-card :deep(.feature-card-head) { min-height: 42px; padding: 5px 10px; }
+  .salinity-page .sal-card :deep(.feature-card-title-label) { font-size: 16px; }
+  .sal-card:not(.collapsed) { height: min(54dvh, calc(100dvh - var(--sal-top) - 66px)); }
+}
+@media (max-width: 499px) {
+  .sal-card:not(.collapsed) { height: min(51dvh, calc(100dvh - var(--sal-top) - 148px)); }
+}
+@media (min-width: 500px) and (max-width: 575px) {
+  .sal-card:not(.collapsed) { height: min(54dvh, calc(100dvh - var(--sal-top) - 96px)); }
+}
+@media (max-width: 355px) {
+  .sal-heading { gap: 4px; }
+  .sal-heading h1 { font-size: 13px; }
+  .sal-heading > div { padding-left: 4px; }
+}

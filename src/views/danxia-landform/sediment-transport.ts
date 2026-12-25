@@ -21,20 +21,25 @@ export function createSedimentTransport() {
   root.add(moving, bed); moving.frustumCulled = bed.frustumCulled = false; moving.castShadow = bed.castShadow = false; moving.receiveShadow = bed.receiveShadow = true
   for (let i = 0; i < 420; i++) { color.set(i % 3 === 0 ? '#70523a' : '#e3c48b'); color.multiplyScalar(.85 + hash(i + 8) * .35); moving.setColorAt(i, color) }
   for (let i = 0; i < 640; i++) { color.set(i % 3 === 0 ? '#987047' : '#ddbb7e'); color.multiplyScalar(.84 + hash(i + 9) * .30); bed.setColorAt(i, color) }
-  let last = -1
-  function update(s: State, ground: (x: number, z: number) => number) {
+  let last = -1, lastTime = -1
+  function update(s: State, ground: (x: number, z: number) => number, time: number) {
     const opacity = 1 - smooth(.17, .25, s.progress); root.visible = opacity > .001; if (!root.visible) return; m.opacity = opacity
-    if (s.progress === last) return; last = s.progress
+    if (s.progress === last && time === lastTime) return
+    lastTime = time
+    // The bed records geological progress. Suspended grains follow the water clock.
     for (let i = 0; i < 420; i++) {
-      const phase = (s.progress * 12 + hash(i + 19)) % 1, p = sedimentParticle(i, phase, s, ground)
+      const phase = (time * .12 + hash(i + 19)) % 1, p = sedimentParticle(i, phase, s, ground)
       o.position.set(p.x, p.y, p.z); o.rotation.set((i + phase * 13) * (1 - p.settled), i * .7 + Math.min(.84, phase) * 8, i * .37 * (1 - p.settled)); o.scale.set(p.radius * p.scale, p.radius * .68 * p.scale, p.radius * .85 * p.scale); o.updateMatrix(); moving.setMatrixAt(i, o.matrix)
     }
+    moving.instanceMatrix.needsUpdate = true
+    if (s.progress === last) return
+    last = s.progress
     const count = Math.round(history(s.progress).sediment * 640); bed.count = count
     for (let i = 0; i < count; i++) {
       const coarse = i % 3 === 0, z = coarse ? -105 + hash(i + 120) * 120 : 45 + hash(i + 120) * 100, x = riverX(z) + (hash(i + 133) - .5) * riverWidth(z, s.progress) * .96, r = coarse ? .85 + hash(i + 154) * .65 : .27 + hash(i + 154) * .30
       o.position.set(x, ground(x, z) + r * .45, z); o.rotation.set(.4, hash(i + 163) * 6.28, .2); o.scale.set(r, r * .60, r * .86); o.updateMatrix(); bed.setMatrixAt(i, o.matrix)
     }
-    moving.instanceMatrix.needsUpdate = bed.instanceMatrix.needsUpdate = true
+    bed.instanceMatrix.needsUpdate = true
   }
   return { root, update, dispose() { g.dispose(); m.dispose() } }
 }

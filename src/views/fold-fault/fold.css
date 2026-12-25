@@ -1,0 +1,234 @@
+.app-container:has(> .tectonic-lab) > .back-home-btn {display:none!important}
+.tectonic-lab {
+  --ink:#382e2c; --clay:#993f27; --sand:#f4eade; --warm:#f9d2ac; --line:#ddcfc1;
+  --paper:rgba(255,252,247,.965); --shadow:0 9px 30px #23151924,0 2px 7px #3323170d;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#b7d6e1;color:var(--ink);
+  font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;text-align:left;letter-spacing:normal;color-scheme:light;
+}
+.tectonic-lab * {box-sizing:border-box}
+.tectonic-lab :is(h1,h2,h3,p){padding:0;margin:0;line-height:1.45}
+.tectonic-lab button,.tectonic-lab select {font-family:inherit;cursor:pointer;text-transform:none;margin:0}
+.tectonic-lab button[class^="ff-"],.tectonic-lab :is(.ff-tabs,.ff-units,.ff-answers,.ff-grid,.ff-actions,.ff-chapters,.ff-views,.ff-tools,.ff-help) button {
+  font-size:13px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:8px;padding:8px 12px;background:var(--sand);color:var(--ink);transition:background-color .14s,color .14s;
+}
+.tectonic-lab button:focus-visible,.tectonic-lab input:focus-visible {outline:2px solid #c2623c;outline-offset:2px}
+.tectonic-lab .ff-world,.tectonic-lab .ff-pins {position:absolute;inset:0}
+.tectonic-lab .ff-world canvas {width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.tectonic-lab .ff-world canvas:active {cursor:grabbing}
+.tectonic-lab .ff-pins {pointer-events:none;overflow:hidden}
+.tectonic-lab .ff-pins .ff-pin {
+  position:absolute;transform:translate(-50%,-50%);background:transparent;white-space:nowrap;
+  color:#fff7dc;font-size:13px;padding:0;pointer-events:auto;
+}
+.tectonic-lab .ff-pin span {
+  position:relative;border-radius:7px;padding:6px 10px;background:#302722e8;font-weight:600;
+  border:1px solid #ffe3b595;box-shadow:0 2px 7px #38201240
+}
+.tectonic-lab .ff-pin:hover span{background:var(--clay)}
+.tectonic-lab .ff-pin i{
+  position:absolute;left:50%;top:50%;transform-origin:center left;background:#ffddae;
+  height:1.5px;box-shadow:0 1px 2px #3014069e;pointer-events:none;
+}
+.tectonic-lab .ff-pin i:after{
+  content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border:1px solid #362722;border-radius:50%;background:#ffde9d;
+}
+.tectonic-lab .ff-mast {
+  display:flex;align-items:center;position:absolute;left:max(26px,2.3vw);top:24px;gap:30px;pointer-events:none;color:#fff9ed;
+  text-shadow:0 2px 6px #2d242991,0 0 22px #2b182667;
+}
+.tectonic-lab .ff-mast div{border-left:1px solid #fffbef9c;padding-left:22px}
+.tectonic-lab .ff-mast h1{font:700 clamp(23px,1.52vw,37px)/1.42 var(--serif);letter-spacing:.1em;margin:3px 0}
+.tectonic-lab .ff-mast small{font-size:12px;letter-spacing:.38em}
+.tectonic-lab .ff-tools{position:absolute;top:22px;right:22px;display:flex;gap:9px}
+.tectonic-lab .ff-tools button,.tectonic-lab .ff-views,.tectonic-lab .ff-deck,.tectonic-lab .ff-story,.tectonic-lab .ff-help{
+  color:var(--ink);background:var(--paper);box-shadow:var(--shadow);border:1px solid #fffaf4;border-radius:16px
+}
+.tectonic-lab .ff-tools button{height:41px;min-width:41px;padding:0 11px;border-radius:11px}
+.tectonic-lab .ff-story{position:absolute;left:2.15vw;top:clamp(114px,15vh,168px);padding:18px 20px;width:clamp(284px,21vw,362px)}
+.tectonic-lab .ff-eyebrow{display:flex;align-items:center;gap:11px;color:var(--clay);font-size:13px;letter-spacing:.08em}
+.tectonic-lab .ff-eyebrow strong{font:700 20px var(--serif)}
+.tectonic-lab .ff-eyebrow i{height:1px;width:30px;background:#ce9275}
+.tectonic-lab .ff-story h2{font:700 clamp(18px,1.05vw,25px)/1.5 var(--serif);margin:8px 0 10px}
+.tectonic-lab .ff-story p{font-size:clamp(14px,.8vw,18px);line-height:1.85;padding-top:11px;border-top:1px solid var(--line)}
+.tectonic-lab .ff-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.tectonic-lab .ff-actions button{font-size:12px;min-height:36px;padding:8px 10px;color:#793b28}
+.tectonic-lab .ff-actions button:first-child,.tectonic-lab .ff-deck .ff-play{background:var(--clay);color:white}
+.tectonic-lab .floating-feature-card:is(.ff-guide,.ff-legend){
+  --feature-bg:var(--paper); --feature-head-bg:transparent; --feature-title:var(--clay); --feature-text:var(--ink);
+  --feature-muted:#806351; --feature-divider:transparent;--feature-button-bg:var(--sand);
+  --feature-button-border:transparent;--feature-border:#fffbf6; box-shadow:var(--shadow);border-radius:17px;
+  background:var(--paper);color:var(--ink);backdrop-filter:none
+}
+.tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){width:clamp(310px,20.5vw,390px);height:min(546px,calc(100dvh - 225px))}
+.tectonic-lab .floating-feature-card.ff-legend:not(.collapsed){width:clamp(315px,21vw,372px)}
+.tectonic-lab .floating-feature-card .feature-card-content{padding:0 16px 24px;scrollbar-width:thin;scrollbar-color:#d3bba7 transparent;touch-action:pan-y}
+.tectonic-lab .floating-feature-card .feature-card-head{padding:11px 15px;background:transparent;color:var(--clay)}
+.tectonic-lab .floating-feature-card .feature-card-title-label{font:700 18px/1.45 var(--serif);color:var(--ink)}
+.tectonic-lab .floating-feature-card .collapse-btn{background:var(--sand);width:32px;height:32px;border:0;color:var(--clay)}
+.tectonic-lab .ff-tabs {display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:var(--sand)}
+.tectonic-lab .ff-tabs button{padding:8px 0;font-size:13px;color:#655448}
+.tectonic-lab .ff-tabs button[aria-pressed="true"] {background:#fffefa;color:var(--clay);font-weight:700;box-shadow:0 1px 4px #562e1319}
+.tectonic-lab .ff-units{margin:10px 0}
+.tectonic-lab .ff-units button {position:relative;background:transparent;width:100%;text-align:left;padding:8px;justify-content:flex-start;min-height:38px;gap:9px}
+.tectonic-lab .ff-units button small,.tectonic-lab .ff-caption small{margin-left:auto;font-size:12px;color:#796254;font-weight:400}
+.tectonic-lab .floating-feature-card :is(.ff-units,.ff-grid) button[aria-pressed="true"]{background:var(--warm);color:#742f1c;font-weight:700}
+.tectonic-lab .ff-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.tectonic-lab .ff-grid button{font-size:12px;padding:9px 2px}
+.tectonic-lab .ff-caption{display:flex;align-items:center;font-weight:700;margin:14px 0 10px}
+.tectonic-lab .ff-switches{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin:13px 0;padding-top:13px;gap:13px 6px;font-size:12px}
+.tectonic-lab .ff-switches label{cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tectonic-lab .ff-switches input{appearance:none;margin:0;padding:2px;border:none;width:29px;height:16px;border-radius:10px;background:#c6bbb3;cursor:pointer}
+.tectonic-lab .ff-switches input:after{content:"";display:block;background:white;width:12px;height:12px;border-radius:50%;transition:transform .2s}
+.tectonic-lab .ff-switches input:checked{background:var(--clay)}
+.tectonic-lab .ff-switches input:checked:after{transform:translateX(13px)}
+.tectonic-lab .ff-switches label:has(:disabled){opacity:.49}
+.tectonic-lab .ff-note,.tectonic-lab .ff-legend p{font-size:12px;color:#735f53;line-height:1.7}
+.tectonic-lab .ff-param{display:block;margin:11px 0;font-size:13px}
+.tectonic-lab .ff-param strong{float:right;color:var(--clay)}
+.tectonic-lab input[type="range"]{display:block;accent-color:var(--clay);margin:4px 0;width:100%;height:17px;cursor:pointer;touch-action:none}
+.tectonic-lab .ff-result{background:#f8eee1;border-radius:9px;padding:10px 12px;font-size:12px}
+.tectonic-lab .ff-result b{color:var(--clay);font-size:14px}
+.tectonic-lab .ff-result p{margin:4px 0 0;line-height:1.65}
+.tectonic-lab .ff-views{display:flex;align-items:center;gap:1px;position:absolute;left:2vw;bottom:121px;padding:5px;border-radius:12px}
+.tectonic-lab .ff-views button{background:transparent;padding:9px;font-size:12px}
+.tectonic-lab .ff-views button[aria-pressed="true"]{color:var(--clay);background:#f7d8bb;font-weight:700}
+.tectonic-lab .ff-views button.ff-units-short{display:none}
+.tectonic-lab .ff-deck{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;width:min(1080px,96vw);padding:14px 20px
+}
+.tectonic-lab .ff-deck .ff-play{height:48px;min-width:110px;font-weight:700;border-radius:11px}
+.tectonic-lab .ff-time{flex:1;min-width:0}
+.tectonic-lab .ff-time>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tectonic-lab .ff-time b{color:var(--clay)}
+.tectonic-lab .ff-time span{font-size:12px;color:#726153}
+.tectonic-lab .ff-time input[type="range"]{appearance:none;background:linear-gradient(to right,var(--clay) var(--ff-progress),#e9dccf var(--ff-progress)) center / 100% 5px no-repeat;margin:3px 0}
+.tectonic-lab .ff-time input::-webkit-slider-thumb{appearance:none;border:2px solid white;box-shadow:0 1px 5px #52291555;background:var(--clay);width:15px;height:15px;border-radius:50%}
+.tectonic-lab .ff-chapters button{font-size:12px;padding:0;background:transparent;color:#6f6054}
+.tectonic-lab .ff-chapters button[aria-pressed="true"]{color:var(--clay);font-weight:bold}
+.tectonic-lab .ff-deck .ff-speed{color:var(--clay);font-weight:bold;padding:11px 0;width:46px}
+.tectonic-lab :is(.ff-tools,.ff-views,.ff-grid,.ff-actions,.ff-units,.ff-tabs,.ff-deck) button:hover,.tectonic-lab .floating-feature-card .collapse-btn:hover{background:#f6d8bc;color:#6d2c17}
+.tectonic-lab .ff-actions button:first-child:hover,.tectonic-lab .ff-deck .ff-play:hover{background:#78331e;color:white}
+.tectonic-lab .ff-help{padding:28px;max-width:min(520px,91vw);margin:auto}
+.tectonic-lab .ff-help::backdrop{background:#16141977}
+.tectonic-lab .ff-help h2{font:700 23px var(--serif)}
+.tectonic-lab .ff-help h3{color:var(--clay);font-size:16px;margin:18px 0 5px}
+.tectonic-lab .ff-help p{line-height:1.8}
+.tectonic-lab .ff-help small{display:block;margin-top:16px;color:#775841}
+.tectonic-lab .ff-help a{color:var(--clay);text-decoration:underline}
+.tectonic-lab .ff-help button{float:right;padding:6px}
+.tectonic-lab .ff-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;padding:15px}
+
+@media(max-width:1100px){
+ .tectonic-lab .ff-story{width:240px;padding:14px;left:16px}
+ .tectonic-lab .ff-views button{padding:8px 6px}
+ .tectonic-lab .ff-actions button{padding:7px}
+ .tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){width:283px}
+}
+@media(max-width:910px),(max-height:610px){
+ .tectonic-lab .ff-mast{left:22px;top:16px;gap:24px}
+ .tectonic-lab .ff-mast div{padding-left:12px}
+ .tectonic-lab .ff-tools{top:15px;right:12px;gap:5px}
+ .tectonic-lab .ff-story{top:94px;left:12px;max-height:calc(100dvh - 257px);overflow:auto}
+ .tectonic-lab .ff-story h2{font-size:16px}
+ .tectonic-lab .ff-story p{font-size:13px}
+ .tectonic-lab .ff-views{max-width:95vw;overflow:auto;white-space:nowrap;bottom:105px}
+ .tectonic-lab .ff-deck{gap:10px;bottom:10px;padding:10px}
+ .tectonic-lab .ff-deck .ff-play{min-width:96px;padding:8px}
+}
+@media(max-width:700px) {
+ .tectonic-lab .ff-mast{left:15px;right:128px;top:14px;gap:17px}
+ .tectonic-lab .ff-mast small,.tectonic-lab .ff-time span,.tectonic-lab .ff-chapters button,.tectonic-lab .ff-story .ff-actions{display:none}
+ .tectonic-lab .ff-mast div{padding:0;border:0}
+ .tectonic-lab .ff-mast h1{font-size:clamp(15px,4.3vw,20px);letter-spacing:0}
+ .tectonic-lab .ff-tools button{min-width:32px;height:33px;padding:5px;font-size:12px}
+ .tectonic-lab .ff-tools button:last-child span{display:none}
+ .tectonic-lab .ff-story{top:92px;width:clamp(220px,calc(100vw - 336px),272px);padding:10px 14px;max-height:min(176px,calc(100dvh - 242px))}
+ .tectonic-lab .ff-story h2,.tectonic-lab .ff-eyebrow{display:inline-block;font-size:14px;margin:0 10px 0 0}
+ .tectonic-lab .ff-eyebrow strong{font-size:15px;margin-right:7px}
+ .tectonic-lab .ff-story p{padding:3px 0 0;border:none;line-height:1.55}
+ .tectonic-lab .floating-feature-card.ff-guide.collapsed{width:202px}
+ .tectonic-lab .floating-feature-card.ff-legend:not(.collapsed){width:clamp(235px,calc(100vw - 350px),315px)}
+ .tectonic-lab .ff-views button.ff-units-short{display:inline-flex;color:var(--clay);background:var(--sand)}
+ .tectonic-lab .ff-guide.collapsed .feature-card-title-label{font-size:16px}
+ .tectonic-lab .ff-views{bottom:90px}
+ .tectonic-lab .ff-deck .ff-play{min-width:90px;font-size:12px}
+ .tectonic-lab .ff-deck{border-radius:13px}
+ .tectonic-lab .ff-pins .ff-pin{font-size:11px}
+}
+
+.tectonic-lab .ff-world:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#13243c61,transparent 18%)}
+.tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){height:min(618px,calc(100dvh - 218px))}
+.tectonic-lab .ff-guide .feature-card-content{margin-bottom:19px;padding-bottom:4px}
+.tectonic-lab .ff-guide .feature-resize-handle{bottom:2px;left:4px;width:18px;height:18px;background:transparent;border:none;box-shadow:none}
+@media(max-height:816px){
+ .tectonic-lab .ff-units button{padding:5px 7px;min-height:30px}
+ .tectonic-lab .ff-units{margin:6px 0}
+ .tectonic-lab .ff-switches{margin:8px 0;padding-top:9px;gap:9px 4px}
+ .tectonic-lab .ff-param{margin:7px 0}
+ .tectonic-lab .ff-experiment .ff-actions{margin-top:9px}
+}
+@media(max-width:875px){
+ .tectonic-lab .ff-chapters button{font-size:11px;white-space:nowrap}
+ .tectonic-lab .ff-time .ff-chapters{overflow-x:auto}
+}
+
+
+.tectonic-lab .ff-force{position:absolute;height:0;transform-origin:left center;filter:drop-shadow(0 1px 1px #492500a8)}
+.tectonic-lab .ff-force i{
+  position:absolute;inset:-9px 0 auto;height:18px;background:#ff762c;
+  clip-path:polygon(0 32%,calc(100% - 15px) 32%,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,calc(100% - 15px) 68%,0 68%);
+}
+.tectonic-lab .ff-force.shift i{background:#fff5ce}
+.tectonic-lab .ff-units i{width:50px;height:16px;border-radius:4px}
+.tectonic-lab .ff-grid.ff-question-list{grid-template-columns:repeat(4,1fr)}
+.tectonic-lab .ff-param input:disabled{opacity:.45;cursor:not-allowed}
+.tectonic-lab .ff-ask{font-size:15px;margin:16px 0 10px}
+.tectonic-lab .ff-answers{display:grid;gap:6px;margin-bottom:12px}
+.tectonic-lab .ff-answers button{justify-content:flex-start;gap:12px;padding:11px}
+.tectonic-lab .ff-answers button.right{background:#dcf0dd;color:#126039}
+.tectonic-lab .ff-answers button.wrong{background:#fbe0cf;color:#883013}
+.tectonic-lab .ff-answers span{font-weight:bold}
+.tectonic-lab .ff-quizbar{width:min(94vw,600px);justify-content:space-between}
+.tectonic-lab .ff-quizbar button:last-child{background:var(--sand);color:var(--clay);padding:10px;border-radius:10px;border:none}
+.tectonic-lab .ff-quizbar b{font-size:13px}
+.tectonic-lab .ff-help{max-height:85vh;overflow:auto}
+@media(max-width:700px){
+ .tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){height:min(430px,calc(100dvh - 238px))}
+ .tectonic-lab .floating-feature-card:not(.collapsed) .feature-card-head{padding:6px 12px;min-height:44px}
+ .tectonic-lab .floating-feature-card .feature-card-content{padding-inline:12px}
+}
+@media(max-width:570px) and (min-height:540px){
+ .tectonic-lab .ff-story{width:calc(100vw - 24px);max-height:clamp(62px,calc(40dvh - 138px),116px)}
+ .tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){width:min(283px,calc(100vw - 24px));height:clamp(115px,22dvh,204px)}
+ .tectonic-lab .floating-feature-card.ff-legend:not(.collapsed){width:min(300px,calc(100vw - 24px));height:clamp(94px,calc(78dvh - 372px),184px)}
+ /* Keep the left edge of a scrolled slider clear of the 18px resize handle. */
+ .tectonic-lab .ff-guide .feature-card-content{margin-bottom:22px}
+}
+@media(max-width:540px){
+ .tectonic-lab .ff-mast{top:12px}
+ .tectonic-lab .ff-story{top:68px}
+ .tectonic-lab .ff-views button svg{display:none}
+ .tectonic-lab .ff-views button{font-size:clamp(11px,3.1vw,13px)}
+ .tectonic-lab .ff-views button{padding:9px 5px;gap:4px}
+ .tectonic-lab .ff-views{left:50%;transform:translateX(-50%)}
+ .tectonic-lab .ff-mast h1{font-size:clamp(13px,3.8vw,18px);text-wrap:balance}
+}
+@media(max-width:356px){
+ .tectonic-lab .ff-mast h1 span{display:block;font-size:0}
+}
+/* 本地调试浮标在底部居中，展开时也要能抓住滑块。 */
+body:has(#__vue-devtools-container__) main .ff-deck{bottom:33px;padding-block:4px}
+@media(max-width:700px){
+  body:has(#__vue-devtools-container__) main .ff-deck{bottom:26px;padding-block:4px}
+}
+@media(max-height:539px) and (max-width:940px){
+  .tectonic-lab .ff-story{top:78px;max-height:calc(100dvh - 232px);width:min(38vw,240px)}
+  .tectonic-lab .floating-feature-card.ff-guide:not(.collapsed){width:min(44vw,283px);height:calc(100dvh - 208px)}
+  .tectonic-lab .floating-feature-card.ff-legend:not(.collapsed){max-height:calc(100dvh - 232px)}
+  .tectonic-lab .ff-guide .feature-card-head{min-height:40px;padding:4px 10px}
+  .tectonic-lab .ff-views button svg{display:none}
+  .tectonic-lab .ff-views button{font-size:11px;padding:6px 4px}
+  .tectonic-lab .ff-tabs button{padding:5px 0}
+}

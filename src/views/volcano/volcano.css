@@ -1,0 +1,222 @@
+.app-container:has(> .volcano-lab) > .back-home-btn {display:none!important}
+.volcano-lab {
+  --ink:#382e2c; --clay:#993f27; --sand:#f4eade; --warm:#f9d2ac; --line:#ddcfc1;
+  --paper:rgba(255,252,247,.965); --shadow:0 9px 30px #23151924,0 2px 7px #3323170d;
+  --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#b7d6e1;color:var(--ink);
+  font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;text-align:left;letter-spacing:normal;color-scheme:light;
+}
+.volcano-lab * {box-sizing:border-box}
+.volcano-lab :is(h1,h2,h3,p){padding:0;margin:0;line-height:1.45}
+.volcano-lab button,.volcano-lab select {font-family:inherit;cursor:pointer;text-transform:none;margin:0}
+.volcano-lab button[class^="vl-"],.volcano-lab :is(.vl-tabs,.vl-steps,.vl-grid,.vl-actions,.vl-chapters,.vl-views,.vl-tools,.vl-help) button {
+  font-size:13px;line-height:1.35;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:8px;padding:8px 12px;background:var(--sand);color:var(--ink);transition:background-color .14s,color .14s;
+}
+.volcano-lab button:focus-visible,.volcano-lab input:focus-visible {outline:2px solid #c2623c;outline-offset:2px}
+.volcano-lab .vl-world,.volcano-lab .vl-pins {position:absolute;inset:0}
+.volcano-lab .vl-world canvas {width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.volcano-lab .vl-world canvas:active {cursor:grabbing}
+.volcano-lab .vl-pins {pointer-events:none;overflow:hidden}
+.volcano-lab .vl-pins .vl-pin {
+  position:absolute;transform:translate(-50%,-50%);background:transparent;white-space:nowrap;
+  color:#fff7dc;font-size:13px;padding:0;pointer-events:auto;
+}
+.volcano-lab .vl-pin span {
+  position:relative;border-radius:7px;padding:6px 10px;background:#302722e8;font-weight:600;
+  border:1px solid #ffe3b595;box-shadow:0 2px 7px #38201240
+}
+.volcano-lab .vl-pin:hover span{background:var(--clay)}
+.volcano-lab .vl-pin i{
+  position:absolute;left:50%;top:50%;transform-origin:center left;background:#ffddae;
+  height:1.5px;box-shadow:0 1px 2px #3014069e;pointer-events:none;
+}
+.volcano-lab .vl-pin i:after{
+  content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border:1px solid #362722;border-radius:50%;background:#ffde9d;
+}
+.volcano-lab .vl-mast {
+  display:flex;align-items:center;position:absolute;left:2.3vw;top:24px;gap:20px;pointer-events:none;color:#fff9ed;
+  text-shadow:0 2px 6px #2d242991,0 0 22px #2b182667;
+}
+.volcano-lab .vl-mast img{filter:drop-shadow(0 1px 3px #ffffff45)}
+.volcano-lab .vl-mast div{border-left:1px solid #fffbef9c;padding-left:22px}
+.volcano-lab .vl-mast h1{font:700 clamp(23px,1.52vw,37px)/1.42 var(--serif);letter-spacing:.1em;margin:3px 0}
+.volcano-lab .vl-mast small{font-size:12px;letter-spacing:.38em}
+.volcano-lab .vl-tools{position:absolute;top:22px;right:22px;display:flex;gap:9px}
+.volcano-lab .vl-tools button,.volcano-lab .vl-views,.volcano-lab .vl-deck,.volcano-lab .vl-story,.volcano-lab .vl-help{
+  color:var(--ink);background:var(--paper);box-shadow:var(--shadow);border:1px solid #fffaf4;border-radius:16px
+}
+.volcano-lab .vl-tools button{height:41px;min-width:41px;padding:0 11px;border-radius:11px}
+.volcano-lab .vl-story{position:absolute;left:2.15vw;top:clamp(114px,15vh,168px);padding:18px 20px;width:clamp(284px,21vw,362px)}
+.volcano-lab .vl-eyebrow{display:flex;align-items:center;gap:11px;color:var(--clay);font-size:13px;letter-spacing:.08em}
+.volcano-lab .vl-eyebrow strong{font:700 20px var(--serif)}
+.volcano-lab .vl-eyebrow i{height:1px;width:30px;background:#ce9275}
+.volcano-lab .vl-story h2{font:700 clamp(18px,1.05vw,25px)/1.5 var(--serif);margin:8px 0 10px}
+.volcano-lab .vl-story p{font-size:clamp(14px,.8vw,18px);line-height:1.85;padding-top:11px;border-top:1px solid var(--line)}
+.volcano-lab .vl-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.volcano-lab .vl-actions button{font-size:12px;min-height:36px;padding:8px 10px;color:#793b28}
+.volcano-lab .vl-actions button:first-child,.volcano-lab .vl-deck .vl-play{background:var(--clay);color:white}
+.volcano-lab .floating-feature-card:is(.vl-guide,.vl-compare){
+  --feature-bg:var(--paper); --feature-head-bg:transparent; --feature-title:var(--clay); --feature-text:var(--ink);
+  --feature-muted:#806351; --feature-divider:transparent;--feature-button-bg:var(--sand);
+  --feature-button-border:transparent;--feature-border:#fffbf6; box-shadow:var(--shadow);border-radius:17px;
+  background:var(--paper);color:var(--ink);backdrop-filter:none
+}
+.volcano-lab .floating-feature-card.vl-guide:not(.collapsed){width:clamp(310px,20.5vw,390px);height:min(552px,calc(100dvh - 225px))}
+.volcano-lab .floating-feature-card.vl-compare:not(.collapsed){width:clamp(315px,21vw,372px)}
+.volcano-lab .floating-feature-card .feature-card-content{padding:0 16px 24px;scrollbar-width:thin;scrollbar-color:#d3bba7 transparent;touch-action:pan-y}
+.volcano-lab .floating-feature-card .feature-card-head{padding:11px 15px;background:transparent;color:var(--clay)}
+.volcano-lab .floating-feature-card .feature-card-title-label{font:700 18px/1.45 var(--serif);color:var(--ink)}
+.volcano-lab .floating-feature-card .collapse-btn{background:var(--sand);width:32px;height:32px;border:0;color:var(--clay)}
+.volcano-lab .vl-tabs {display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:var(--sand)}
+.volcano-lab .vl-tabs button{padding:8px 0;font-size:13px;color:#655448}
+.volcano-lab .vl-tabs button[aria-pressed="true"] {background:#fffefa;color:var(--clay);font-weight:700;box-shadow:0 1px 4px #562e1319}
+.volcano-lab .vl-steps{margin:10px 0}
+.volcano-lab .vl-steps button {position:relative;background:transparent;width:100%;text-align:left;padding:8px;justify-content:flex-start;min-height:38px;gap:9px}
+.volcano-lab .vl-steps button span {font-size:11px;font-weight:700;color:var(--clay);width:23px;height:22px;border-radius:7px;background:#f7eee4;display:grid;place-items:center}
+.volcano-lab .vl-steps button small,.volcano-lab .vl-caption small{margin-left:auto;font-size:12px;color:#796254;font-weight:400}
+.volcano-lab .vl-steps .vl-extra{color:var(--clay);background:#f7efe5;margin-top:9px;padding:10px 12px}
+.volcano-lab .vl-guide :is(.vl-steps,.vl-grid) button[aria-pressed="true"]{background:var(--warm);color:#742f1c;font-weight:700}
+.volcano-lab .vl-steps button[aria-pressed="true"] span{background:#fffaf3}
+.volcano-lab .vl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.volcano-lab .vl-grid button{font-size:12px;padding:9px 2px}
+.volcano-lab .vl-caption{display:flex;align-items:center;font-weight:700;margin:14px 0 10px}
+.volcano-lab .vl-forms .vl-grid{margin-bottom:14px}
+.volcano-lab .vl-switches{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin:13px 0;padding-top:13px;gap:13px 6px;font-size:12px}
+.volcano-lab .vl-switches label{cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.volcano-lab .vl-switches input{appearance:none;margin:0;padding:2px;border:none;width:29px;height:16px;border-radius:10px;background:#c6bbb3;cursor:pointer}
+.volcano-lab .vl-switches input:after{content:"";display:block;background:white;width:12px;height:12px;border-radius:50%;transition:transform .2s}
+.volcano-lab .vl-switches input:checked{background:var(--clay)}
+.volcano-lab .vl-switches input:checked:after{transform:translateX(13px)}
+.volcano-lab .vl-switches label:has(:disabled){opacity:.49}
+.volcano-lab .vl-note,.volcano-lab .vl-compare p{font-size:12px;color:#735f53;line-height:1.7}
+.volcano-lab .vl-param{display:block;margin:11px 0;font-size:13px}
+.volcano-lab .vl-param strong{float:right;color:var(--clay)}
+.volcano-lab input[type="range"]{display:block;accent-color:var(--clay);margin:4px 0;width:100%;height:17px;cursor:pointer;touch-action:none}
+.volcano-lab .vl-result{background:#f8eee1;border-radius:9px;padding:10px 12px;font-size:12px}
+.volcano-lab .vl-result b{color:var(--clay);font-size:14px}
+.volcano-lab .vl-result p{margin:4px 0 0;line-height:1.65}
+.volcano-lab .vl-compare select{width:100%;height:34px;background:white;color:var(--ink);border:1px solid var(--line);padding:5px;border-radius:8px;font-size:13px}
+.volcano-lab .vl-key,.volcano-lab .vl-meter{display:flex;align-items:center;gap:12px;margin:13px 0;font-size:12px}
+.volcano-lab .vl-key b{color:var(--clay)}
+.volcano-lab .vl-key b+b {color:#246965}
+.volcano-lab .vl-meter>div{flex:1;background:#f2eae2;border-radius:3px}
+.volcano-lab .vl-meter i{display:block;height:6px;background:var(--clay);border-radius:3px}
+.volcano-lab .vl-meter i+i{background:#246965;margin-top:3px}
+.volcano-lab .vl-views{display:flex;align-items:center;gap:1px;position:absolute;left:2vw;bottom:121px;padding:5px;border-radius:12px}
+.volcano-lab .vl-views button{background:transparent;padding:9px;font-size:12px}
+.volcano-lab .vl-views button[aria-pressed="true"]{color:var(--clay);background:#f7d8bb;font-weight:700}
+.volcano-lab .vl-deck{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;width:min(1080px,96vw);padding:14px 20px
+}
+.volcano-lab .vl-deck .vl-play{height:48px;min-width:110px;font-weight:700;border-radius:11px}
+.volcano-lab .vl-time{flex:1;min-width:0}
+.volcano-lab .vl-time>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.volcano-lab .vl-time b{color:var(--clay)}
+.volcano-lab .vl-time span{font-size:12px;color:#726153}
+.volcano-lab .vl-time input[type="range"]{appearance:none;background:linear-gradient(to right,var(--clay) var(--vl-progress),#e9dccf var(--vl-progress)) center / 100% 5px no-repeat;margin:3px 0}
+.volcano-lab .vl-time input::-webkit-slider-thumb{appearance:none;border:2px solid white;box-shadow:0 1px 5px #52291555;background:var(--clay);width:15px;height:15px;border-radius:50%}
+.volcano-lab .vl-chapters button{font-size:12px;padding:0;background:transparent;color:#6f6054}
+.volcano-lab .vl-chapters button[aria-pressed="true"]{color:var(--clay);font-weight:bold}
+.volcano-lab .vl-deck .vl-speed{color:var(--clay);font-weight:bold;padding:11px 0;width:46px}
+.volcano-lab :is(.vl-tools,.vl-views,.vl-grid,.vl-actions,.vl-steps,.vl-tabs,.vl-deck) button:hover,.volcano-lab .floating-feature-card .collapse-btn:hover{background:#f6d8bc;color:#6d2c17}
+.volcano-lab .vl-actions button:first-child:hover,.volcano-lab .vl-deck .vl-play:hover{background:#78331e;color:white}
+.volcano-lab .vl-help{padding:28px;max-width:min(520px,91vw);margin:auto}
+.volcano-lab .vl-help::backdrop{background:#16141977}
+.volcano-lab .vl-help h2{font:700 23px var(--serif)}
+.volcano-lab .vl-help h3{color:var(--clay);font-size:16px;margin:18px 0 5px}
+.volcano-lab .vl-help p{line-height:1.8}
+.volcano-lab .vl-help small{display:block;margin-top:16px;color:#775841}
+.volcano-lab .vl-help a{color:var(--clay);text-decoration:underline}
+.volcano-lab .vl-help button{float:right;padding:6px}
+.volcano-lab .vl-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;padding:15px}
+
+@media(max-width:1100px){
+ .volcano-lab .vl-story{width:240px;padding:14px;left:16px}
+ .volcano-lab .vl-views button{padding:8px 6px}
+ .volcano-lab .vl-actions button{padding:7px}
+ .volcano-lab .floating-feature-card.vl-guide:not(.collapsed){width:283px}
+}
+@media(max-width:910px),(max-height:610px){
+ .volcano-lab .vl-mast{left:14px;top:16px;gap:12px}
+ .volcano-lab .vl-mast h1{font-size:21px;letter-spacing:.05em}
+ .volcano-lab .floating-feature-card.vl-guide:not(.collapsed){width:clamp(226px,29vw,268px)}
+ .volcano-lab .vl-guide .feature-card-content{padding-inline:10px}
+ .volcano-lab .vl-story{width:clamp(184px,26vw,222px)}
+ .volcano-lab .vl-mast div{padding-left:12px}
+ .volcano-lab .vl-tools{top:15px;right:12px;gap:5px}
+ .volcano-lab .vl-story{top:94px;left:12px;max-height:calc(100dvh - 257px);overflow:auto}
+ .volcano-lab .vl-story h2{font-size:16px}
+ .volcano-lab .vl-story p{font-size:13px}
+ .volcano-lab .vl-views{max-width:95vw;overflow:auto;white-space:nowrap;bottom:105px}
+ .volcano-lab .vl-deck{gap:10px;bottom:10px;padding:10px}
+ .volcano-lab .vl-deck .vl-play{min-width:96px;padding:8px}
+}
+@media(max-width:700px) {
+ .volcano-lab .vl-mast small,.volcano-lab .vl-time span,.volcano-lab .vl-chapters button{display:none}
+ .volcano-lab .vl-mast{top:0;gap:10px}
+ .volcano-lab .vl-mast div{padding-left:7px}
+ .volcano-lab .vl-mast h1{font-size:clamp(15px,4.3vw,20px);letter-spacing:0}
+ .volcano-lab .vl-tools button{min-width:32px;height:33px;padding:5px;font-size:12px}
+ .volcano-lab .vl-tools{top:10px}
+ .volcano-lab .vl-actions{margin-top:6px}
+ .volcano-lab .vl-actions button{min-height:26px;padding:5px;font-size:11px}
+ .volcano-lab .vl-story{top:64px;padding:10px 12px}
+ .volcano-lab .vl-story h2,.volcano-lab .vl-eyebrow{display:inline-block;font-size:14px;margin:0 10px 0 0}
+ .volcano-lab .vl-eyebrow strong{font-size:15px;margin-right:7px}
+ .volcano-lab .vl-story p{padding:3px 0 0;border:none;line-height:1.55}
+ .volcano-lab .vl-guide.collapsed{max-width:175px}
+ .volcano-lab .vl-views{bottom:90px}
+ .volcano-lab .vl-deck .vl-play{min-width:90px;font-size:12px}
+ .volcano-lab .vl-deck{border-radius:13px}
+ .volcano-lab .vl-pins .vl-pin{font-size:11px}
+}
+
+.volcano-lab .vl-world:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,#13243c61,transparent 18%)}
+.volcano-lab .floating-feature-card.vl-guide:not(.collapsed){height:min(618px,calc(100dvh - 218px))}
+.volcano-lab .vl-guide .feature-card-content{margin-bottom:19px;padding-bottom:4px}
+.volcano-lab .vl-guide .feature-resize-handle{bottom:2px;left:4px;width:18px;height:18px;background:transparent;border:none;box-shadow:none}
+@media(max-height:816px){
+ .volcano-lab .vl-steps button{padding:5px 7px;min-height:30px}
+ .volcano-lab .vl-steps .vl-extra{margin:5px 0 0}
+ .volcano-lab .vl-steps{margin:6px 0}
+ .volcano-lab .vl-switches{margin:8px 0;padding-top:9px;gap:9px 4px}
+ .volcano-lab .vl-param{margin:7px 0}
+ .volcano-lab .vl-experiment .vl-actions{margin-top:9px}
+}
+@media(max-width:875px){
+ .volcano-lab .vl-chapters button{font-size:11px;white-space:nowrap}
+ .volcano-lab .vl-time .vl-chapters{overflow-x:auto}
+ .volcano-lab .vl-views{max-width:calc(100vw - 302px)}
+}
+@media(max-width:640px) and (min-height:540px){
+ .volcano-lab .vl-story{width:calc(100vw - 24px);max-height:clamp(70px,calc(74dvh - 326px),142px)}
+ .volcano-lab .floating-feature-card.vl-guide:not(.collapsed){width:min(354px,calc(100vw - 24px));max-height:clamp(140px,26dvh,235px)}
+ .volcano-lab .vl-guide .feature-card-head{min-height:40px;padding:4px 10px}
+ .volcano-lab .vl-views{max-width:95vw}
+ .volcano-lab .floating-feature-card.vl-compare:not(.collapsed){max-height:clamp(94px,calc(74dvh - 370px),325px)}
+}
+@media(max-width:540px){
+ .volcano-lab .vl-tools button:last-child span{display:none}
+ .volcano-lab .vl-mast{top:5px;gap:6px}
+ .volcano-lab .vl-mast h1{font-size:clamp(12px,3.6vw,17px)}
+}
+/* 本地调试浮标在底部居中，展开时也要能抓住滑块。 */
+body:has(#__vue-devtools-container__) main .vl-deck{bottom:33px;padding-block:4px}
+@media(max-width:700px){
+  body:has(#__vue-devtools-container__) main .vl-deck{bottom:26px;padding-block:4px}
+  .volcano-lab .vl-views{left:50%;transform:translateX(-50%);width:min(96vw,400px);max-width:none;padding:4px}
+  .volcano-lab .vl-views button{flex:1;min-width:0;padding:8px 0;font-size:clamp(11px,3.1vw,13px)}
+  .volcano-lab .vl-views svg{display:none}
+  .volcano-lab .floating-feature-card.vl-compare:not(.collapsed){max-width:calc(100vw - 24px)}
+}
+@media(max-height:539px) and (max-width:940px){
+  .volcano-lab .floating-feature-card.vl-compare:not(.collapsed){max-height:calc(100dvh - 220px)}
+  .volcano-lab .vl-story{top:78px;max-height:calc(100dvh - 236px)}
+  .volcano-lab .vl-views{left:2vw;transform:none;max-width:calc(100vw - 270px)}
+  .volcano-lab .vl-views button{min-width:46px;font-size:11px}
+  .volcano-lab .vl-views svg{display:none}
+  .volcano-lab .floating-feature-card.vl-guide:not(.collapsed){height:calc(100dvh - 206px)}
+  .volcano-lab .vl-guide .feature-card-head{min-height:39px;padding:4px 10px}
+  .volcano-lab .vl-tabs button{padding:5px 0}
+}

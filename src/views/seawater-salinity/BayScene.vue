@@ -208,13 +208,21 @@ onBeforeUnmount(() => {
 .bay-labels button:hover { background: white; }
 @media (max-width: 1080px) { .bay-tools.inset { right: 300px; } }
 @media (max-width: 929px) {
-  .bay-tools { right: 12px; bottom: 16px; }
-  .bay-switches { top: calc(var(--sal-top) + 62px); }
+  .bay-tools { right: 10px; bottom: 12px; flex-direction: row; }
+  .bay-tools button { width: 33px; height: 36px; }
+  .bay-tools button + button { border-top: 0; border-left: 1px solid var(--sal-line); }
+  .bay-switches { top: auto; bottom: 12px; left: 10px; transform: none; }
   .ice-info { top: calc(var(--sal-top) + 110px); }
   .bay-labels span, .bay-labels button { font-size: 13px; padding: 4px 7px; }
 }
+@media (max-width: 390px) {
+  .bay-switches button { gap: 4px; padding: 6px 4px; font-size: 12px; }
+  .bay-tools button { width: 30px; }
+}
 @media (max-height: 570px) and (max-width: 929px) {
-  .bay-switches { top: auto; bottom: 12px; }
   .ice-info { top: auto; bottom: 62px; }
+}
+@media(max-width: 575px) {
+  .bay-switches, .bay-tools { bottom: 41px; }
 }
 </style>

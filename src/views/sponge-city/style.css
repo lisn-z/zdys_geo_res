@@ -1,0 +1,81 @@
+.water-lab.sc-city .sc-stat,.sc-city .sc-budget div{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.sc-city .sc-stat{font-size:13px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:6px}
+.sc-city .sc-stat strong{font:bold 23px/1.3 Georgia,serif;color:#085f93;white-space:nowrap}
+.sc-city .sc-depth em{font:13px sans-serif}
+.sc-city .sc-graph{padding:9px 0 0}
+.sc-city .sc-graph .ws-key{font-size:11px;color:var(--muted)}
+.sc-city .sc-graph .ws-key:first-child span:before{content:"";display:inline-block;width:16px;vertical-align:middle;border-top:2px dashed #c56c2d;margin-right:5px}
+.sc-city .sc-graph .ws-key:first-child span+span:before{border-top:2px solid #0d729d}
+.sc-city .sc-graph svg{width:100%;margin-top:4px;overflow:visible;display:block}
+.sc-city .sc-rain{display:block}
+.sc-city .sc-rain input{display:block;width:100%;height:19px;accent-color:var(--blue);touch-action:none}
+.sc-city .sc-upgrades button,.sc-city .sc-spots button{display:flex;min-width:0;justify-content:space-between;gap:3px;text-align:left;padding:8px 9px}
+.sc-city .ws-body .sc-spots button small{font-size:10px}
+.sc-city .sc-questions{margin-top:10px}
+.sc-city .sc-budget{margin:0;padding:0;font-size:12px}
+.sc-city .sc-budget dd{margin:0;min-width:69px;text-align:right;font-variant-numeric:tabular-nums}
+.sc-city .sc-budget dd:first-of-type{flex:1;background:#dce7eb;height:6px;border-radius:4px}
+.sc-city .sc-budget i{display:block;background:#2483ac;height:100%;border-radius:4px}
+.sc-city .sc-budget div:nth-child(3) i{background:#c96c27}
+.sc-city .sc-budget div:nth-child(2) i{background:#259887}
+.sc-city .ws-body .ws-meter{margin-top:9px}
+.sc-city .ws-body .ws-meter b{font-size:17px}
+.sc-city .ws-body .ws-meter div{font-size:11px}
+.sc-city .ws-body .ws-flags button{font-size:12px}
+.water-lab.sc-city .ws-mark button{border-radius:9px;padding:5px 8px}
+.sc-city .ws-story .ws-over{gap:7px}
+.sc-city .ws-story .ws-over small{font-size:11px}
+@media(max-width:1100px),(max-height:820px){
+ .sc-city .sc-grid button,.sc-city .sc-spots button,.sc-city .sc-upgrades button{padding:6px 5px;font-size:12px}
+ .sc-city .sc-spots button small{display:none}
+ .sc-city .ws-story .ws-over i{width:10px}
+ .sc-city .ws-story .ws-over b{font-size:14px}
+}
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ .sc-city .ws-story .sc-graph{display:none}
+ .sc-city .ws-story .sc-stat{padding-top:2px;font-size:12px}
+ .sc-city .ws-story .sc-depth{font-size:16px}
+ .sc-city .ws-views button{font-size:10px;gap:2px}
+ .sc-city .ws-time button{font-size:10px}
+}
+@media(max-height:479px){
+ .sc-city .ws-story{max-height:calc(100dvh - 228px)}
+ .sc-city .ws-views{bottom:100px}
+}
+.water-lab.sc-city .ws-body .ws-tabs{position:sticky;top:0;z-index:2;gap:2px}
+/* 矮屏或下拖后正文只够一两行，页签随正文滚动，避免压住下面的选项。 */
+@media (max-width:940px) and (max-height:680px){
+ .water-lab.sc-city .ws-body .ws-tabs{position:static}
+}
+.water-lab.sc-city .ws-guide.lowered .ws-tabs{position:static}
+.water-lab.sc-city .ws-body .ws-tabs button{min-width:0;padding:8px 0}
+.sc-city .ws-body .sc-route{margin-bottom:6px}
+.sc-city .ws-body :is(.sc-extra,.sc-build) button{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;gap:2px}
+.sc-city .ws-body .sc-build button:disabled{opacity:.52;cursor:not-allowed}
+.sc-city .ws-body .sc-questions{display:grid;grid-template-columns:repeat(3,1fr)}
+.sc-city .ws-body .sc-challenge progress{width:100%;height:9px;accent-color:#198777;display:block}
+.sc-city .ws-body .sc-challenge .sc-test{background:#155f95;color:white}
+.sc-city .ws-body .sc-challenge p,.sc-city .ws-body p{margin:6px 0;font-size:12px;line-height:1.55}
+.sc-city .ws-story .sc-focal{margin-bottom:8px;background:#dfedf8;color:#0a517d;font-size:12px;padding:7px;border-radius:6px;font-weight:600}
+.sc-city .sc-results{border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;width:100%;font-size:12px;line-height:2}
+.sc-city .sc-results :is(td,th){padding:2px 0;text-align:right;border-bottom:1px solid var(--line)}
+.sc-city .sc-results tr>*:first-child{text-align:left}
+.sc-city .sc-results tr>*:last-child{color:#116887;font-weight:700}
+.sc-city .sc-six{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:12px 0;gap:6px}
+.sc-city .sc-six div{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:7px;padding:6px}
+.sc-city .sc-six dt{font-size:17px;color:#125e90;font-weight:bold}
+.sc-city .sc-six dd{margin:0;font-size:13px}
+.sc-city .ws-body .sc-pattern,.sc-city .ws-body .sc-build,.sc-city .ws-body .sc-extra{container-type:inline-size}
+@container (max-width:268px){
+ .water-lab.sc-city .ws-body :is(.sc-extra,.sc-build) button{padding:6px 4px;font-size:11px}
+ .water-lab.sc-city .ws-body .sc-pattern button{font-size:11px;padding-inline:0}
+}
+@media(max-width:1100px),(max-height:820px){
+ .sc-city .ws-story .sc-results{font-size:11px;line-height:1.65}
+}
+.sc-city .ws-key.sc-days-axis>span{width:33%;text-align:center}
+@media(min-width:1200px){
+ .water-lab.sc-city .ws-time .sc-days{display:grid;gap:0;grid-template-columns:25% 33.333% 33.333% auto max-content}
+ .water-lab.sc-city .ws-time .sc-days button{justify-self:start;white-space:nowrap;width:max-content}
+ .water-lab.sc-city .ws-time .sc-days button:nth-child(n+2):nth-child(-n+4){transform:translateX(-50%)}
+}

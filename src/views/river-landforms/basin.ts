@@ -1,4 +1,4 @@
-import { EXTENT, type Basin, type Channel, type Point, type ProcessId, type Scenario } from './contract'
+import { EXTENT, movingHead, type Basin, type Channel, type Point, type ProcessId, type Scenario } from './contract'
 import { braidLevel, captureBeat, conditions, floodWindow, grade, terraceWindow, waterways, type Conditions } from './basin-channels'
 import { clamp, fade, mix, noise, relief } from './basin-relief'
 import { impound } from './basin-reservoir'
@@ -98,7 +98,14 @@ export function createBasin(nx = 350, nz = 400): Basin {
     const steepness = channel.id === 'capture' ? .74 * (c.valleySlope - 1) : 0
     const spreading = channel.id === 'lower' ? fade(1, .84, c.plain) : 0
     const frontX = anchors.scarp![0] - head.x, frontZ = anchors.scarp![2] - head.z
+    // Measure from the fixed outlet when the head retreats. A newly exposed
+    // upstream segment must not move the existing ripples up the valley.
+    const fromOutlet = movingHead(channel.id)
     let time = 0
+    if (fromOutlet) for (let m = 1; m < path.length; m++) {
+      const a = path[m - 1]!, b = path[m]!
+      time -= Math.hypot(b.x - a.x, b.z - a.z)
+    }
     for (let m = 1; m < path.length; m++) {
       const a = path[m - 1]!, b = path[m]!
       const vx = b.x - a.x, vy = b.y - a.y, vz = b.z - a.z
@@ -106,7 +113,9 @@ export function createBasin(nx = 350, nz = 400): Basin {
       if (d2 < 1e-8) continue
       const inv = 1 / d2, unit = Math.sqrt(inv)
       const tx = vx * unit, tz = vz * unit
-      const dt = Math.sqrt(d2 + vy * vy) / Math.max(.25, (b.flow + a.flow) * .5)
+      // A slowing cutoff changes advective velocity, not the texture's scale.
+      const dt = fromOutlet || channel.id === 'bend' ? Math.sqrt(d2)
+        : Math.sqrt(d2 + vy * vy) / Math.max(.25, (b.flow + a.flow) * .5)
       const gully = channel.id === 'capture' ? fade(-19.7, -24.42, a.x) : 0
       const range = Math.max(a.width, b.width) + (a.z < -5 ? 7.35 : 4.9)
       const imin = Math.max(0, Math.ceil((Math.min(a.x, b.x) - left - range) / dx))

@@ -55,7 +55,7 @@ export function createMelt(basin: Basin) {
         float d = stream.x, edge = stream.y;
         if (edge > 1.18) discard;
         // Travel toward decreasing d, from the snowfield to the river.
-        float travel = d + clock * (.68 + rate * 1.58);
+        float travel = d + clock;
         float phase = stream.z * 9.8 + .56 * sin(4.2 * travel);
         float ripples = sin(7.6 * travel + edge * 4.) + .62 * sin(12.7 * travel - edge * 8. + phase);
         float streak = sin(travel * 3.2 + sin(edge * 8. + phase) + .46 * ripples);
@@ -84,10 +84,10 @@ export function createMelt(basin: Basin) {
     basin.anchors.meltwater = [feeder.west, source + feeder.grade + .13, EXTENT.back - 9.8]
     basin.anchors.spring = [-8.12, source + .12, EXTENT.back]
   }
-  function update(timeSeconds: number, intensity: number) {
+  function update(dt: number, intensity: number) {
     rate.value = clamp(intensity)
     stream.visible = rate.value > 0
-    clock.value = timeSeconds
+    if (stream.visible) clock.value += dt * (.68 + rate.value * 1.58)
   }
   function dispose() {
     stream.geometry.dispose()

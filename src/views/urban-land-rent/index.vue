@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type FunctionalComponent } from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import RentChart from './RentChart.vue'
 import StudentCurveEditor from './StudentCurveEditor.vue'
 import StudentRentSurface from './StudentRentSurface.vue'
@@ -152,6 +153,20 @@ type PanelAnchor = { right: number; top: number }
 const automaticPanelMoves = new globalThis.Map<PanelKey, { original: PanelAnchor; applied: PanelBounds }>()
 const pendingPanelRestores = new globalThis.Map<PanelKey, PanelAnchor>()
 const panelHeightLimit = ref<number>()
+const phoneLayout = ref(false)
+const phoneInset = ref(163)
+const stackedCards = ref(false)
+function updatePanelLayout() {
+  phoneLayout.value = window.innerWidth <= 760 || (window.innerWidth <= 940 && window.innerHeight <= 540)
+  stackedCards.value = window.innerWidth < 500
+  const short = window.innerHeight <= 540 && window.innerWidth >= 500
+  phoneInset.value = short ? (document.getElementById('__vue-devtools-container__') ? 145 : 111) : 163
+}
+function panelInset(key: PanelKey) {
+  if (!phoneLayout.value) return key === 'city' ? 159 : 145
+  const folded = key === 'city' ? collapsed.value : chartCollapsed.value
+  return phoneInset.value + (stackedCards.value && !folded && experience.value === 'demo' ? 50 : 0)
+}
 const panelSizeStyle = computed(() => panelHeightLimit.value === undefined ? undefined : { maxHeight: `${panelHeightLimit.value}px`, minHeight: '0px' })
 let panelLayoutVersion = 0
 let lastOpenedPanel: PanelKey = 'city'
@@ -191,6 +206,23 @@ async function arrangePanels() {
     if (applied) automaticPanelMoves.set(key, { original, applied })
   }
   pendingPanelRestores.clear()
+  if (phoneLayout.value) {
+    // 两张标题条靠底分列。窄屏为另一张标题留一行，横屏在两侧并排。
+    if (!collapsed.value && !chartCollapsed.value) {
+      if (lastOpenedPanel === 'city') chartCollapsed.value = true
+      else collapsed.value = true
+      return
+    }
+    for (const key of ['curve','city'] as const) {
+      const card = panel(key)
+      const bounds = card?.getBounds()
+      if (!bounds) continue
+      const top = window.innerHeight - panelInset(key) - bounds.height
+      const onRight = !stackedCards.value && !chartCollapsed.value ? key === 'curve' : key === 'city'
+      card?.moveTo(onRight ? {right:12, top} : {left:12, top})
+    }
+    return
+  }
   if (experience.value !== 'demo') return
   const city = cityCard.value?.getBounds(), curve = curveCard.value?.getBounds()
   if (!city || !curve) return
@@ -263,10 +295,14 @@ watch([collapsed, chartCollapsed, experience], (values, previous) => {
   void arrangePanels()
 }, { flush: 'sync' })
 function handlePanelViewportResize() {
+  updatePanelLayout()
   collectPanelRestores(true)
   void arrangePanels()
 }
-onMounted(() => window.addEventListener('resize', handlePanelViewportResize))
+onMounted(() => {
+  updatePanelLayout()
+  window.addEventListener('resize', handlePanelViewportResize)
+})
 onBeforeUnmount(() => {
   ++panelLayoutVersion
   window.removeEventListener('resize', handlePanelViewportResize)
@@ -443,8 +479,9 @@ function initializeScene() {
 watch([experience, studentPlan], async ([value, plan]) => {
   pause()
   if (value === 'drawing') return
+  if (phoneLayout.value && !scene) collapsed.value = false
   if (value === 'demo') {
-    collapsed.value = true
+    if (!phoneLayout.value) collapsed.value = true
     chartCollapsed.value = true
     if (mode.value !== 'surface') progress.value = hasStarted.value ? distance.value / MAX_DISTANCE * 100 : 0
   }
@@ -496,9 +533,11 @@ onBeforeUnmount(() => {
     <StudentCurveEditor v-show="experience === 'drawing'" @generated="generatedCity" @restored="studentPlan = $event" />
 
     <template v-if="experience !== 'drawing'">
-    <section class="rent-story" aria-live="polite">
-      <div class="rent-eyebrow"><b>{{ modeNumber }}</b><i></i><span>{{ story.eyebrow }}</span></div>
-      <h2>{{ story.title }}</h2>
+    <section v-mobile-story class="rent-story" aria-live="polite">
+      <div data-story-grip>
+        <div class="rent-eyebrow"><b>{{ modeNumber }}</b><i></i><span>{{ story.eyebrow }}</span></div>
+        <h2>{{ story.title }}</h2>
+      </div>
       <p>{{ story.text }}</p>
       <small v-if="mode !== 'curves'">理想化城市模型 · 付租能力为相对值</small>
     </section>
@@ -508,11 +547,11 @@ onBeforeUnmount(() => {
       <button v-for="label in shownLabels" :key="label.id" class="rent-marker" :class="`rent-marker-${label.id}`" :title="label.id === 'selected' ? '拖动测点或此标签调整距离，也可用方向键微调' : undefined" :style="{ transform: `translate(${label.x}px, ${label.y}px) translate(-50%, -100%)` }" @pointerdown="labelPointerDown($event, label.id)" @keydown="labelKeyDown($event, label.id)" @click="labelClick(label.id)"><i></i>{{ label.text }}</button>
     </div>
 
-    <FloatingFeatureCard v-if="experience === 'demo'" ref="curveCard" v-model:collapsed="chartCollapsed" title="竞租曲线" subtitle="拖动标题移动 · 拖动边角调整大小" variant="track" class="rent-chart-card" :style="chartCollapsed ? undefined : panelSizeStyle" :initial-top="236" :initial-right="28" :bottom-inset="145" :min-width="320" :min-height="400" aria-label="交互竞租曲线浮动面板">
+    <FloatingFeatureCard mobile-slide v-if="experience === 'demo'" ref="curveCard" v-model:collapsed="chartCollapsed" title="竞租曲线" subtitle="拖动标题移动 · 拖动边角调整大小" variant="track" class="rent-chart-card" :style="chartCollapsed ? undefined : panelSizeStyle" :initial-top="236" :initial-right="28" :bottom-inset="panelInset('curve')" :min-width="320" :min-height="400" aria-label="交互竞租曲线浮动面板">
       <div class="rent-chart-frame"><RentChart :distance="distance" @select="selectDistance" /></div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard ref="cityCard" v-model:collapsed="collapsed" title="城市探索" subtitle="改变条件，观察土地用途" variant="control" class="rent-control" :style="collapsed ? undefined : panelSizeStyle" :initial-top="146" :initial-right="28" :bottom-inset="159" :min-width="286" :min-height="310">
+    <FloatingFeatureCard mobile-slide ref="cityCard" v-model:collapsed="collapsed" title="城市探索" subtitle="改变条件，观察土地用途" variant="control" class="rent-control" :style="collapsed ? undefined : panelSizeStyle" :initial-top="146" :initial-right="28" :bottom-inset="panelInset('city')" :min-width="286" :min-height="310">
       <div class="rent-control-body">
         <section v-if="isStudentCity && studentPlan" class="rent-section rent-student-surface-section">
           <h3>我的地租曲面 <span>由我的曲线计算</span></h3>

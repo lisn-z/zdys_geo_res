@@ -1,0 +1,77 @@
+/* 对齐喀斯特的 .lab-header / .l-brand。标题行数和字号各异，
+   以页眉的固定中线定位 Logo，避免大屏随 vw 漂移。 */
+main > header[class]:has(> .lesson-brand-logo) {
+  left: 29px;
+  top: 23px;
+  height: 74px;
+  gap: 24px;
+  align-items: center;
+}
+
+/* 保持图片盒和可见比例，避免 Astro 重排样式后受全局 img 规则影响。 */
+header img.lesson-brand-logo {
+  display: block;
+  width: 170px;
+  height: 60px;
+  flex: none;
+  max-width: none;
+  object-fit: contain;
+  transform: scale(1.28);
+  pointer-events: none;
+}
+@media (max-height: 800px) and (min-width: 850px) {
+  main > header[class]:has(> .lesson-brand-logo) { top: 17px }
+}
+@media (max-width: 1100px) {
+  main > header[class]:has(> .lesson-brand-logo) { left: 22px; top: 19px; gap: 15px }
+  header img.lesson-brand-logo { width: 135px }
+}
+@media (max-width: 849px) {
+  main > header[class]:has(> .lesson-brand-logo) { left: 17px; top: 17px; height: 70px; gap: 10px }
+  header img.lesson-brand-logo { width: 115px }
+}
+@media (max-width: 720px) {
+  main > header[class]:has(> .lesson-brand-logo) { height: 60px }
+  header img.lesson-brand-logo { width: clamp(45px, 16vw, 78px) }
+}
+@media (max-width: 540px) {
+  main > header[class]:has(> .lesson-brand-logo) { left: 11px; top: 14px; height: 42px; gap: 7px }
+  header img.lesson-brand-logo { height: 42px }
+}
+@media (max-width: 323px) {
+  /* 对齐喀斯特标题换行时的两行高度。 */
+  main > header[class]:has(> .lesson-brand-logo) { height: 48px }
+  header img.lesson-brand-logo { width: 50px }
+}
+
+/* 矮屏为左侧说明卡留出空间，只调整文字和卡片，不移动 Logo。 */
+@media (min-width: 721px) and (max-height: 810px), (min-width: 721px) and (max-width: 1000px) {
+  main > header:is(.ce-brand, .mz-brand) > div { margin-bottom: 14px }
+}
+@media (min-width: 721px) and (max-height: 560px) {
+  main[class] > header:is(.ws-brand, .ce-brand, .mz-brand, .rc-mast) small { display: none }
+  main[class] > header:is(.ws-brand, .ce-brand, .mz-brand, .rc-mast) h1 { font-size: 20px }
+  main.water-lab .ws-story { top: 80px; max-height: calc(100dvh - 244px) }
+  main.rock-lab .rc-story { top: 80px }
+}
+@media (min-width: 541px) and (max-width: 720px) {
+  main > header[class]:has(> .lesson-brand-logo) > div { margin-bottom: 16px }
+}
+
+/* 水利课件矮屏的讲解卡紧接标题。页眉只占到标题下缘，
+   图片保留喀斯特同一中线，透明留白不再占用讲解卡的位置。 */
+@media (min-width: 541px) and (max-width: 1000px), (min-width: 541px) and (max-height: 810px) {
+  main.water-lab > header.ws-brand:has(> .lesson-brand-logo) { height: 58px }
+  main.water-lab > header.ws-brand > .lesson-brand-logo { margin-bottom: -16px }
+  main.water-lab > header.ws-brand > div { margin-bottom: 0 }
+}
+@media (min-width: 541px) and (max-width: 849px) {
+  main.water-lab > header.ws-brand:has(> .lesson-brand-logo) { height: 54px }
+}
+@media (min-width: 541px) and (max-width: 720px) {
+  main.water-lab > header.ws-brand:has(> .lesson-brand-logo) { height: 44px }
+}
+@media (max-width: 323px) {
+  main.water-lab > header.ws-brand:has(> .lesson-brand-logo) { height: 46px }
+  main.water-lab > header.ws-brand > .lesson-brand-logo { margin-bottom: -2px }
+}

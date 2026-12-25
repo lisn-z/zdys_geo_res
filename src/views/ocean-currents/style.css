@@ -1,0 +1,253 @@
+.app-container:has(> .ocean-lab) > .back-home-btn {display:none!important}
+/* 全部规则以课件根节点限定，避免 Astro 提取顺序改变公共面板的颜色。 */
+main.ocean-lab {
+  --rail:clamp(326px,24vw,380px);
+  --gap:22px;
+  --side:calc(var(--rail) + 2 * var(--gap));
+  --line:rgba(172,210,244,.17);
+  --light:#e8f4ff;
+  --dim:#a6bfd6;
+  --ice:#8fe7fa;
+  --glass:linear-gradient(130deg,rgba(15,37,62,.96),rgba(7,21,39,.93));
+  position:fixed; inset:0; overflow:hidden; isolation:isolate;
+  font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;
+  background:#030b17; color:var(--light); user-select:none;
+}
+.ocean-lab * {box-sizing:border-box}
+.ocean-lab .oc-scene,.ocean-lab .oc-flow {display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ocean-lab .oc-flow {cursor:grab}
+.ocean-lab .oc-window {position:absolute;inset:108px var(--side) 98px 0;pointer-events:none}
+.ocean-lab.is-peru {background:radial-gradient(ellipse at 33% 49%,#234962 0%,#0d233c 49%,#071425 92%)}
+.ocean-lab.is-peru::after {content:'';position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#071b32a1 0,transparent 14%,transparent 80%,#07142466);z-index:0}
+.ocean-lab.is-peru :is(header.oc-brand,.oc-tools,.oc-dock,.oc-views,.oc-zoom,.oc-legend,.oc-shots) {z-index:2}
+.ocean-lab.is-peru .oc-legend {font-size:12px;max-width:none;top:107px;gap:10px;color:#e1f9ff;background:#0a263bbd;border-radius:7px;padding:5px 10px}
+.ocean-lab .oc-shots {display:flex;position:absolute;top:146px;left:40px;padding:4px;font-size:12px;gap:2px;border-radius:10px}
+.ocean-lab .oc-shots button {min-height:29px;padding:4px 9px}
+.ocean-lab.is-peru::before {content:"";position:absolute;inset:0;opacity:.17;background-image:linear-gradient(#81d5ff44 1px,transparent 1px),linear-gradient(90deg,#81d5ff44 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse at 34% 52%,#000,transparent 73%)}
+.ocean-lab :is(h1,h2,h3,p,small) {margin:0;line-height:inherit;color:inherit;font-family:inherit}
+.ocean-lab .oc-brand {display:flex;position:absolute;pointer-events:none;filter:drop-shadow(0 1px 6px #000a)}
+.ocean-lab .oc-brand div {padding-left:19px;border-left:1px solid #ffffff50}
+.ocean-lab .oc-brand h1 {font:700 clamp(21px,1.82vw,32px)/1.42 "STSong","SimSun",serif;letter-spacing:.066em;color:#f7f6ec}
+.ocean-lab .oc-brand small {font:600 11px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:.24em;color:#a4dbea}
+.ocean-lab .oc-glass,.ocean-lab .oc-tools button,.ocean-lab .oc-help {background:var(--glass);border:1px solid var(--line);box-shadow:0 9px 30px #0003,0 1px 0 #ffffff0d inset;border-radius:14px}
+main.ocean-lab button {font:inherit;color:var(--light);text-shadow:none;letter-spacing:normal;text-transform:none;cursor:pointer;border:1px solid transparent;border-radius:8px;padding:0;min-width:0;display:inline-flex;justify-content:center;align-items:center;gap:7px;background:transparent;transition:color .15s,background-color .15s}
+.ocean-lab button svg {flex:none}
+main.ocean-lab button:hover {background:#a6e3ff17;color:#fff}
+main.ocean-lab button:focus-visible,.ocean-lab input:focus-visible {outline:2px solid #ffda83;outline-offset:2px}
+main.ocean-lab button[aria-pressed="true"] {background:#184968;color:#adf5ff;border-color:#58cbf052;font-weight:600}
+.ocean-lab .oc-views,.ocean-lab .oc-tools,.ocean-lab .oc-zoom,.ocean-lab .oc-legend,.ocean-lab .oc-dock {position:absolute;display:flex;align-items:center}
+.ocean-lab .oc-views {left:54%;top:32px;transform:translateX(-50%);padding:5px;gap:3px;white-space:nowrap}
+.ocean-lab .oc-views button {height:37px;padding:0 16px}
+.ocean-lab .oc-views button[aria-pressed=true] {color:#06243a;background:linear-gradient(#adf1fa,#6fd0ec);border-color:#bcfbff}
+.ocean-lab .oc-tools {top:33px;right:var(--gap);gap:8px}
+main.ocean-lab .oc-tools button {height:40px;min-width:40px;border-radius:10px;font-size:13px;background:#0d2137ee;border:1px solid var(--line)}
+.ocean-lab .oc-tools button:last-child {padding-inline:12px}
+.ocean-lab .oc-tools button:hover {background-color:#1c4566}
+.ocean-lab .oc-legend {top:107px;left:40px;gap:7px 14px;flex-wrap:wrap;max-width:320px;text-shadow:0 1px 4px #000;font-size:13px;font-weight:500;pointer-events:none}
+.ocean-lab:not(.is-peru) .oc-legend {display:grid;grid-template-columns:minmax(0,1fr);background:rgba(4,20,38,.78);box-shadow:0 0 0 5px rgba(4,20,38,.78);border-radius:5px}
+.ocean-lab .oc-legend strong {color:#ffdd9e}
+.ocean-lab .oc-legend span {display:inline-flex;align-items:center;gap:6px}
+.ocean-lab i {display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.ocean-lab .warm {background:#ffa45b}
+.ocean-lab .cold {background:#47baff}
+.ocean-lab .oc-legend i:is(.warm,.cold,.wind) {width:22px;height:10px;border-radius:0;clip-path:polygon(0 34%,60% 34%,60% 0,100% 50%,60% 100%,60% 66%,0 66%)}
+.ocean-lab .oc-legend .warm {background:#ffb270}
+.ocean-lab .oc-legend .cold {background:#65b9ff}
+.ocean-lab .oc-legend i.wind {background:linear-gradient(90deg,#ffffff44,var(--wind-color) 70%);clip-path:polygon(0 96%,26% 46%,58% 29%,58% 0,100% 48%,58% 98%,58% 65%,32% 69%)}
+.ocean-lab .oc-legend .trade {--wind-color:#65d9f5}
+.ocean-lab .oc-legend .westerly {--wind-color:#ff843f}
+.ocean-lab .oc-legend .polar {--wind-color:#487dee}
+.ocean-lab .oc-legend i:is(.monsoon,.east-asia,.australia) {height:12px;width:22px;border-radius:0;clip-path:polygon(0 60%,26% 39%,56% 29%,56% 0,100% 46%,56% 94%,56% 68%,31% 77%,0 100%);background:linear-gradient(to right,#ffffff44,var(--wind-color) 67%)}
+.ocean-lab .oc-legend .monsoon.winter {--wind-color:#ac91ff}
+.ocean-lab .oc-legend .monsoon.summer {--wind-color:#ff6939}
+.ocean-lab .oc-legend .east-asia.winter {--wind-color:#d6ff61}
+.ocean-lab .oc-legend .east-asia.summer {--wind-color:#ff4f9a}
+.ocean-lab .oc-legend .australia {--wind-color:#c166ff}
+.ocean-lab .oc-legend:has(.wind) {max-width:calc(100% - var(--side) - 60px);width:max-content;gap:4px 14px;line-height:18px}
+.ocean-lab .oc-legend .oc-keys {display:flex;flex-wrap:wrap;justify-content:inherit;gap:inherit}
+.ocean-lab .oc-legend .up {width:19px;height:11px;border-radius:1px;background:#f5bd40}
+.ocean-lab .oc-legend .fish {width:19px;height:12px;border-radius:0;background:repeating-linear-gradient(135deg,#ffdfea 0 3px,#d91363 3px 4.4px)}
+.ocean-lab .oc-loading {position:absolute;top:46%;left:calc((100% - var(--side))/2);transform:translate(-50%,-50%);padding:9px 17px;background:#07182ee0;border-radius:9px;pointer-events:none}
+.ocean-lab .oc-zoom {left:30px;bottom:106px;flex-direction:column;padding:4px}
+.ocean-lab .oc-zoom button {width:34px;height:34px}
+.ocean-lab .oc-dock {left:calc((100% - var(--side))/2);bottom:24px;transform:translateX(-50%);width:min(710px,100% - var(--side) - 34px);padding:11px 15px;gap:17px}
+.ocean-lab .oc-track {flex:1;min-width:0;font-size:13px}
+.ocean-lab .oc-track b {line-height:20px}
+.ocean-lab .oc-row {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ocean-lab .oc-track small {font-size:12px;color:var(--dim)}
+.ocean-lab .oc-track input {appearance:none;display:block;cursor:pointer;width:100%;height:22px;margin:0;touch-action:none;background:linear-gradient(to right,#75dff8 var(--oc-p),#36506a var(--oc-p)) center/100% 4px no-repeat}
+.ocean-lab .oc-track input::-webkit-slider-thumb {appearance:none;width:14px;height:14px;border-radius:50%;background:#c6f8ff;border:3px solid #3abde7;box-shadow:0 0 0 4px #39c3e31f}
+.ocean-lab .oc-dock .oc-start {flex:none;height:42px;width:88px;background:#8de1f2;color:#09263c;font-weight:700}
+.ocean-lab .oc-dock .oc-speed {width:43px;height:36px;background:#243e59;color:#ccecf9}
+main.ocean-lab .oc-card.floating-feature-card {
+  --feature-bg:var(--glass);--feature-head-bg:transparent;--feature-border:var(--line);--feature-divider:var(--line);
+  --feature-title:#effaff;--feature-muted:var(--dim);--feature-text:var(--light);
+  width:var(--rail);height:min(694px,100dvh - 116px);max-height:calc(100dvh - 78px);
+  border-radius:18px;box-shadow:0 16px 50px #0004;
+}
+main.ocean-lab .oc-card.collapsed {height:auto;width:auto;min-width:184px}
+.ocean-lab .oc-card .feature-card-head {padding:12px 17px;min-height:53px;flex:none}
+.ocean-lab .oc-card .feature-card-title-label {font-size:18px;letter-spacing:.06em;font-weight:600;color:var(--light)}
+.ocean-lab .oc-card .feature-card-title-line {display:flex;align-items:center;gap:9px}
+.ocean-lab .oc-card .feature-card-title-line svg {color:var(--ice)}
+.ocean-lab .oc-card .collapse-btn {height:28px;width:28px;background:#c9edff10;border-color:transparent;font-size:19px;line-height:1;color:#c2edff}
+.ocean-lab .oc-card .feature-card-content {padding:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#4d6a84 transparent;touch-action:pan-y;overscroll-behavior:contain}
+.ocean-lab .oc-card .feature-resize-handle {position:absolute;min-width:18px;bottom:5px}
+.ocean-lab .oc-body {display:grid;grid-template-columns:100%;gap:13px;padding:14px 17px 21px;font-size:13px;line-height:1.64}
+.ocean-lab .oc-body h3,.ocean-lab .oc-help h3 {display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;color:#f1f8ff}
+.ocean-lab .oc-body h2,.ocean-lab .oc-help h2 {font:700 22px/1.48 "STSong","SimSun",serif;color:#fff4cf}
+.ocean-lab .oc-body h3 small {font-size:11px;color:var(--dim);margin-left:auto}
+.ocean-lab .oc-segments,.ocean-lab .oc-basins {display:flex;align-items:stretch;gap:3px;border-radius:10px;background:#030d1c7a;padding:3px}
+.ocean-lab .oc-body button {min-height:31px;color:#c9deee}
+.ocean-lab .oc-body .oc-segments button,.ocean-lab .oc-basins button {flex:1}
+.ocean-lab .oc-tabs button {font-size:14px;min-height:32px}
+.ocean-lab .oc-season .oc-segments,.ocean-lab .oc-wind .oc-segments {flex:0 1 74%;background:#172e45}
+.ocean-lab .oc-row b {font-size:13px;font-weight:600}
+.ocean-lab .oc-detail {border:1px solid #9addff1f;background:linear-gradient(130deg,#19517269,#14314d66);padding:12px 14px;border-radius:12px}
+.ocean-lab .oc-detail p,.ocean-lab .oc-copy {color:#c8dfe9;line-height:1.78;min-height:44px}
+.ocean-lab .oc-detail p {margin-top:5px}
+.ocean-lab .oc-body .oc-case {display:flex;justify-content:flex-start;width:100%;background:#88e7fc13;color:#9dedff;font-weight:600;padding:7px 10px;border:1px solid #74e6ff36}
+.ocean-lab .oc-body .oc-case:hover {background:#88e7fc28}
+.ocean-lab .oc-case svg:last-child {margin-left:auto}
+.ocean-lab .oc-detail .oc-case {margin-top:9px}
+.ocean-lab .oc-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px}
+.ocean-lab .oc-list button,.ocean-lab .oc-causes button {background:#88beea0b;padding:4px 8px;font-size:13px;justify-content:flex-start;text-align:left}
+.ocean-lab .oc-layers {display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:8px}
+.ocean-lab .oc-layers button {font-size:12px;justify-content:flex-start}
+.ocean-lab .oc-layers button span {width:24px;border-radius:12px;background:#405668;padding:2px}
+.ocean-lab .oc-layers button span::before {content:'';display:block;border-radius:50%;width:10px;height:10px;background:#d7e6f0}
+.ocean-lab .oc-layers button[aria-checked=true] span {background:#55c8e2}
+.ocean-lab .oc-layers button[aria-checked=true] span::before {transform:translateX(10px);background:#072339}
+.ocean-lab .oc-causes,.ocean-lab .oc-stages {display:grid;gap:5px}
+.ocean-lab .oc-causes button,.ocean-lab .oc-stages button {min-height:36px;justify-content:flex-start;padding:6px 11px;background:#88beea0d}
+.ocean-lab .oc-stages button span {margin-left:auto;font-size:12px;color:#b0cddf}
+.ocean-lab .oc-stages button small {font-size:12px;color:var(--ice);font-variant-numeric:tabular-nums}
+.ocean-lab .oc-body .oc-note,.ocean-lab .oc-body .oc-add {color:var(--dim);font-size:12px;min-height:0}
+.ocean-lab .oc-help {width:min(540px,92vw);margin:auto;padding:0;color:var(--light)}
+.ocean-lab .oc-help::backdrop {background:#010711af}
+.ocean-lab .oc-help article {padding:26px;line-height:1.86}
+.ocean-lab .oc-help p {margin:11px 0}
+.ocean-lab .oc-help small {color:var(--dim)}
+.ocean-lab .oc-help button {float:right;width:30px;height:30px;background:#285271}
+@media(max-width:1260px){
+  main.ocean-lab {--rail:320px}
+  .ocean-lab .oc-brand h1 {font-size:19px}
+  .ocean-lab .oc-brand div {padding-left:11px}
+  .ocean-lab .oc-views {left:59%}
+  .ocean-lab .oc-views button {padding:0 10px;font-size:13px}
+  .ocean-lab .oc-legend {left:23px;top:95px;max-width:310px;gap:5px 10px}
+  .ocean-lab .oc-zoom {left:12px;bottom:93px}
+}
+@media(max-width:1000px){
+  main.ocean-lab {--rail:297px;--side:324px}
+  .ocean-lab .oc-brand h1 {font-size:17px;letter-spacing:0}
+  .ocean-lab .oc-tools span,.ocean-lab .oc-views svg {display:none}
+  .ocean-lab .oc-tools button:last-child {padding:0}
+  .ocean-lab .oc-views {left:61%}
+  .ocean-lab .oc-views button {padding:0 8px}
+  .ocean-lab .oc-body {padding-inline:10px}
+  .ocean-lab .oc-track small {display:none}
+}
+@media(max-height:820px){
+  .ocean-lab .oc-card .feature-card-head {min-height:42px;padding:8px 15px}
+  .ocean-lab .oc-body {gap:8px;padding:10px 12px 17px}
+  .ocean-lab .oc-detail {padding:8px 10px}
+  .ocean-lab .oc-detail p {line-height:1.58}
+  .ocean-lab .oc-body button {min-height:28px}
+}
+@media(max-width:800px){
+  .ocean-lab.is-peru .oc-legend {top:104px;padding:2px 3px;font-size:10px;max-width:unset;left:50%;transform:translateX(-50%);width:max-content}
+  .ocean-lab .oc-shots {top:auto;bottom:calc(var(--sheet) + var(--bottom) + 7px);left:auto;right:8px;padding:2px;font-size:11px}
+  .ocean-lab .oc-shots button {padding:1px 5px;min-height:26px}
+  main.ocean-lab {--rail:calc(100vw - 20px);--sheet:clamp(182px,32dvh,310px);--bottom:90px;--side:0px}
+  .ocean-lab .oc-tools {right:10px;top:20px;gap:5px}
+  main.ocean-lab .oc-tools button {height:31px;min-width:31px}
+  .ocean-lab .oc-tools svg {width:16px}
+  .ocean-lab .oc-brand h1 {font-size:clamp(14px,4vw,19px)}
+  .ocean-lab .oc-brand div {padding-left:7px}
+  .ocean-lab .oc-brand small {display:none}
+  .ocean-lab .oc-views {top:62px;left:50%;padding:3px;width:min(356px,93vw)}
+  .ocean-lab .oc-views button {flex:1;height:30px;padding:0 2px;gap:4px}
+  .ocean-lab .oc-views svg {display:block;width:15px}
+  .ocean-lab .oc-window {inset:125px 0 calc(var(--bottom) + var(--sheet) + 9px)}
+  .ocean-lab .oc-legend {top:105px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);justify-content:center;font-size:11px;gap:7px}
+  .ocean-lab .oc-legend i:is(.warm,.cold,.wind,.monsoon,.east-asia,.australia) {width:14px}
+  .ocean-lab .oc-legend span {gap:3px}
+  .ocean-lab .oc-legend:has(.wind) {font-size:10px;gap:3px 6px;max-width:calc(100% - 12px);line-height:12px}
+  .ocean-lab .oc-zoom {bottom:calc(var(--sheet) + var(--bottom) + 7px);left:7px;padding:1px;flex-direction:row}
+  .ocean-lab .oc-zoom button {width:29px;height:29px}
+  .ocean-lab .oc-loading {top:32%;width:max-content;max-width:91vw;font-size:11px}
+  main.ocean-lab .oc-card.floating-feature-card:not(.collapsed) {height:var(--sheet);border-radius:14px}
+  .ocean-lab .oc-card .feature-card-head {min-height:34px;padding:5px 12px}
+  .ocean-lab .oc-card .feature-card-title-label {font-size:15px}
+  .ocean-lab .oc-card .collapse-btn {height:23px;width:23px}
+  .ocean-lab .oc-body {gap:8px;padding:8px 12px 16px}
+  .ocean-lab .oc-body h2 {font-size:17px}
+  .ocean-lab .oc-body h3 {font-size:15px}
+  .ocean-lab .oc-body button {min-height:27px}
+  .ocean-lab .oc-detail {padding:7px 10px}
+  .ocean-lab .oc-dock {bottom:12px;width:calc(100% - 20px);padding:10px;gap:10px}
+  .oc-track input {transform:translateY(-3px)}
+  .ocean-lab .oc-dock .oc-start {width:65px;gap:4px}
+  .ocean-lab .oc-track b {font-size:12px;white-space:nowrap}
+}
+@media(max-width:800px) and (max-height:709px){
+  main.ocean-lab {--bottom:76px}
+  .ocean-lab .oc-dock {bottom:8px;padding:6px}
+}
+@media(max-width:355px){
+  .ocean-lab .oc-brand h1 {max-width:92px;font-size:14px}
+  .ocean-lab .oc-track b {font-size:11px}
+}
+/* 矮横屏将底部的操作卡移到右侧，三维窗口和播放进度始终有独立空间。 */
+@media(min-width:520px) and (max-height:540px){
+  .ocean-lab.is-peru .oc-legend {display:none}
+  .ocean-lab .oc-shots {top:41px;bottom:auto;left:7px;right:auto;padding:1px;font-size:10px}
+  .ocean-lab .oc-shots button {min-height:21px;padding:1px 6px}
+  main.ocean-lab {--rail:clamp(224px,37vw,305px);--side:calc(var(--rail) + 18px)}
+  main.ocean-lab > header.oc-brand:has(> .lesson-brand-logo) {left:9px;top:2px;height:46px;gap:4px}
+  .ocean-lab header.oc-brand img.lesson-brand-logo {width:54px;height:38px}
+  .ocean-lab .oc-brand div {padding:0 0 0 5px;margin:0}
+  .ocean-lab .oc-brand h1 {font-size:13px;letter-spacing:0}
+  .ocean-lab .oc-brand small,.ocean-lab .oc-tools span,.ocean-lab .oc-views svg,.ocean-lab .oc-track small {display:none}
+  .ocean-lab .oc-tools {right:10px;top:10px;gap:3px}
+  main.ocean-lab .oc-tools button {height:29px;min-width:29px;padding:0}
+  .ocean-lab .oc-views {left:auto;right:115px;transform:none;top:7px;width:min(35vw,285px);padding:3px}
+  .ocean-lab .oc-views button {font-size:11px;padding:0;flex:1;height:26px}
+  .ocean-lab .oc-window {inset:68px var(--side) 86px 0}
+  .ocean-lab .oc-legend:has(.wind) {max-width:calc(100% - var(--side) - 7px);line-height:12px;gap:2px 6px}
+  .ocean-lab .oc-legend {left:6px;top:44px;transform:none;max-width:calc(100% - var(--side));width:auto;justify-content:flex-start;font-size:10px;gap:5px;white-space:nowrap}
+  .ocean-lab .oc-zoom {left:8px;bottom:90px;flex-direction:column}
+  .ocean-lab .oc-zoom button {width:22px;height:22px}
+  main.ocean-lab .oc-card.floating-feature-card:not(.collapsed) {height:calc(100dvh - 72px);max-height:calc(100dvh - 72px)}
+  .ocean-lab .oc-dock {bottom:35px;width:min(610px,100% - var(--side) - 12px);gap:6px;padding:3px 7px}
+  .ocean-lab .oc-dock .oc-start {width:51px;font-size:12px;gap:1px;height:32px}
+  .ocean-lab .oc-dock .oc-speed {width:31px;font-size:11px}
+  .ocean-lab .oc-track b {font-size:11px;line-height:18px}
+  .ocean-lab .oc-body {font-size:12px;padding:7px;gap:6px}
+  .ocean-lab .oc-list button {font-size:11px;gap:4px;padding:2px}
+  .ocean-lab .oc-detail {padding:5px}
+  .ocean-lab .oc-body h3 {font-size:13px}
+  .ocean-lab .oc-body .oc-case {padding:5px;font-size:11px;gap:4px}
+  .ocean-lab .oc-season .oc-segments button {font-size:11px}
+}
+@media(max-width:519px) and (max-height:565px) {
+  main.ocean-lab {--sheet:clamp(108px,29dvh,152px)}
+  .ocean-lab .oc-window {top:116px;min-height:75px}
+}
+/* 竖屏展开时用图例的实际行高确定观察区，收起后按整屏中线取景。
+   只调整相机和流线共用的窗口，不缩放画布或重置用户视角。 */
+main.ocean-lab.is-stacked.has-sheet {display:flex;flex-direction:column}
+.ocean-lab.is-stacked.has-sheet .oc-legend {
+  position:relative;inset:auto;transform:none;margin:105px auto 0;flex:none;
+}
+.ocean-lab.is-stacked.has-sheet .oc-window {
+  position:relative;inset:auto;order:1;flex:1;margin:17px 0 calc(var(--visible-sheet,var(--sheet)) + var(--bottom) + 12px);
+}
+.ocean-lab.is-stacked.has-sheet .oc-zoom {bottom:calc(var(--visible-sheet,var(--sheet)) + var(--bottom) + 7px)}
+.ocean-lab.is-stacked:not(.has-sheet) .oc-window {inset:min(145px,30dvh) 0}
+.ocean-lab.is-stacked:not(.has-sheet) .oc-zoom {bottom:var(--bottom)}
+@media(max-width:800px) and (min-height:566px) {
+  main.ocean-lab {--sheet:clamp(182px,30dvh,286px)}
+  .ocean-lab.is-stacked .oc-detail .oc-case {padding:4px 9px;margin-top:5px}
+}

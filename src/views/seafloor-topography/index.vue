@@ -85,7 +85,7 @@
               </div>
 
               <el-slider v-model="progress" :min="0" :max="100" :show-tooltip="false" aria-label="海底地形演示进度"
-                @input="syncStopFromProgress" />
+                @input="seek" />
             </div>
 
             <div class="speed-options">
@@ -235,18 +235,23 @@ function closeInfo(): void {
   controller?.setSelected(null)
 }
 
-let pointerDownX = 0
-let pointerDownY = 0
+let tap: { id: number; x: number; y: number } | undefined
 
 function onHostPointerDown(event: PointerEvent): void {
-  pointerDownX = event.clientX
-  pointerDownY = event.clientY
+  tap = event.isPrimary && event.button === 0
+    ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+    : undefined
+}
+
+function onHostPointerMove(event: PointerEvent): void {
+  // 双指缩放、拖远后再拖回原点都不是点击取样。
+  if (tap && (tap.id !== event.pointerId || Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 6)) tap = undefined
 }
 
 function onHostPointerUp(event: PointerEvent): void {
-  if (Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY) > 6) {
-    return
-  }
+  onHostPointerMove(event)
+  if (!tap) return
+  tap = undefined
   const host = threeContainerRef.value
   if (!host || !controller) {
     return
@@ -289,6 +294,11 @@ function syncStop(): void {
 function syncStopFromProgress(): void {
   currentStop = -1
   syncStop()
+}
+
+function seek(): void {
+  isPlaying.value = false
+  syncStopFromProgress()
 }
 
 function togglePlay(): void {
@@ -399,9 +409,6 @@ onMounted(async () => {
       }
       overlayItems.value = map
     },
-    onUserInteract() {
-      isPlaying.value = false
-    },
   })
   controller.setLabelsVisible(labelsVisible.value)
   controller.setRulerVisible(rulerVisible.value)
@@ -409,6 +416,7 @@ onMounted(async () => {
   hostObserver = new ResizeObserver(() => scheduleSceneResize(120))
   hostObserver.observe(host)
   host.addEventListener('pointerdown', onHostPointerDown)
+  host.addEventListener('pointermove', onHostPointerMove)
   host.addEventListener('pointerup', onHostPointerUp)
   tourLastTime = performance.now()
   tourFrameId = requestAnimationFrame(tourTick)
@@ -423,6 +431,7 @@ onBeforeUnmount(() => {
   const host = threeContainerRef.value
   if (host) {
     host.removeEventListener('pointerdown', onHostPointerDown)
+    host.removeEventListener('pointermove', onHostPointerMove)
     host.removeEventListener('pointerup', onHostPointerUp)
   }
   hostObserver?.disconnect()

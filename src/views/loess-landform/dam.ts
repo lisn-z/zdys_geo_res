@@ -47,7 +47,7 @@ export function damFlood(scene:THREE.Scene,ground:Surface){
         float drift=x-6.6*time;
         float w=u+.046*sin(1.73*x+3.*u-2.2*time)+.024*cos(1.9*x-5.1*u);
         float a=sin(3.8*drift+6.*w)*sin(1.77*drift-8.4*w)+sin(.91*drift+4.7*w);
-        float b=sin(x*5.-2.7*time+13.*w+sin(2.*x+11.*w))*cos(x*2.8+16.*w+time);
+        float b=sin(x*5.-2.7*time+13.*w+sin(2.*x+11.*w))*cos(x*2.8+16.*w-time);
         float ripple=mix(a,b,calm);
         vec3 base=mix(vec3(.23,.545,.603),vec3(.69,.403,.139),v.w);
         vec3 light=mix(vec3(.764,.896,.851),vec3(1.,.765,.393),v.w);
@@ -76,14 +76,14 @@ export function damFlood(scene:THREE.Scene,ground:Surface){
   })
   scene.add(water,grains)
   let key=''
-  return (m:Model)=>{
+  return (m:Model,dt:number)=>{
     if(!m.effects||m.p<.84||m.p>=.975){
       grains.visible=water.visible=false
       key=''
       return
     }
     const code=[m.p,m.human,m.dam,m.rain,m.cover,m.resistance].join('/')
-    if(code===key)return
+    const refresh=code!==key
     key=code
     const p=m.p,k=scaling(m)
     const {runoff}=processes(m)
@@ -94,9 +94,10 @@ export function damFlood(scene:THREE.Scene,ground:Surface){
     const volume=stage*(.54+.58*runoff)
     water.visible=grains.visible=volume>.005
     if(!water.visible)return
-    time.value=(p-.84)*112.5
+    // 进度控制洪水水位，水纹与来沙始终顺沟前进。
+    time.value+=dt
     const pool=min(11.94,10.65-k.fillGap+.48+2.96*volume)
-    for(let i=0;i<count;i++){
+    if(refresh)for(let i=0;i<count;i++){
       const row=path[i]!,{x,z}=row
       const bed=elevation(row.bed,natural)
       const upstream=blocked&&x< -22
@@ -122,12 +123,12 @@ export function damFlood(scene:THREE.Scene,ground:Surface){
         flow.setXYZW(2*i+j,j?1:-1,row.alpha,pond,mud)
       }
     }
-    position.needsUpdate=flow.needsUpdate=true
+    if(refresh)position.needsUpdate=flow.needsUpdate=true
     let n=0
     for(const seed of seeds){
       const life=(seed.s+time.value*.139*seed.speed)%1
       const t=blocked?life*(1.48-.48*life):life
-      const stop=blocked?-32+6*k.silt-9*Math.abs(seed.offset):stream.end
+      const stop=blocked?-29-9*Math.abs(seed.offset):stream.end
       const x=start+t*(stop-start)
       const row=path[Math.floor((x-start)/dx)]!
       if(row.alpha<.18)continue

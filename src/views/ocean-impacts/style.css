@@ -1,0 +1,226 @@
+/* 课件主题比公共浮卡的 :where 默认规则更具体，不依赖构建顺序。 */
+main.oi-lab{
+  position:fixed;inset:0;overflow:hidden;background:#1a7e9d;color:#effcff;font:14px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;
+  --glass:linear-gradient(130deg,#062b3af2,#0b3544eb);--ink:#f5fcff;--mint:#76ead8;--soft:#b7d4dd;
+  --gold:#ffdb96;--line:#bbf8ff2c;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--shade:0 9px 30px #031c313a;
+  touch-action:none;isolation:isolate
+}
+.oi-lab *{box-sizing:border-box}
+.oi-lab :is(h1,h2,h3,p,small){padding:0;margin:0;color:inherit}
+.oi-lab button{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;color:inherit;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;font-size:13px;line-height:1.32;white-space:nowrap;padding:0;touch-action:manipulation}
+.oi-lab button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.oi-lab .oi-surface,.oi-lab .oi-shade,.oi-lab .oi-pins{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.oi-lab .oi-shade{pointer-events:none;background:linear-gradient(#031f39a1,transparent 17%,transparent 83%,#022b4266)}
+.oi-lab .oi-pins{pointer-events:none;overflow:hidden}
+.oi-lab .oi-pins span{position:absolute;transform:translate(-50%,calc(-100% - 18px));background:#072d40e6;border:1px solid #e5ffff82;border-radius:6px;box-shadow:0 3px 8px #041a2e36;color:white;font-weight:600;font-size:12px;line-height:1.6;padding:3px 9px;white-space:nowrap}
+.oi-lab .oi-pins span:after,.oi-lab .oi-pins span:before{content:'';position:absolute;left:50%;transform:translateX(-50%);background:var(--point)}
+.oi-lab .oi-pins span:before{top:100%;height:17px;width:1px}
+.oi-lab .oi-pins span:after{top:calc(100% + 14px);height:6px;width:6px;border:1px solid #092f47;border-radius:50%}
+.oi-lab .oi-glass,.oi-lab .oi-tools button{position:absolute;color:var(--ink);background:var(--glass);box-shadow:var(--shade);border:1px solid var(--line);border-radius:16px}
+.oi-lab .oi-brand{position:absolute;display:flex;text-shadow:0 2px 8px #04273eaa;pointer-events:none}
+.oi-lab .oi-brand>div{border-left:1px solid #ffffffaa;padding-left:18px}
+.oi-lab .oi-brand small{display:block;letter-spacing:.24em;font-size:11px;font-weight:600}
+.oi-lab .oi-brand h1{font:700 clamp(18px,1.48vw,30px)/1.55 var(--serif);letter-spacing:.03em}
+.oi-lab .oi-tools{display:flex;gap:9px;position:absolute;right:25px;top:27px}
+.oi-lab .oi-tools button{position:relative;border-radius:10px;padding:0 11px;height:42px}
+.oi-lab .oi-scenes{left:55%;top:25px;display:flex;gap:3px;padding:5px;transform:translateX(-50%)}
+.oi-lab .oi-scenes button{height:42px;padding:0 clamp(12px,1vw,22px);font-weight:600;border-radius:11px;font-size:14px}
+.oi-lab .oi-scenes svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.oi-lab :is(.oi-scenes,.oi-tabs,.oi-cam) button[aria-pressed=true],.oi-lab .oi-play{background:var(--mint);color:#073644;font-weight:700}
+.oi-lab .oi-story{width:clamp(266px,20vw,350px);left:28px;top:135px;padding:20px 21px 18px;max-height:calc(100dvh - 330px);overflow:auto;scrollbar-width:thin;scrollbar-color:#53868c transparent;touch-action:pan-y}
+.oi-lab .oi-over{display:flex;gap:10px;align-items:center;letter-spacing:.03em;font-size:12px;color:var(--mint);line-height:1.5}
+.oi-lab .oi-over b{font:italic 700 23px Georgia;color:var(--gold)}
+.oi-lab .oi-over i{width:18px;height:1px;background:var(--line);flex:none}
+.oi-lab h2{font:700 clamp(18px,1.3vw,24px)/1.55 var(--serif);margin:10px 0}
+.oi-lab .oi-story p{line-height:1.9;font-size:14px;color:#e2f2f7}
+.oi-lab .oi-story small{display:block;color:var(--soft);font-size:11px;line-height:1.72}
+.oi-lab .oi-data{display:grid;gap:9px;margin:14px 0 11px;border-top:1px solid var(--line);padding-top:14px}
+.oi-lab .oi-stat{display:flex;align-items:center;gap:7px;font-size:12px;color:#daebf0}
+.oi-lab .oi-stat>div{flex:1;min-width:12px;display:grid;gap:4px;background:#daf8ff1c;border-radius:4px;overflow:hidden}
+.oi-lab .oi-stat i{height:5px;border-radius:3px;background:var(--mint)}
+.oi-lab .oi-stat strong,.oi-lab .oi-stat b{color:var(--mint);font-size:13px;font-variant-numeric:tabular-nums}
+.oi-lab .oi-stat b{color:var(--gold)}
+.oi-lab .oi-stat i+i{background:var(--gold)}
+.oi-lab .oi-key{display:flex;gap:14px;font-size:12px;color:var(--soft)}
+.oi-lab .oi-key span:before{content:'';display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:50%;margin-right:5px}
+.oi-lab .oi-key span+span:before,.oi-lab .oi-plankton span:first-child:before{background:var(--gold)}
+.oi-lab .oi-plankton{margin-top:15px;justify-content:space-between;gap:3px}
+.oi-lab .oi-plankton span:nth-child(2):before{background:#b9e864}
+.oi-lab .oi-plankton span:last-child:before{background:#ff987e}
+.oi-lab .oi-guide.floating-feature-card{
+  --feature-bg:var(--glass);--feature-head-bg:transparent;--feature-title:var(--mint);--feature-text:var(--ink);
+  --feature-muted:var(--soft);--feature-button-border:var(--line);--feature-button-bg:#d2f7ff12;
+  --feature-divider:var(--line);--feature-border:var(--line);box-shadow:var(--shade);border-radius:16px;
+  max-width:calc(100vw - 24px);max-height:calc(100dvh - 228px)
+}
+.oi-lab .oi-guide:not(.collapsed){width:clamp(304px,21.5vw,352px);height:auto}
+.oi-lab .oi-guide .feature-card-head{min-height:52px;padding:10px 16px}
+.oi-lab .oi-guide .feature-card-title-line{display:flex;align-items:center;gap:9px;color:var(--mint)}
+.oi-lab .oi-guide .feature-card-title-label{font:700 18px/1.6 var(--serif);color:var(--ink);letter-spacing:.08em}
+.oi-lab .oi-guide .collapse-btn{background:#d2f7ff12;border:1px solid var(--line);color:var(--mint);width:29px;height:29px;font-size:18px}
+.oi-lab .oi-guide .feature-card-content{overflow:auto;min-height:0;padding:12px 16px 4px;scrollbar-width:thin;scrollbar-color:#5c8797 transparent;touch-action:pan-y;overscroll-behavior:contain}
+.oi-lab .oi-guide .feature-resize-handle{width:20px;height:20px;background:transparent;border:0;box-shadow:none;bottom:2px}
+.oi-lab .oi-tabs,.oi-lab .oi-set,.oi-lab .oi-flags{display:flex;gap:6px}
+.oi-lab .oi-tabs{background:#021b2a77;border-radius:10px;padding:4px}
+.oi-lab :is(.oi-tabs,.oi-set) button{flex:1;min-height:34px}
+.oi-lab .oi-set button,.oi-lab .oi-path,.oi-lab .oi-task button{background:#c7f4ff12;border:1px solid var(--line);min-height:36px}
+.oi-lab :is(.oi-set,.oi-guide) button:is(.oi-path,[aria-pressed]):not(.oi-tabs button)[aria-pressed=true]{color:var(--mint);border-color:#60e5cf99;background:#50c8b62e}
+.oi-lab h3,.oi-lab .oi-guide label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#edfaff;margin:15px 0 7px;font-weight:600;font-size:14px}
+.oi-lab h3 small{font-weight:400;color:var(--soft);font-size:11px}
+.oi-lab .oi-guide label b{font-variant-numeric:tabular-nums;color:var(--mint)}
+.oi-lab .oi-guide :is(.oi-note,.oi-answer,.oi-shore){background:#2c546578;border-radius:9px;color:#cfeaf0;font-size:12px;line-height:1.8;padding:10px 12px;margin:14px 0}
+.oi-lab .oi-guide .oi-shore{margin:4px 0;padding:7px 8px}
+.oi-lab .oi-task button{justify-content:start;white-space:normal;text-align:left;padding:7px;width:100%;margin-top:8px}
+.oi-lab .oi-task b{display:block;color:var(--mint)}
+.oi-lab .oi-guide .oi-save,.oi-lab .oi-compare{width:100%;margin-top:14px;min-height:37px;border:1px solid #72c3cc66;border-radius:9px;color:#b1eff2;background:#a0ecf50d}
+.oi-lab .oi-compare{padding:7px 8px;color:var(--gold);font-size:12px}
+.oi-lab .oi-compare p{margin-bottom:5px}
+.oi-lab .oi-compare button{min-height:28px;color:var(--ink)}
+.oi-lab .oi-flags{border-top:1px solid var(--line);margin-top:14px;justify-content:space-between;padding:12px 1px 2px}
+.oi-lab .oi-flags button{font-size:12px}
+.oi-lab .oi-flags i{width:25px;height:14px;border-radius:20px;background:#547584;position:relative}
+.oi-lab .oi-flags i:after{content:'';position:absolute;width:10px;height:10px;background:white;top:2px;left:2px;border-radius:100%}
+.oi-lab .oi-flags [aria-checked=true] i{background:#209f96}
+.oi-lab .oi-flags [aria-checked=true] i:after{left:13px}
+.oi-lab .oi-path{display:grid;width:100%;grid-template-columns:1fr auto;font-size:11px;gap:6px;padding:8px;text-align:left;margin-top:5px}
+.oi-lab .oi-path i{background:#ffffff22;border-radius:6px;overflow:hidden;height:5px}
+.oi-lab .oi-path i b{display:block;height:100%;background:var(--gold)}
+.oi-lab input[type=range]{width:100%;height:20px;cursor:pointer;touch-action:none;accent-color:var(--mint);margin:2px 0 0}
+.oi-lab .oi-cam{bottom:119px;left:26px;display:flex;padding:5px;border-radius:12px}
+.oi-lab .oi-cam button{padding:9px 12px;font-size:12px}
+.oi-lab footer.oi-glass{bottom:18px;left:50%;transform:translateX(-50%);width:min(1040px,95vw);display:flex;gap:22px;align-items:center;padding:12px 18px}
+.oi-lab .oi-play{min-width:94px;height:44px;font-size:14px}
+.oi-lab .oi-track{flex:1;min-width:0}
+.oi-lab .oi-track>div{display:flex;justify-content:space-between;align-items:center;line-height:1.3;font-size:13px}
+.oi-lab .oi-track small{color:var(--soft);font-size:12px}
+.oi-lab .oi-track input{display:block;appearance:none;background:linear-gradient(to right,var(--mint) var(--played),#9cdae945 var(--played)) center /100% 4px no-repeat}
+.oi-lab .oi-track input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:14px;height:14px;background:var(--mint);border:2px solid #fcffff;box-shadow:0 1px 6px #063c4e}
+.oi-lab .oi-stops button{color:var(--soft);font-size:12px;min-height:20px}
+.oi-lab .oi-stops button[aria-current=step]{color:var(--mint);font-weight:bold}
+.oi-lab .oi-speed{background:#83dfea1c;width:43px;height:38px;color:var(--mint)}
+.oi-lab button:not(:disabled):hover{filter:brightness(1.16);border-color:#83e5dd99}
+.oi-lab dialog{margin:auto;padding:0;border-radius:18px;border:1px solid var(--line);color:var(--ink);background:#093040;width:min(540px,94vw);max-height:85dvh;overflow:auto;touch-action:pan-y}
+.oi-lab dialog article{padding:20px 26px 26px;color:#d8ecf0;line-height:1.9}
+.oi-lab dialog article>button{float:right;background:#ffffff19;width:32px;height:32px}
+.oi-lab dialog::backdrop{background:#011b2999}
+.oi-lab dialog h3{color:var(--mint)}
+.oi-lab dialog small{display:block;color:var(--soft);margin-top:14px}
+.oi-lab .oi-error{position:absolute;top:48%;left:30%;background:#133644;padding:20px}
+@media(max-width:1450px){
+  .oi-lab .oi-scenes{left:57%}
+  .oi-lab .oi-scenes button{padding-inline:9px;font-size:13px}
+  .oi-lab .oi-story{left:20px;top:113px;padding:16px}
+}
+@media(min-width:941px),(min-width:641px) and (min-height:541px){
+  body:has(#__vue-devtools-container__) .oi-lab footer.oi-glass{bottom:34px}
+  body:has(#__vue-devtools-container__) .oi-lab .oi-cam{bottom:132px}
+}
+@media(max-width:1360px){
+  .oi-lab .oi-brand>div{padding-left:10px}
+  .oi-lab .oi-brand h1{max-width:12em;line-height:1.3;text-wrap:balance}
+  .oi-lab .oi-brand small{display:none}
+  .oi-lab .oi-tools span{display:none}
+  .oi-lab .oi-tools{right:12px;gap:5px}
+  .oi-lab .oi-scenes button{padding-inline:9px}
+  .oi-lab .oi-scenes{left:59%}
+  .oi-lab .oi-story{width:235px}
+  .oi-lab .oi-guide:not(.collapsed){width:282px}
+  .oi-lab .oi-guide .feature-card-content{padding-inline:11px}
+}
+@media(max-width:1050px){
+  .oi-lab .oi-scenes svg{display:none}
+  .oi-lab .oi-brand h1{font-size:16px}
+  .oi-lab .oi-tools button{height:34px;padding:0 7px}
+  .oi-lab .oi-scenes button{height:31px;padding:0 6px}
+}
+@media(max-width:850px){
+  .oi-lab .oi-scenes{top:76px;left:50%}
+  .oi-lab .oi-story{top:126px;width:211px;padding:10px}
+  .oi-lab .oi-brand h1{max-width:19em}
+  .oi-lab .oi-guide:not(.collapsed){width:262px}
+}
+@media(max-width:640px),(max-width:940px) and (max-height:540px){
+  .oi-lab .oi-brand>div{padding-left:6px}
+  .oi-lab .oi-brand h1{font-size:clamp(12px,3.5vw,16px);max-width:13em}
+  .oi-lab .oi-tools{top:14px;right:8px;gap:4px}
+  .oi-lab .oi-tools button{height:31px;padding:0 5px;border-radius:8px}
+  .oi-lab .oi-tools svg{width:16px}
+  .oi-lab .oi-scenes{top:62px;padding:3px;gap:1px;left:50%;width:min(378px,96vw);border-radius:11px}
+  .oi-lab .oi-scenes button{flex:1;font-size:12px;border-radius:8px;padding-inline:3px;height:29px}
+  .oi-lab .oi-story{top:106px;left:10px;width:calc(100% - 20px);max-height:min(19dvh,162px);padding:9px 13px}
+  .oi-lab .oi-story h2{font-size:15px;line-height:1.5;margin:0 0 4px}
+  .oi-lab .oi-over{font-size:11px;gap:6px}
+  .oi-lab .oi-over b{font-size:14px}
+  .oi-lab .oi-story p{font-size:12px;line-height:1.6}
+  .oi-lab .oi-data{padding-top:5px;margin:6px 0;gap:4px}
+  .oi-lab .oi-stat{font-size:11px}
+  .oi-lab .oi-guide:not(.collapsed){width:min(350px,100vw - 22px);min-height:0;max-height:min(29dvh,80dvh - 260px)}
+  .oi-lab .oi-guide .feature-card-title-label{font-size:15px}
+  .oi-lab .oi-guide .feature-card-head{min-height:35px;padding:4px 10px}
+  .oi-lab .oi-guide .feature-card-content{padding:5px 11px}
+  .oi-lab .oi-tabs button{min-height:27px}
+  .oi-lab h3,.oi-lab .oi-guide label{margin:7px 0 4px;font-size:12px}
+  .oi-lab .oi-set button{min-height:30px;font-size:12px}
+  .oi-lab .oi-cam{bottom:105px;left:10px;padding:3px}
+  .oi-lab .oi-cam button{padding:6px;font-size:11px;gap:4px}
+  .oi-lab footer.oi-glass{bottom:35px;padding:4px 8px;gap:8px;border-radius:10px}
+  .oi-lab .oi-track small{display:none}
+  .oi-lab .oi-play,.oi-lab .oi-speed{min-width:30px;height:34px;font-size:11px;width:32px}
+  .oi-lab .oi-play svg{display:none}
+  .oi-lab .oi-stops button{font-size:clamp(9px,2.8vw,11px)}
+  .oi-lab .oi-pins span{font-size:10px;padding:1px 5px}
+}
+@media(min-width:510px) and (max-width:940px) and (max-height:540px){
+  .oi-lab .oi-brand h1{font-size:13px;max-width:10em}
+  .oi-lab>header.oi-brand:has(> .lesson-brand-logo){top:4px;left:12px;gap:7px;height:50px}
+  .oi-lab .oi-brand .lesson-brand-logo{width:56px;height:38px}
+  .oi-lab .oi-scenes{top:56px}
+  .oi-lab .oi-story{width:min(28vw,200px);top:98px;max-height:calc(100dvh - 246px);padding:7px 9px}
+  .oi-lab .oi-guide:not(.collapsed){width:min(39vw,238px);max-height:calc(100dvh - 246px)}
+  .oi-lab .oi-guide .feature-card-head{min-height:33px;padding-block:2px}
+  .oi-lab .oi-story h2{font-size:13px}
+  .oi-lab .oi-stat,.oi-lab .oi-story p{font-size:11px}
+  .oi-lab .oi-guide .feature-card-content{padding-inline:8px}
+  .oi-lab .oi-path{font-size:10px;padding:6px 4px}
+  .oi-lab .oi-tabs{padding:0}
+  .oi-lab .oi-guide .feature-resize-handle{width:16px;height:16px}
+}
+
+/* 仅为本地课件目录的返回按钮留位，避免覆盖倍速和最后一站。 */
+.app-container main.oi-lab ~ button.back-home-btn{right:10px;top:72px;bottom:auto;width:32px;height:32px}
+@media(min-width:851px) and (max-width:1100px){
+  .oi-lab .oi-story{width:202px;padding:12px}
+  .oi-lab .oi-guide:not(.collapsed){width:244px}
+}
+@media(min-width:641px) and (max-width:850px) and (min-height:541px){
+  .oi-lab>header.oi-brand:has(> .lesson-brand-logo){top:4px}
+  .oi-lab .oi-scenes{top:80px}
+  .oi-lab .oi-story{top:130px;width:min(400px,41vw);max-height:min(18dvh,168px)}
+  .oi-lab .oi-story p{font-size:13px;line-height:1.55}
+  .oi-lab .oi-guide:not(.collapsed){width:348px;min-height:0;max-height:min(28dvh,80dvh - 260px)}
+}
+@media(max-width:640px),(max-width:940px) and (max-height:540px){
+  .app-container main.oi-lab ~ button.back-home-btn{top:auto;bottom:105px}
+}
+@media(max-width:365px){
+  .oi-lab .oi-brand h1{max-width:10em}
+}
+@media(min-width:510px) and (max-width:940px) and (max-height:369px){
+  .oi-lab .oi-guide:not(.collapsed){max-height:calc(100dvh - 204px)}
+  .app-container main.oi-lab ~ button.back-home-btn{right:45%;bottom:105px}
+}
+
+@media(max-width:850px) and (min-height:541px) and (max-height:850px){
+  .oi-lab .oi-story{max-height:min(16dvh,116px)}
+  .oi-lab .oi-guide:not(.collapsed){max-height:min(26dvh,80dvh - 260px)}
+}
+
+@media(max-width:640px) and (max-height:610px) and (min-height:541px){
+  .oi-lab .oi-story{max-height:13dvh}
+  .oi-lab .oi-guide:not(.collapsed){max-height:23dvh}
+}
+@media(min-width:510px) and (max-width:600px) and (max-height:369px){
+  .oi-lab .oi-guide:not(.collapsed){width:34.5vw}
+  .oi-lab .oi-guide .feature-card-content{padding-inline:5px}
+  .oi-lab .oi-tabs button{padding-inline:3px;font-size:11px}
+}

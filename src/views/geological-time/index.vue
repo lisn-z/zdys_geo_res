@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <div class="card-footnote" aria-live="polite">{{ focusOrbit ? '正在环绕此区段 · 拖动或滚轮可停止' : roaming ?
-            '沿白色箭头由古至今·可暂停近览' :
+            '沿线前进时可拖动环顾、滚轮或双指缩放' :
             focusedIndex !== null ? '正在近览此区段 · 可进入全景或旋转观察' : '点击年代聚焦 · 全景由此进入' }}</div>
         </aside>
 

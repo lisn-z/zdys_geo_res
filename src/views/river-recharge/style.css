@@ -1,0 +1,15 @@
+.recharge-lab .rr-hydro,.recharge-lab .rr-hydro text{-webkit-user-select:none;user-select:none}
+.recharge-lab .rr-hydro{display:block;width:100%;cursor:crosshair;touch-action:none;margin:8px auto 2px}
+.recharge-lab .rr-hydro text{font:11px Arial,sans-serif;fill:var(--muted)}
+.recharge-lab .rr-reading{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--muted)}
+.recharge-lab .rr-reading strong{font:700 26px/1.2 Georgia,serif;color:var(--blue)}
+.recharge-lab .rr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.recharge-lab .ws-body .ws-station b{margin-left:auto;font-variant-numeric:tabular-nums}
+.recharge-lab .ws-body input[type=range]{width:100%;accent-color:var(--blue);touch-action:none}
+.recharge-lab .ws-story .rr-diff{color:#a74d14}
+/* 竖屏故事卡同时保留流量数值和月份轴，避免拖动曲线时还要滚动卡片。 */
+@media(max-width:640px) and (min-height:480px),(max-width:480px){
+ .recharge-lab .rr-reading strong{font-size:20px}
+ .recharge-lab .rr-hydro{max-width:246px;margin:1px auto}
+ .recharge-lab .rr-hydro text{font-size:13px}
+}

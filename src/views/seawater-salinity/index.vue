@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ChevronDown, Copy, Maximize, Minimize, PanelRight, RotateCcw, Info, X } from 'lucide'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import LessonIcon from './LessonIcon.vue'
@@ -16,6 +16,9 @@ const scenario = ref('custom')
 const scene = ref<InstanceType<typeof BayScene>>()
 const panels = ref(true)
 const compact = ref(false)
+const panelBottom = ref(19)
+const controlsCard = ref<InstanceType<typeof FloatingFeatureCard>>()
+const dataCard = ref<InstanceType<typeof FloatingFeatureCard>>()
 const controlsFolded = ref(false)
 const dataFolded = ref(false)
 const fullscreen = ref(false)
@@ -25,6 +28,11 @@ const modal = ref(false)
 const notice = ref('')
 let noticeTimer: ReturnType<typeof setTimeout>
 const panelTop = computed(() => compact.value ? 125 : 108)
+const rowOffset = ref(0)
+// 首次挂载与切换面板共用同一位置，避免数据看板挡住参数卡的收起按钮。
+function cardTop(folded: boolean) {
+  return panelTop.value + (folded ? 0 : rowOffset.value)
+}
 
 function notify(message: string) {
   clearTimeout(noticeTimer)
@@ -67,13 +75,22 @@ async function toggleFullScreen() {
     notify('当前窗口不支持全屏，可在浏览器中按 F11')
   }
 }
+async function stackCards() {
+  await nextTick()
+  if (!compact.value || !panels.value) return
+  // 窄屏展开的卡片在另一张标题条下方，保留另一侧的展开按钮。
+  controlsCard.value?.moveTo({left: 12, top: cardTop(controlsFolded.value)})
+  dataCard.value?.moveTo({right: 12, top: cardTop(dataFolded.value)})
+}
 function viewportChanged() {
   const folded = window.innerWidth < 930
-  if (compact.value !== folded) {
-    compact.value = folded
-    controlsFolded.value = dataFolded.value = folded
-  }
+  if (folded && !compact.value && !controlsFolded.value && !dataFolded.value) dataFolded.value = true
+  compact.value = folded
+  rowOffset.value = window.innerWidth < 500 ? 52 : 0
+  panelBottom.value = !folded ? 19 : window.innerWidth <= 575 ? 94 : 64
+  void stackCards()
 }
+watch([controlsFolded, dataFolded, panels], stackCards)
 watch(controlsFolded, folded => { if (compact.value && !folded) dataFolded.value = true })
 watch(dataFolded, folded => { if (compact.value && !folded) controlsFolded.value = true })
 onMounted(() => {
@@ -136,15 +153,15 @@ const factors = [
       </div>
     </header>
 
-    <FloatingFeatureCard v-show="panels" :key="'controls-' + compact" v-model:collapsed="controlsFolded"
+    <FloatingFeatureCard mobile-slide ref="controlsCard" v-show="panels" :key="'controls-' + compact" v-model:collapsed="controlsFolded"
       class="sal-card sal-controls" title="环境参数" variant="control" light
-      :initial-top="panelTop" :initial-left="compact ? 12 : 24" :bottom-inset="19"
+      :initial-top="cardTop(controlsFolded)" :initial-left="compact ? 12 : 24" :bottom-inset="panelBottom"
       :min-width="260" :min-height="200">
       <ConditionsPanel :params="params" @change="change" @restore="restore" />
     </FloatingFeatureCard>
-    <FloatingFeatureCard v-show="panels" :key="'data-' + compact" v-model:collapsed="dataFolded"
+    <FloatingFeatureCard mobile-slide ref="dataCard" v-show="panels" :key="'data-' + compact" v-model:collapsed="dataFolded"
       class="sal-card sal-data" title="数据看板" variant="data" light
-      :initial-top="panelTop" :initial-right="compact ? 12 : 24" :bottom-inset="19"
+      :initial-top="cardTop(dataFolded)" :initial-right="compact ? 12 : 24" :bottom-inset="panelBottom"
       :min-width="260" :min-height="200">
       <DataPanel :params="params" :result="result" :saved="saved" @clear="saved = undefined" />
     </FloatingFeatureCard>

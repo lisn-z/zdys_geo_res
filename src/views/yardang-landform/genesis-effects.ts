@@ -8,7 +8,7 @@ const smooth=(a:number,b:number,x:number)=>{const t=clamp((x-a)/(b-a));return t*
 
 /** Lake water is clipped against the very same evolving ground as the lesson.
  * The lake never stands on an opaque plate; falling grains stop at that ground.
- * `time` is the lesson clock, so pause and scrub are deterministic.
+ * Seeking changes lake level and terrain. Only playback advances the currents.
  */
 export function createGenesisEffects(surfaceHeight:(x:number,z:number)=>number){
  const root=new THREE.Group();root.name='yardang-lake-and-initial-runoff'
@@ -89,7 +89,10 @@ export function createGenesisEffects(surfaceHeight:(x:number,z:number)=>number){
  flowGeo.setAttribute('position',new THREE.BufferAttribute(flowPos,3))
  const flowMat=new THREE.LineBasicMaterial({color:'#63b2bd',transparent:true,opacity:.8,depthWrite:false}),flow=new THREE.LineSegments(flowGeo,flowMat);flow.frustumCulled=false;root.add(flow)
  let previousProgress=-1,refresh=0,settling=0,previousDt=0,previousVisible=false,previousConditions='',lastSedimentKey=''
- function update(stage:FormationTimeline,time:number,dt:number,conditions:Conditions,visible:boolean){
+ let time=0,sedimentTime=0
+ function update(stage:FormationTimeline,waterDt:number,dt:number,conditions:Conditions,visible:boolean){
+  time+=waterDt
+  sedimentTime+=waterDt*(1-.7*stage.drying)
   root.visible=visible;if(!visible){previousVisible=false;return}
   water.visible=stage.progress<.34;river.visible=water.visible&&stage.drying<1;sediment.mesh.visible=stage.progress<.30;rain.visible=flow.visible=carried.mesh.visible=stage.runoff>.005&&conditions.runoff>0
   const feed=1-smooth(.05,.88,stage.drying)
@@ -123,7 +126,7 @@ export function createGenesisEffects(surfaceHeight:(x:number,z:number)=>number){
   const sedimentKey=`${time}:${stage.progress}:${stage.waterLevel}:${stage.drying}`
   if(sediment.mesh.visible&&(sedimentKey!==lastSedimentKey||dt>0||stopped||restored||conditionsChanged)){
    for(let i=0;i<sedimentCount;i++){
-    const q=(hash(i+17)+time*(i<600?.04:.025)*(1-.7*stage.drying))%1
+    const q=(hash(i+17)+sedimentTime*(i<600?.04:.025))%1
     let x:number,z:number,level:number,fall:number
     if(i<600){
      const t=q*.82,p=riverSamples[Math.round(t*riverRows)]!,across=(hash(i+42)-.5)*p.halfWidth*.9

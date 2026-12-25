@@ -224,7 +224,8 @@ export function createLoess(host:HTMLElement,select:(id:Topic)=>void,manual:()=>
     if(!pendingSize&&(now-last<interval||(!moving&&!dirty&&!model.effects)))return
     if(pendingSize)resize()
     if(width===0)return
-    clock+=Math.min(.1,(now-last)*.001)
+    const dt=model.effects?Math.min(.1,Math.max(0,(now-last)*.001)):0
+    clock+=dt
     last=now
     if(refresh){
       land.update(model)
@@ -243,8 +244,8 @@ export function createLoess(host:HTMLElement,select:(id:Topic)=>void,manual:()=>
     controls.target.clamp(low,high)
     camera.position.y=Math.max(camera.position.y,land.surface(camera.position.x,camera.position.z)+2.4,2.8)
     camera.lookAt(controls.target)
-    effects(model,clock)
-    flood(model)
+    effects(model,clock,dt)
+    flood(model,dt)
     renderer.render(scene,camera)
     if(dirty)annotate()
     dirty=false

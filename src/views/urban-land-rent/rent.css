@@ -71,3 +71,57 @@
 @media(max-height:650px){.rent-page .rent-chart-card{height:calc(100dvh - 230px)}}
 
 .rent-page .rent-demo-surface-section .rent-traffic-options{margin-bottom:10px}.rent-page .rent-modes-section .rent-mode-options button{min-height:58px;gap:4px;padding:8px 3px}.rent-page .rent-modes-section .rent-mode-options svg{display:none}
+
+/* 手机的两个面板留出视角栏与进度栏，面板正文独立滚动。 */
+@media(max-width:760px),(max-width:940px) and (max-height:540px){
+  .rent-page{--story-space:min(16dvh,132px);--story-width:min(220px,100vw - 326px)}
+  .rent-page .floating-feature-card:is(.rent-control,.rent-chart-card){min-height:0;max-width:calc(100vw - var(--story-width) - 32px)}
+  .rent-page .floating-feature-card.collapsed{width:min(146px,50vw - 17px);height:auto;max-width:none}
+  .rent-page .floating-feature-card:not(.collapsed){height:min(46dvh,100dvh - 276px)}
+  .rent-page .floating-feature-card .feature-card-head{padding:6px 10px;min-height:40px}
+  .rent-page .floating-feature-card .feature-card-content{overscroll-behavior:contain;touch-action:pan-y}
+  .rent-page .rent-header{padding:10px;gap:5px}
+  .rent-page .rent-brand{gap:5px}
+  .rent-page .rent-brand img{width:65px;height:42px}
+  .rent-page .rent-brand>div{padding-left:7px}
+  .rent-page .rent-brand h1{font-size:14px;letter-spacing:0;max-width:none;text-wrap:balance}
+  .rent-page .rent-header-actions{flex-wrap:nowrap;max-width:none}
+  .rent-page .rent-brand p,.rent-page .rent-brand span{display:none}
+  .rent-page .rent-experience-switch{position:absolute;right:10px;top:63px}
+  .rent-page.rent-mode-curves:not(.rent-student-mode) .rent-story{display:block}
+  .rent-page .rent-story{top:106px;left:11px;width:var(--story-width);max-height:var(--story-space);overscroll-behavior:contain}
+  .rent-page .rent-story h2,.rent-page .rent-eyebrow{display:inline;font-size:14px;margin-right:6px}
+  .rent-page .rent-story p{margin-top:5px;padding:6px 9px;font-size:12px;line-height:1.5}
+  .rent-page .rent-footer{bottom:10px;left:10px;right:10px;min-height:0;padding:9px 8px}
+  .rent-page .rent-views{bottom:108px;left:10px;right:10px;padding:3px;gap:1px;justify-content:space-around}
+  .rent-page .rent-views button{padding:4px 2px;gap:3px}
+  .rent-page .rent-control-body{padding:10px 12px 20px}
+  /* 曲面本身响应旋转，左右保留可竖向滑动正文的区域。 */
+  .rent-page .rent-demo-surface-frame{height:clamp(202px,31dvh,276px);margin-inline:9px}
+  body:has(#__vue-devtools-container__) .rent-page .rent-footer{bottom:40px;padding-block:3px}
+  body:has(#__vue-devtools-container__) .rent-page .rent-progress input{margin:8px 0}
+}
+@media(max-width:499px){
+  .rent-page .rent-story{width:min(336px,100vw - 22px)}
+  .rent-page .floating-feature-card:not(.collapsed){width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:max(95px,100dvh - 327px - var(--story-space))}
+}
+@media(max-width:940px) and (min-width:500px) and (max-height:540px){
+  .rent-page .rent-experience-switch{top:10px;right:148px}
+  .rent-page .rent-header-actions{flex-wrap:nowrap}
+  .rent-page .rent-brand h1{font-size:13px;max-width:max(92px,100vw - 390px)}
+  .rent-page .rent-story{top:64px;max-height:calc(100dvh - 229px)}
+  .rent-page .rent-footer{padding:4px 8px;gap:10px;bottom:6px}
+  .rent-page .rent-progress input{margin:10px 0 6px}
+  .rent-page .rent-progress-heading strong{font-size:14px}
+  .rent-page .rent-views{bottom:72px;right:auto}
+  .rent-page .rent-views button{padding:1px 6px;min-height:24px}
+  .rent-page .floating-feature-card:not(.collapsed){height:calc(100dvh - 177px);max-height:calc(100dvh - 177px)}
+  .rent-page .floating-feature-card .feature-card-title strong{display:none}
+  body:has(#__vue-devtools-container__) .rent-page .rent-views{bottom:106px}
+  body:has(#__vue-devtools-container__) .rent-page .floating-feature-card:not(.collapsed){max-height:calc(100dvh - 211px)}
+  body:has(#__vue-devtools-container__) .rent-page .rent-story{max-height:calc(100dvh - 266px)}
+}
+@media(max-width:940px) and (min-width:500px) and (max-height:350px){
+  .rent-page .rent-story .rent-eyebrow{display:none}
+  .rent-page .rent-story h2{font-size:13px;letter-spacing:0}
+}

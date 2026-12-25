@@ -2,8 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from '@/components/common/landform-lab/Icon.vue'
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
 import '@/components/common/landform-lab/lab.css'
 import './river.css'
+import '@/components/common/landform-lab/mobile-panels.css'
 import HeadcutSection from './HeadcutSection.vue'
 import { lessons, lessonFor, narrative, phase, type Topic, type View } from './lesson'
 import { uses, type UseId } from './riverside'
@@ -12,9 +15,10 @@ import type { Section } from './survey'
 import type { ProcessId } from './contract'
 import { captureRate } from './contract'
 
+const mobilePanels=useMobilePanels()
 const logoUrl='https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png'
 const host=ref<HTMLElement>(), info=ref<HTMLDialogElement>()
-const ready=ref(false), error=ref(''), collapsed=ref(false), panel=ref(window.innerWidth>=970)
+const ready=ref(false), error=ref(''), collapsed=ref(false), panel=ref(true)
 const speed=ref(1), playing=ref(false), tour=ref(false), view=ref<View|'custom'>('wide')
 const id=ref<ProcessId>('overview'), progress=ref(0), level=ref(1), place=ref<UseId>()
 const section=shallowRef<Section|null>(null)
@@ -62,9 +66,7 @@ function fly(to:View) {
   view.value=to
   scene?.fly(to)
 }
-function narrow(){if(window.innerWidth<970)panel.value=false}
 function select(topic:Topic, guided=false, p=0, play=true) {
-  narrow()
   source.value=false;group.value='land'
   single=false;id.value=topic;place.value=undefined;progress.value=p
   slope.value=resistance.value=1
@@ -73,7 +75,7 @@ function select(topic:Topic, guided=false, p=0, play=true) {
   fly('focus')
 }
 function snow(guided=false) {
-  narrow();source.value=true;id.value='overview';place.value=undefined
+  source.value=true;id.value='overview';place.value=undefined
   group.value='land';level.value=1;progress.value=0;playing.value=true;tour.value=guided
   layers.section=false;postpone=0
   fly('focus')
@@ -86,7 +88,7 @@ function overview() {
   fly('wide')
 }
 function visit(key:UseId) {
-  narrow();source.value=false;group.value='use'
+  source.value=false;group.value='use'
   playing.value=tour.value=false
   id.value='overview';level.value=1;progress.value=0
   place.value=key;layers.human=true;layers.section=false
@@ -101,7 +103,7 @@ function clickMark(link?:Topic|UseId) {
 function reset(){
   slope.value=resistance.value=1
   generating.value=true;speed.value=1;Object.assign(layers,defaults)
-  collapsed.value=false;panel.value=window.innerWidth>=970
+  collapsed.value=false;panel.value=true
   overview()
 }
 function start(){
@@ -189,7 +191,7 @@ onBeforeUnmount(()=>{cancelAnimationFrame(firstFrame);scene?.dispose()})
 </script>
 
 <template>
-  <main class="lab-page river-lab" @contextmenu.prevent @pointerup="onLayout">
+  <main class="lab-page river-lab" data-landform-panels @contextmenu.prevent @pointerup="onLayout">
     <div ref="host" class="lab-scene"></div>
     <div class="lab-shade"></div>
     <header class="lab-header">
@@ -224,7 +226,7 @@ onBeforeUnmount(()=>{cancelAnimationFrame(firstFrame);scene?.dispose()})
           :style="{left:(m.x+m.dx)+'px', top:(m.y+m.dy)+'px'}" @click="clickMark(m.mark[3])">{{ m.mark[1] }}</component>
       </template>
     </div>
-    <section class="lab-story">
+    <section v-mobile-story class="lab-story">
       <div class="rv-reading">
         <div class="l-eyebrow">
           <b>{{ source?'源头':all?(place?'人文':'全景'):two(number+1) }}</b><i/>{{ source?'河流补给 · 冰雪消融':focus?'河流与人类活动':all?'从源头到河口':current.zone+' · '+current.action }}
@@ -258,8 +260,8 @@ onBeforeUnmount(()=>{cancelAnimationFrame(firstFrame);scene?.dispose()})
         <div class="rv-legend"><span>┄ 初始地表</span><span class="cut">侵蚀</span><span class="fill">堆积</span><span class="water">河水</span></div>
       </div>
     </section>
-    <FloatingFeatureCard v-if="panel" v-model:collapsed="collapsed" class="lab-control" title="流域导览" light
-      variant="control" :initial-top="92" :initial-right="24" :bottom-inset="132" :min-width="278" :min-height="240">
+    <FloatingFeatureCard mobile-slide v-if="panel" v-model:collapsed="collapsed" class="lab-control" title="流域导览" light
+      variant="control" :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:132" :min-width="278" :min-height="240">
       <template #title-prefix>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m1 14 6-10 3.5 5L14 2l8 12M5 10l2-1 2 1M12 6l2 1 2-1M2 15q3 2 6 0t6 0 7 0M3 20q3 2 6 0t6 0 6 0" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>

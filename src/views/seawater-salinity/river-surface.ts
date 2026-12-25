@@ -10,10 +10,10 @@ export function createRiverSurface(
 ) {
   if (points.length < 2) throw new Error('河道至少需要两个采样点')
   const uniforms = {
-    time: { value: 0 },
+    rippleTravel: { value: 0 },
     waterNormal: { value: normalMap },
     sunDir: { value: sunDirection },
-    flow: { value: 1 },
+    streakTravel: { value: 0 },
     mouthFraction: { value: 1 },
   }
   const material = new THREE.ShaderMaterial({
@@ -23,12 +23,11 @@ export function createRiverSurface(
     uniforms,
     vertexShader: `attribute float bedDepth;varying vec2 vUv;varying vec3 vWorld;varying float vDepth;
       void main(){vUv=uv;vDepth=bedDepth;vWorld=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform float time,flow,mouthFraction;uniform sampler2D waterNormal;uniform vec3 sunDir;
+    fragmentShader: `uniform float rippleTravel,streakTravel,mouthFraction;uniform sampler2D waterNormal;uniform vec3 sunDir;
       varying vec2 vUv;varying vec3 vWorld;varying float vDepth;
       void main(){
-        float speed=.015+flow*.002;
-        vec3 a=texture2D(waterNormal,vec2(vUv.x*.45,vUv.y*5.-time*speed)).rgb*2.-1.;
-        vec3 b=texture2D(waterNormal,vWorld.xz*.72+vec2(time*.012,-time*.017)).rgb*2.-1.;
+        vec3 a=texture2D(waterNormal,vec2(vUv.x*.45,vUv.y*5.-rippleTravel)).rgb*2.-1.;
+        vec3 b=texture2D(waterNormal,vec2(vUv.x*.86,vUv.y*9.-rippleTravel*1.8)).rgb*2.-1.;
         vec3 N=normalize(vec3(a.x*.22+b.x*.11,1.,a.y*.18+b.y*.09));
         vec3 V=normalize(cameraPosition-vWorld),H=normalize(sunDir+V);
         float fres=pow(1.-max(dot(N,V),0.),3.);
@@ -42,8 +41,9 @@ export function createRiverSurface(
         float highlights=0.;
         for(int i=0;i<5;i++){
           float lane=float(i),center=.14+lane*.18+.025*sin(vUv.y*23.+lane*2.1);
-          float crossFade=exp(-pow((vUv.x-center)/.024,2.));
-          float travel=fract(vUv.y*9.-time*(.18+flow*.016)+lane*.237);
+          float offsetX=(vUv.x-center)/.024;
+          float crossFade=exp(-offsetX*offsetX);
+          float travel=fract(vUv.y*9.-streakTravel+lane*.237);
           float dash=smoothstep(.03,.12,travel)*(1.-smoothstep(.24,.39,travel));
           highlights+=crossFade*dash;
         }
@@ -87,9 +87,15 @@ export function createRiverSurface(
   let mouthIndex = points.length - 1
   let lastFlow = -1,
     lastLevel = NaN
+  let lastTime = 0
   function update(time: number, flow: number, level: number) {
-    uniforms.time.value = time
-    uniforms.flow.value = flow
+    // River UVs increase downstream. A new discharge only affects future motion.
+    const dt = Math.max(0, time - lastTime)
+    lastTime = time
+    if (flow > 0) {
+      uniforms.rippleTravel.value += dt * (.015 + flow * .002)
+      uniforms.streakTravel.value += dt * (.18 + flow * .016)
+    }
     mesh.visible = flow > 0
     if (flow === lastFlow && level === lastLevel) return
     // Stop at the first location where both riverbanks open into the sea.

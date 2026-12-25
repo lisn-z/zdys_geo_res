@@ -1,0 +1,269 @@
+.app-container:has(> .air-explorer)>.back-home-btn{display:none!important}
+.air-explorer{
+  position:fixed;inset:0;overflow:hidden;isolation:isolate;color-scheme:light;
+  --frost:linear-gradient(158deg,rgba(255,254,249,.985),rgba(242,248,252,.974));
+  --ink:#193952;--accent:#165d95;--dim:#45617b;--mist:#e5eff8;--line:#cbdce8;
+  --edge:1px solid #ffffffde;
+  --shadow:0 8px 28px #142f482b,0 2px 6px #22395914;
+  background:#112940;color:white;text-align:left;font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.air-explorer *{box-sizing:border-box}
+.air-explorer :is(h1,h2,p,small){color:inherit;margin:0;padding:0}
+.air-explorer .ae-scene,.air-explorer .ae-shade{position:absolute;inset:0}
+.air-explorer .ae-scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.air-explorer .ae-scene canvas:active{cursor:grabbing}
+.air-explorer .ae-shade{background:linear-gradient(180deg,#07192f59,transparent 21%,transparent 68%,#0b18253d),linear-gradient(90deg,#0412212e,transparent 36%,transparent 76%,#04172e36);pointer-events:none}
+.air-explorer button{
+  background:var(--mist);color:var(--ink);border:1px solid transparent;border-radius:9px;margin:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;cursor:pointer;
+  font-weight:500;font-family:inherit;font-size:13px;line-height:1.4;transition:background .16s,color .16s;
+}
+.air-explorer button:hover{background:#d4e9fa}
+.air-explorer button:focus-visible,.air-explorer input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.air-explorer button[aria-pressed=true]{background:#cee6f9;border-color:#97c1e6;color:#124b7a}
+.air-explorer .ae-top{position:absolute;left:max(25px,2.2vw);top:25px;display:flex;align-items:center;gap:24px;text-shadow:0 2px 8px #0316278f;pointer-events:none}
+.air-explorer .ae-top div{border-left:1px solid #ffffff76;padding-left:21px}
+.air-explorer .ae-top small{font-size:12px;letter-spacing:.27em;color:#ebf7ff}
+.air-explorer .ae-top h1{font:700 clamp(26px,1.76vw,42px)/1.45 "Songti SC","SimSun",serif;letter-spacing:.12em}
+.air-explorer :is(.ae-tools button,.ae-panel,.ae-instruments,.ae-nav,.ae-dock,.ae-guide){
+  background:var(--frost);border:var(--edge);border-radius:18px;box-shadow:var(--shadow);color:var(--ink)
+}
+.air-explorer .ae-tools{position:absolute;top:25px;right:2vw;display:flex;gap:8px}
+.air-explorer .ae-tools button{height:40px;padding:0 11px;border-radius:11px}
+.air-explorer .ae-tools button:hover,.air-explorer .ae-panel .collapse-btn:hover{background:#d5e8f9}
+.air-explorer .floating-feature-card.ae-panel{
+  --feature-bg:var(--frost);--feature-head-bg:transparent;--feature-text:var(--ink);--feature-title:var(--accent);
+  --feature-border:#fff;--feature-divider:transparent;--feature-button-bg:var(--mist);--feature-button-border:transparent;
+  max-height:calc(100dvh - 74px);max-width:calc(100vw - 20px);backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:var(--shadow);border-radius:17px
+}
+.air-explorer .ae-panel:not(.collapsed){width:clamp(312px,21vw,375px);max-height:calc(100dvh - 324px)}
+/* 手机版由浮卡在实际纵向拖动后放开高度。按下把手时不能先跳到内容全高。 */
+@media (min-width:941px), (min-width:641px) and (min-height:541px) {
+  .air-explorer .ae-panel.adjusted:not(.collapsed){max-height:calc(100dvh - 74px)}
+}
+.air-explorer .ae-panel .feature-card-head{min-height:48px;padding:10px 15px 7px;color:var(--accent)}
+.air-explorer .ae-panel.collapsed .feature-card-head{padding:8px 11px}
+.air-explorer .ae-panel .feature-card-title-label{font:700 17px/1.4 "Songti SC","SimSun",serif;color:var(--ink)}
+.air-explorer .ae-panel .collapse-btn{width:31px;height:31px;padding:0;font-size:17px;background:var(--mist);color:var(--accent)}
+.air-explorer .ae-panel .feature-resize-handle{width:23px;height:23px;padding:0;background:transparent;border:none;box-shadow:none;bottom:3px}
+.air-explorer .ae-panel .feature-card-content{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.air-explorer .ae-sheet{
+  padding:2px 15px 23px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;flex:1 1 auto;
+  scrollbar-width:thin;scrollbar-color:#becfdd transparent
+}
+.air-explorer .ae-sheet p,.air-explorer .ae-guide p{font-size:clamp(14px,.77vw,17px);line-height:1.8;color:#2d4a62;margin:11px 0 14px}
+.air-explorer .ae-row,.air-explorer .ae-line{display:flex;align-items:center;gap:6px}
+.air-explorer .ae-row button{flex:1;white-space:nowrap;padding:8px 3px}
+.air-explorer .ae-sights{flex-wrap:wrap}
+.air-explorer .ae-sights button{min-width:78px}
+.air-explorer .ae-tabs{background:var(--mist);padding:4px;border-radius:11px;margin-bottom:14px;gap:3px}
+.air-explorer .ae-tabs button{background:transparent;border:0;font-size:13px;flex:auto}
+.air-explorer .ae-tabs button:hover{color:var(--accent)}
+.air-explorer .ae-tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #123c5821;color:var(--accent);font-weight:700}
+.air-explorer .ae-sheet .ae-row+.ae-row{margin-top:8px}
+.air-explorer .ae-line{justify-content:space-between;margin:8px 0}
+.air-explorer :is(.ae-sheet,.ae-guide) h2{font:700 21px/1.4 "Songti SC","SimSun",serif;letter-spacing:.07em}
+.air-explorer .ae-sheet .ae-line span{font-size:12px;color:var(--accent)}
+.air-explorer .ae-divider{border-bottom:1px solid var(--line);margin:15px 0}
+.air-explorer .ae-sheet .ae-primary,.air-explorer .ae-dock .ae-main{background:var(--accent);color:white;font-weight:700}
+.air-explorer .ae-sheet .ae-primary{display:flex;width:100%;justify-content:space-between;min-height:40px}
+.air-explorer .ae-sheet .ae-primary:hover,.air-explorer .ae-dock .ae-main:hover{background:#0c497a}
+.air-explorer .ae-sheet .ae-challenge{display:flex;width:100%;justify-content:space-between;color:var(--accent);margin-top:7px;border:1px solid #b3cfe6;background:#eef6fc}
+.air-explorer .ae-sheet .ae-challenge:hover{background:#dcecf9}
+.air-explorer .ae-sheet .ae-pair{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:13px}
+.air-explorer .ae-rail .ae-missed{color:#833609;background:#ffead6}
+.air-explorer .ae-rail button:disabled{opacity:.6;cursor:default}
+.air-explorer .ae-sheet:has(.ae-feedback){scrollbar-color:#bed0e0 transparent}
+.air-explorer .ae-sheet .ae-quiet{background:transparent;padding:0;margin-top:13px;color:var(--dim);font-size:12px}
+.air-explorer .ae-sheet .ae-quiet:hover{color:var(--accent)}
+.air-explorer .ae-sheet :is(.ae-site,.ae-choice,.ae-log button){width:100%;margin-bottom:7px;justify-content:space-between;text-align:left;font-size:12px}
+.air-explorer .ae-site span,.air-explorer .ae-log span{color:var(--accent)}
+.air-explorer .ae-log{margin-top:10px}
+.air-explorer .ae-sheet .ae-choice{font-size:13px;padding:8px 10px}
+.air-explorer .ae-sheet .ae-feedback{color:#854318;font-size:13px}
+.air-explorer .ae-sheet small{font-size:11px;line-height:1.6;display:block;color:var(--dim);margin:5px 0 10px}
+.air-explorer .ae-profile{display:block;width:100%;max-height:150px;margin-top:10px}
+.air-explorer .ae-instruments{position:absolute;bottom:32px;left:2.1vw;padding:16px 18px;width:clamp(298px,20vw,365px);pointer-events:none}
+.air-explorer .ae-alt{font-size:16px;color:var(--accent);line-height:1.13;display:flex;align-items:baseline;gap:7px}
+.air-explorer .ae-alt b{font:500 35px/1.1 system-ui;letter-spacing:-.036em}
+.air-explorer .ae-alt span{margin-left:auto;font-size:12px;color:var(--dim)}
+.air-explorer .ae-alt span:before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 2px 0;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px #d8eaf8}
+.air-explorer .ae-readouts{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin:11px 0 7px;padding-top:10px;gap:8px}
+.air-explorer .ae-readouts small,.air-explorer .ae-band{font-size:11px;color:var(--dim)}
+.air-explorer .ae-readouts strong{display:block;font:550 clamp(16px,1vw,21px)/1.5 system-ui}
+.air-explorer .ae-band{color:#336289}
+.air-explorer .ae-reticle{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 6px #14233685;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.air-explorer .ae-reticle:before,.air-explorer .ae-reticle:after{content:"";position:absolute;height:1px;background:#fffd;top:3px;left:-25px;width:16px;box-shadow:0 1px 2px #17253a59}
+.air-explorer .ae-reticle:after{left:16px}
+.air-explorer .ae-nav{position:absolute;right:2vw;top:49%;transform:translateY(-50%);width:148px}
+.air-explorer .ae-rail{position:relative;display:grid;grid-template-rows:repeat(5,1fr);height:clamp(264px,47vh,540px);padding:12px 36px 12px 10px}
+.air-explorer .ae-extra{margin:0 10px 10px;border-top:1px solid var(--line);display:grid;gap:4px}
+.air-explorer .ae-extra small{font-size:11px;color:var(--dim);padding:9px 6px 3px;letter-spacing:.08em}
+.air-explorer .ae-nav .ion{--region:#dc912d}
+.air-explorer .ae-nav .ozone{--region:#8871c7}
+.air-explorer .ae-nav .inverse{--region:#ca6044}
+.air-explorer .ae-extra button::before{content:"";width:8px;height:8px;background:var(--region);border-radius:50%;flex:none}
+.air-explorer .ae-extra button:disabled{cursor:default}
+.air-explorer .ae-extra button{justify-content:flex-start;padding:6px 11px;color:#264c6b;line-height:1.35;font-size:13px}
+.air-explorer .ae-extra span{margin-left:auto;font-size:12px;color:var(--accent)}
+.air-explorer .ae-radio{display:block;width:100%;margin:10px 0;background:#eaf4fc;border-radius:10px}
+.air-explorer .ae-rail .ae-track em{position:absolute;left:-4px;width:11px;min-height:5px;border-radius:5px;background:var(--region);opacity:.78}
+.air-explorer .ae-rail .ae-track em.ion{background:linear-gradient(to bottom,transparent,var(--region) 13%)}
+.air-explorer .ae-rail .ae-track em.inverse{left:-9px;width:21px}
+.air-explorer .ae-track span{position:absolute;left:50%;transform:translate(-50%,50%);border:2px solid #ab5012;background:white;border-radius:50%;width:10px;height:10px}
+.air-explorer .ae-rail button[aria-current=step] small{color:#27567d}
+.air-explorer .ae-rail button{flex-flow:column;align-items:flex-end;gap:4px;padding:0 8px;background:transparent;border:none;color:var(--dim)}
+.air-explorer .ae-rail b{font-size:15px;letter-spacing:.09em}
+.air-explorer .ae-rail small{font-size:11px;color:#516d85}
+.air-explorer .ae-rail button[aria-current=step]{color:#124e81;background:#cfe6f8}
+.air-explorer .ae-rail button:hover{background:#e2effa}
+.air-explorer .ae-track{position:absolute;top:12px;right:18px;bottom:12px;width:3px;background:repeating-linear-gradient(to top,transparent 0 1%, #b9cddf 1% 19%,transparent 19% 20%);border-radius:4px}
+.air-explorer .ae-track i{position:absolute;left:50%;transform:translate(-50%,50%);width:11px;height:11px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 2px white,0 0 0 5px #21639928}
+.air-explorer .ae-rail input{position:absolute;appearance:auto;writing-mode:vertical-lr;direction:rtl;right:0;top:5px;bottom:5px;height:calc(100% - 10px);width:38px;opacity:0;cursor:ns-resize;margin:0;touch-action:none}
+.air-explorer .ae-rail:focus-within .ae-track{background-color:#b9cddd5e}
+.air-explorer .ae-hint,.air-explorer .ae-dock{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.air-explorer .ae-hint{bottom:104px;text-shadow:0 1px 5px #092238,0 0 14px #071321;font-size:12px;pointer-events:none}
+.air-explorer .ae-dock{padding:8px 10px;border-radius:15px}
+.air-explorer .ae-dock button{min-height:39px;padding:9px 11px}
+.air-explorer .ae-dock i{height:21px;width:1px;background:var(--line);margin:0 5px}
+.air-explorer .ae-down{transform:rotate(180deg)}
+.air-explorer .ae-guide{padding:26px;margin:auto;width:min(490px,92vw);max-height:86dvh;overflow:auto}
+.air-explorer .ae-guide button{float:right;padding:6px}
+.air-explorer .ae-guide a{color:var(--accent)}
+.air-explorer .ae-guide::backdrop{background:#06111d85}
+@media(max-height:825px) and (min-width:770px){
+ .air-explorer .ae-panel:not(.collapsed){max-height:calc(100dvh - 296px)}
+ .air-explorer .ae-sheet{padding:2px 14px 20px}
+ .air-explorer .ae-sheet p{font-size:13px;line-height:1.66;margin:8px 0 12px}
+ .air-explorer .ae-tabs{margin-bottom:10px}
+ .air-explorer .ae-instruments{bottom:18px;padding:12px 16px}
+ .air-explorer .ae-alt b{font-size:30px}
+ .air-explorer .ae-divider{margin:10px 0}
+}
+@media(max-width:1110px){
+ .air-explorer .ae-dock,.air-explorer .ae-hint{left:61%}
+ .air-explorer .ae-panel:not(.collapsed){width:285px}
+ .air-explorer .ae-instruments{left:13px;width:279px}
+ .air-explorer .ae-nav{right:13px}
+}
+@media(max-width:870px){
+ .air-explorer .ae-dock,.air-explorer .ae-hint{left:auto;right:14px;transform:none}
+ .air-explorer .ae-instruments{bottom:18px}
+ .air-explorer .ae-dock{bottom:18px}
+ .air-explorer .ae-hint{bottom:85px}
+ .air-explorer .ae-nav{width:132px}
+}
+@media(max-width:769px),(max-height:550px){
+ .air-explorer .ae-top{top:9px}
+ .air-explorer .ae-top small,.air-explorer .ae-hint,.air-explorer .ae-dock i{display:none}
+ .air-explorer .ae-top div{padding-left:9px}
+ .air-explorer .ae-top h1{font-size:clamp(12px,3.8vw,18px);letter-spacing:0}
+ .air-explorer .ae-tools{right:10px;top:11px;gap:4px}
+ .air-explorer .ae-tools button{height:32px;padding:5px;font-size:11px}
+ .air-explorer .ae-tools button svg{width:16px}
+ .air-explorer .ae-nav{right:7px;top:42%;width:100px}
+ .air-explorer .ae-rail{height:clamp(214px,37vh,365px);padding:8px 27px 8px 5px}
+ .air-explorer .ae-extra{margin:0 6px 7px;gap:3px}
+ .air-explorer .ae-extra small{font-size:10px;padding:5px 3px 0}
+ .air-explorer .ae-extra button{font-size:11px;padding:4px 7px}
+ .air-explorer .ae-sheet .ae-line{flex-wrap:wrap}
+ .air-explorer .ae-rail button{padding:0 2px}
+ .air-explorer .ae-rail b{font-size:12px;letter-spacing:0}
+ .air-explorer .ae-rail small{font-size:9px;white-space:nowrap;letter-spacing:-.02em}
+ .air-explorer .ae-rail input{width:28px}
+ .air-explorer .ae-track{top:8px;bottom:8px;right:12px}
+ .air-explorer .ae-dock{bottom:10px;right:auto;left:50%;transform:translateX(-50%);padding:5px;gap:3px}
+ .air-explorer .ae-dock button{font-size:12px;padding:6px 8px;gap:3px}
+ .air-explorer .ae-dock button:nth-last-child(-n+2) svg{display:none}
+ .air-explorer .ae-instruments{bottom:71px;left:11px;width:min(280px,calc(100vw - 22px));padding:8px 13px}
+ .air-explorer .ae-alt b{font-size:21px}
+ .air-explorer .ae-alt span,.air-explorer .ae-band{font-size:10px}
+ .air-explorer .ae-readouts{padding-top:4px;margin:5px 0 0}
+ .air-explorer .ae-readouts strong{font-size:14px}
+ .air-explorer .ae-panel:not(.collapsed){max-height:calc(100dvh - 298px);width:clamp(196px,calc(100vw - 124px),284px)}
+ .air-explorer .ae-sheet{padding:0 10px 22px}
+ .air-explorer .ae-panel .feature-card-head{padding:7px 10px}
+ .air-explorer .ae-sheet p{font-size:13px}
+ .air-explorer .ae-sheet .ae-line h2{font-size:16px}
+ .air-explorer .ae-tabs{gap:2px;padding:3px}
+ .air-explorer .ae-tabs button{font-size:11px}
+}
+@media(max-width:769px){
+ .air-explorer .ae-top{left:17px;gap:17px}
+}
+/* 窄屏将说明留在左上方，中央的观察准星和右侧高度轴仍可用。 */
+@media(max-width:620px){
+ .air-explorer .ae-panel:not(.collapsed){max-height:calc(48dvh - 85px)}
+ .air-explorer .ae-panel .feature-card-head{min-height:40px;padding-block:4px}
+ .air-explorer .ae-panel .feature-card-title-label{font-size:15px}
+ .air-explorer .ae-sheet p{margin:6px 0 10px;line-height:1.6}
+ .air-explorer .ae-tabs{margin-bottom:6px}
+}
+@media(max-width:540px){
+ .air-explorer .ae-top{left:12px;gap:12px}
+ .air-explorer .ae-top div{padding-left:7px}
+}
+@media(max-width:379px){
+ .air-explorer .ae-tools button:first-child svg{display:none}
+ .air-explorer .ae-dock button{padding-inline:5px}
+}
+/* 短竖屏要给底部读数和飞行按钮留出位置，三条特殊区域始终与高度轴对齐。 */
+@media(max-width:769px) and (min-height:551px) and (max-height:759px){
+ .air-explorer .ae-nav{top:55px;transform:none}
+ .air-explorer .ae-rail{height:clamp(174px,calc(100dvh - 385px),260px)}
+ .air-explorer .ae-rail button{gap:1px}
+ .air-explorer .ae-extra{margin-bottom:6px}
+ .air-explorer .ae-extra small{padding:4px 3px 0}
+ .air-explorer .ae-extra button{padding-block:3px}
+}
+@media(max-width:769px) and (min-height:640px){
+ .air-explorer .ae-dock{bottom:28px}
+ .air-explorer .ae-instruments{bottom:90px}
+}
+@media(min-width:770px) and (max-height:680px){
+ .air-explorer .ae-top{top:9px}
+ .air-explorer .ae-top small{display:none}
+ .air-explorer .ae-tools{top:12px}
+ .air-explorer .ae-extra button{padding-block:4px}
+ .air-explorer .ae-rail{height:43vh}
+}
+@media(max-height:550px){
+ .air-explorer .ae-nav{top:54px;transform:none;display:flex;width:auto}
+ .air-explorer .ae-rail{height:clamp(150px,calc(100dvh - 134px),268px);width:102px}
+ .air-explorer .ae-extra{width:72px;border-top:0;align-content:center}
+ .air-explorer .ae-extra span{display:none}
+ .air-explorer .ae-extra button{justify-content:center}
+ .air-explorer .ae-rail small{display:none}
+ .air-explorer .ae-instruments{bottom:7px}
+ .air-explorer .ae-panel:not(.collapsed){max-height:calc(100dvh - 206px)}
+ .air-explorer .ae-dock{right:10px;left:auto;transform:none}
+}
+@media(max-width:659px) and (max-height:550px){
+ .air-explorer .ae-dock{left:50%;right:auto;bottom:7px;transform:translateX(-50%)}
+ .air-explorer .ae-instruments{bottom:64px;width:min(280px,calc(100vw - 124px));padding:4px 8px}
+ .air-explorer .ae-alt b{font-size:17px}
+ .air-explorer .ae-readouts{gap:3px;margin-top:2px;padding-top:2px;line-height:1.3;font-size:10px}
+ .air-explorer .ae-readouts small{font-size:10px}
+ .air-explorer .ae-readouts strong{font-size:12px}
+ .air-explorer .ae-band{display:block;font-size:10px;line-height:1.15}
+ .air-explorer .ae-nav{width:100px;display:block;max-height:calc(100dvh - 122px);overflow:auto}
+ .air-explorer .ae-rail{width:100%;height:clamp(140px,calc(100dvh - 236px),260px)}
+ .air-explorer .ae-extra{width:auto}
+ .air-explorer .ae-panel:not(.collapsed){max-height:max(98px,min(100dvh - 235px,48dvh - 80px))}
+}
+/* 避让本地调试浮标，保留完整的升降、播放与速度按钮。 */
+@media(max-width:769px) and (min-height:551px) and (max-height:639px){
+ body:has(#__vue-devtools-container__) .air-explorer .ae-dock{bottom:34px}
+ body:has(#__vue-devtools-container__) .air-explorer .ae-instruments{bottom:92px}
+}
+@media(min-width:521px) and (max-width:659px) and (max-height:550px){
+ .air-explorer .ae-nav{width:auto;display:flex;max-height:none}
+ .air-explorer .ae-rail{width:102px;height:clamp(138px,calc(100dvh - 148px),268px)}
+ .air-explorer .ae-extra{width:72px;margin:0 5px}
+ body:has(#__vue-devtools-container__) .air-explorer .ae-dock{bottom:32px;padding:2px}
+ body:has(#__vue-devtools-container__) .air-explorer .ae-dock button{min-height:30px;padding-block:4px}
+ body:has(#__vue-devtools-container__) .air-explorer .ae-instruments{bottom:72px}
+ body:has(#__vue-devtools-container__) .air-explorer .ae-panel:not(.collapsed){max-height:calc(100dvh - 232px)}
+}

@@ -95,7 +95,23 @@ export function createDuneScene(host:HTMLElement,choose:(f:AnnotationTarget)=>vo
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',visibility)
   canvas.addEventListener('pointerdown',lookStart);canvas.addEventListener('pointermove',lookMove);canvas.addEventListener('pointerup',lookEnd);canvas.addEventListener('pointercancel',lookEnd);canvas.addEventListener('lostpointercapture',lookEnd);canvas.addEventListener('webglcontextlost',contextLost)
   camera.lookAt(controls.target);land.update(state.dune,false);renderer.shadowMap.needsUpdate=true;resize();observer.observe(host);raf=requestAnimationFrame(frame)
-  return {update(next:SceneState){const drift=next.kind==='barchan'&&state.kind==='barchan'?next.dune.z-state.dune.z:0;state={...next,dune:{...next.dune}};controls.enabled=state.active&&!roaming;if(!state.active)clearInput();if(followDune&&!roaming&&Math.abs(drift)>.0001){if(Math.abs(drift)>15){const shift=new THREE.Vector3(0,0,drift);startFlight(camera.position.clone().add(shift),controls.target.clone().add(shift),true)}else{camera.position.z+=drift;controls.target.z+=drift;if(flight){flight.from.z+=drift;flight.to.z+=drift;flight.targetFrom.z+=drift;flight.targetTo.z+=drift}}}},fly,focus,
+  return {update(next:SceneState){
+    const drift=next.kind==='barchan'&&state.kind==='barchan'?next.dune.z-state.dune.z:0
+    state={...next,dune:{...next.dune}}
+    controls.enabled=state.active&&!roaming
+    if(!state.active)clearInput()
+    if(!followDune||roaming||Math.abs(drift)<=.0001)return
+    if(Math.abs(drift)>15){
+      // Repeated seeks can arrive before the preceding flight finishes.
+      // Its destination already contains the full preceding dune displacement.
+      const shift=new THREE.Vector3(0,0,drift)
+      startFlight((flight?.to??camera.position).clone().add(shift),(flight?.targetTo??controls.target).clone().add(shift),true)
+    }else{
+      camera.position.z+=drift
+      controls.target.z+=drift
+      if(flight){flight.from.z+=drift;flight.to.z+=drift;flight.targetFrom.z+=drift;flight.targetTo.z+=drift}
+    }
+  },fly,focus,
     roam(){roaming=true;clearInput();controls.enabled=false;const s=state.dune,p=new THREE.Vector3(s.width*.9,18,s.z+s.width*1.22);safe(p);startFlight(p,new THREE.Vector3(...featurePoint('lee',s)));canvas.focus({preventScroll:true})},
     move(m:Motion,down:boolean){if(down){if(flight)syncLook();flight=null;motions.add(m)}else motions.delete(m)},
     dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',clearInput);document.removeEventListener('visibilitychange',visibility);canvas.removeEventListener('pointerdown',lookStart);canvas.removeEventListener('pointermove',lookMove);canvas.removeEventListener('pointerup',lookEnd);canvas.removeEventListener('pointercancel',lookEnd);canvas.removeEventListener('lostpointercapture',lookEnd);canvas.removeEventListener('webglcontextlost',contextLost);controls.removeEventListener('start',manual);controls.dispose();land.dispose();sky.dispose();effects.dispose();forms.dispose();labels.dispose();windField.dispose();renderer.dispose();renderer.forceContextLoss();canvas.remove()}}

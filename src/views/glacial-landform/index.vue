@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import {computed,nextTick,onBeforeUnmount,onMounted,reactive,ref,watch} from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from './Icon.vue'
@@ -6,6 +7,10 @@ import {createGlacialScene} from './scene'
 import {DEFAULTS,SOURCES,clamp,evolution,climateSeries,climateVolume,climateState,lengthPercent,stageAt,validConditions,snowfallAmount,type Mode,type View,type Motion,type Conditions} from './model'
 import {landmarksAt,isErosionLandmark,type LandmarkId} from './landmarks'
 import './glacial.css'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 
 const host=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>(),ready=ref(false),error=ref('')
 const mode=ref<Mode>('landform'),progress=ref(.68),initialPreview=ref(true),playing=ref(false),speed=ref(1),showIce=ref(true)
@@ -18,9 +23,7 @@ const featureGroups=computed(()=>[
   {title:'搬运与堆积',items:features.value.filter(f=>['lateral','medial','terminal','moraineLake'].includes(f.id))},
   {title:'观察冰体',items:features.value.filter(f=>f.id==='front')},
 ].filter(g=>g.items.length))
-const panelOpen=ref(window.innerWidth>=880),collapsed=ref(false),section=ref(false),flow=ref(true),labels=ref(true),autoTour=ref(true),roaming=ref(false),modalOpen=ref(false),infoTab=ref('lesson'),notice=ref('')
-const guideMounted=ref(panelOpen.value)
-watch(panelOpen,open=>{if(open)guideMounted.value=true})
+const panelOpen=ref(true),collapsed=ref(false),section=ref(false),flow=ref(true),labels=ref(true),autoTour=ref(true),roaming=ref(false),modalOpen=ref(false),infoTab=ref('lesson'),notice=ref('')
 const snow=ref(true),weather=computed(()=>snow.value&&showIce.value?snowfallAmount(mode.value,progress.value,conditions):0)
 const view=ref<View|'landmark'>('overview'),focus=ref<LandmarkId|null>(null),focused=computed(()=>features.value.find(f=>f.id===focus.value)),compareOpen=ref(false)
 type RecordRow={id:string;name:string;conditions:Conditions;selected?:boolean}
@@ -137,16 +140,16 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',viewport);cancelAnimati
 </script>
 
 <template>
-  <main class="glacier-page" :class="{'is-roaming':roaming,'is-comparing':compareVisible&&!compareCollapsed}" @contextmenu.prevent>
+  <main data-landform-panels class="glacier-page" :class="{'is-roaming':roaming,'is-comparing':compareVisible&&!compareCollapsed}" @contextmenu.prevent>
     <div ref="host" class="glacier-scene"/><div class="glacier-shade" aria-hidden="true"/>
     <header class="glacier-header">
       <div class="glacier-brand"><img src="https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png" alt="智地有申" draggable="false"/><div><p>雪山之间 · 冰刻的山谷</p><h1>冰川地貌的形成与演变</h1><span>形成与演变</span></div></div>
       <div class="g-header-actions"><button class="g-icon g-glass" title="复位" aria-label="复位" :disabled="!ready" @click="reset"><Icon name="reset"/></button><button class="g-icon g-glass" title="教材说明" aria-label="教材说明" @click="showInfo"><Icon name="info"/></button><button class="g-panel-button g-glass" :aria-expanded="panelOpen" aria-controls="glacier-controls" :aria-label="panelOpen?'收起操作':'展开操作'" @click="panelOpen=!panelOpen"><Icon name="panel"/><span>{{panelOpen?'收起操作':'展开操作'}}</span></button></div>
     </header>
-    <section class="glacier-stage" aria-live="polite"><div class="g-stage-index">{{roaming?'漫游':focused?'观察':stage.number}}<span>{{mode==='landform'?'地貌演变':'冰量实验'}}</span></div><h2>{{focused?.name||stage.title}}</h2><p>{{focused?.description||stage.text}}</p><small v-if="section">横剖面对照 · 临时切去前方地形<span class="g-section-key g-section-lines"><i/>侵蚀前（虚线） <i/>现有谷底</span></small><small v-else-if="!showIce">暂隐冰体 · 观察冰下地形<br/>细线仅标示观察部位</small><small v-else-if="initialPreview">当前为盛冰期预览，开始后从积雪成冰演变</small><small v-else-if="mode==='climate'">地形保持不变 · 冰体始终向下游流动</small></section>
+    <section v-mobile-story class="glacier-stage" aria-live="polite"><div class="g-stage-index">{{roaming?'漫游':focused?'观察':stage.number}}<span>{{mode==='landform'?'地貌演变':'冰量实验'}}</span></div><h2>{{focused?.name||stage.title}}</h2><p>{{focused?.description||stage.text}}</p><small v-if="section">横剖面对照 · 临时切去前方地形<span class="g-section-key g-section-lines"><i/>侵蚀前（虚线） <i/>现有谷底</span></small><small v-else-if="!showIce">暂隐冰体 · 观察冰下地形<br/>细线仅标示观察部位</small><small v-else-if="initialPreview">当前为盛冰期预览，开始后从积雪成冰演变</small><small v-else-if="mode==='climate'">地形保持不变 · 冰体始终向下游流动</small></section>
     <div v-if="!ready" class="glacier-loading" role="status"><Icon name="section" :size="32"/><p>{{error||'正在进入雪山与冰川…'}}</p></div>
 
-    <FloatingFeatureCard v-if="guideMounted" v-show="panelOpen" id="glacier-controls" v-model:collapsed="collapsed" title="探索冰川山地" variant="control" class="glacier-control" :initial-top="92" :initial-right="24" :bottom-inset="124" :min-width="280" :min-height="300">
+    <FloatingFeatureCard mobile-slide v-show="panelOpen" id="glacier-controls" v-model:collapsed="collapsed" title="探索冰川山地" variant="control" class="glacier-control" :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:124" :min-width="280" :min-height="300">
       <template #title-prefix>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
           <path d="M1 18 8 5l4 7 4-10 7 16zM5 11l3 1 2-3m4-2 2 2 2-2M4 21h16" />
@@ -179,9 +182,9 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',viewport);cancelAnimati
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="compareVisible&&mode==='climate'&&!roaming" v-model:collapsed="compareCollapsed"
+    <FloatingFeatureCard mobile-slide v-if="compareVisible&&mode==='climate'&&!roaming" v-model:collapsed="compareCollapsed"
       title="冰舌长度对照" variant="data" light class="glacier-compare"
-      :initial-left="28" :initial-bottom="194" :bottom-inset="187" :min-width="290" :min-height="225">
+      :initial-left="28" :initial-bottom="194" :bottom-inset="mobilePanels?148:187" :min-width="290" :min-height="225">
       <template #header-meta>
         <button class="g-small-close" aria-label="关闭对照曲线" title="关闭对照曲线" @pointerdown.stop @click="compareOpen=false">
           <Icon name="close" :size="17"/>

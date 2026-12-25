@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { EXTENT, type Basin, type Channel, type Sample, type Scenario } from './contract'
+import { EXTENT, movingHead, type Basin, type Channel, type Sample, type Scenario } from './contract'
 
 const { left, right, back, front } = EXTENT
 const lerp = THREE.MathUtils.lerp
@@ -10,11 +10,12 @@ const smooth = THREE.MathUtils.smoothstep
 // the same length, including on the vertical part of the waterfall.
 function route(channel: Channel, phase: number) {
   const { points, id } = channel
+  const fromOutlet = movingHead(id)
   const times = new Float32Array(points.length)
   let duration = 0, length = 0
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1]!, b = points[i]!
-    const d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z)
+    const d = Math.hypot(b.x - a.x, fromOutlet ? 0 : b.y - a.y, b.z - a.z)
     length += d
     duration += d / Math.max(.25, (a.flow + b.flow) * .5)
     times[i] = duration
@@ -22,10 +23,17 @@ function route(channel: Channel, phase: number) {
   const fan = id.startsWith('fan')
   const delta = id.startsWith('delta') || id === 'lower'
   const braid = id.startsWith('braid')
-  return { points, id, times, duration, length, phase, fan, delta, braid }
+  // A fixed train of ten arrow intervals covers the full capture valley.
+  // Clip it at the moving head instead of stretching it along the new reach.
+  const extent = fromOutlet ? 51 : length
+  return { points, id, times, duration, length, extent, phase, fan, delta, braid }
 }
 
 type Route = ReturnType<typeof route>
+function pathFraction(path: Route, phase: number) {
+  const age = phase % 1
+  return path.extent === path.length ? age : 1 - (1 - age) * path.extent / path.length
+}
 type Station = Sample & { dx: number; dz: number }
 function locate(path: Route, t: number, point: Station) {
   const { points, times } = path
@@ -115,9 +123,10 @@ function createArrows() {
   function draw(basin: Basin, paths: Route[], station: Station) {
     let count = 0
     for (const path of paths) {
-      const n = Math.max(1, Math.round(path.length / 5.1))
+      const n = Math.max(1, Math.round(path.extent / 5.1))
       for (let i = 0; i < n && count < maxArrows; i++) {
-        const t = ((i / n + path.phase) % 1) * path.duration
+        const t = pathFraction(path, i / n + path.phase) * path.duration
+        if (t <= 0) continue
         locate(path, t, station)
         const span = Math.min(1.035, station.width * .73) / Math.max(.25, station.flow)
         const fade = smooth(Math.min(t, path.duration - t) / span, .5, .89)
@@ -208,14 +217,16 @@ function createGrains() {
       const scour = path.id === 'main' && ['valley', 'falls', 'terrace', 'flood'].includes(s.id)
       const focus = path.fan && s.id === 'fan' || path.delta && s.id === 'delta'
         || path.braid && s.id === 'braid' || path.id === 'bend' && s.id === 'bend' || scour
-      const n = Math.ceil(path.length * (focus ? 3.28 + .91 * s.level : 1.85))
+      const n = Math.ceil(path.extent * (focus ? 3.28 + .91 * s.level : 1.85))
       for (let i = 0; i < n && count < capacity; i++) {
         const seed = seeds[(i + path.id.charCodeAt(0) * 13) % capacity]!
         const coarse = seed.size > .59
         const settles = path.fan || path.delta || path.braid || path.id === 'bend' && seed.lane < -.2
         const limit = path.fan ? (coarse ? .34 : .73) + .26 * seed.stop
           : path.id === 'lower' ? .74 + .26 * seed.stop : (coarse ? .37 : .69) + .3 * seed.stop
-        const age = (path.phase / (settles ? limit * 1.4 : 1) + seed.phase) % 1
+        const phase = (path.phase / (settles ? limit * 1.4 : 1) + seed.phase) % 1
+        const age = pathFraction(path, phase)
+        if (age <= 0) continue
         const elapsed = Math.min(1.28, age * 1.4)
         const rest = settles ? smooth(elapsed, .72, 1.28) : 0
         // Uniform advection, then linearly decreasing velocity until rest.
@@ -224,15 +235,16 @@ function createGrains() {
         if (station.flow <= .01 || station.z < back || station.width < .1) continue
         const bank = path.braid ? .77 : path.id === 'bend' ? -.81 : Math.sign(seed.lane) * .76
         const lane = lerp(.72 * seed.lane, bank, rest * .72)
-        const across = station.width * (lane + .072 * Math.sin(age * 28 + i) * (1 - rest))
+        const across = station.width * (lane + .072 * Math.sin(phase * 28 + i) * (1 - rest))
         const x = station.x + across * station.dz, z = station.z - across * station.dx
         const floor = basin.height(x, z), top = waterLevel(basin, x, z)
         const depth = top - floor
         if (depth < .045 || z < back) continue
         const envelope = smooth(age, .0, .054) * (1 - smooth(age, .965, 1)) * smooth(station.flow, .01, .21)
         const radius = Math.min(depth * .35, (focus ? .72 : .6) * (.054 + .077 * seed.size)) * envelope
-        const hop = coarse ? (scour ? .39 : .18) * Math.abs(Math.sin(travel * 227 + i))
-          : .66 + .16 * Math.sin(travel * 78 + i)
+        const hopPhase = settles ? travel : phase
+        const hop = coarse ? (scour ? .39 : .18) * Math.abs(Math.sin(hopPhase * 227 + i))
+          : .66 + .16 * Math.sin(hopPhase * 78 + i)
         const y = floor + radius * .56 + (depth - 1.4 * radius) * hop * (1 - rest)
         position.setXYZ(count, x, y, z)
         grain.setXY(count, radius, coarse ? 1 : 0)
@@ -286,7 +298,7 @@ export function createTransport(basin: Basin) {
   function update(time: number, flow: boolean, sediment: boolean) {
     const dt = time - previous
     previous = time
-    for (const path of paths) path.phase += Math.max(0, dt) / path.duration
+    for (const path of paths) path.phase += Math.max(0, dt) / path.duration * path.length / path.extent
     arrows.mesh.visible = flow
     grains.mesh.visible = sediment
     if (flow) arrows.draw(basin, paths, station)

@@ -841,7 +841,11 @@ export function createTerrain(container: HTMLElement) {
     camera.position.copy(controls.target).add(offset)
     controls.update()
   }
+  let vaporTravel = 0, lastTime = 0
   function update(timeSeconds: number, params: Conditions, opts: SceneOptions) {
+    const dt = Math.max(0, timeSeconds - lastTime)
+    lastTime = timeSeconds
+    if (params.evap > 0) vaporTravel += dt * (0.18 + params.evap * 0.006)
     // Resize the drawing buffer immediately before its next render, never in RO.
     if (Math.min(window.devicePixelRatio || 1, 1.75) !== activeDpr) resize()
     applyResize()
@@ -957,7 +961,7 @@ export function createTerrain(container: HTMLElement) {
       const n = Math.min(200, Math.round(params.evap * 10))
       vaporGeo.setDrawRange(0, n)
       for (let i = 0; i < n; i++) {
-        const rise = fract(hash(i, 111) + t * (0.18 + params.evap * 0.006))
+        const rise = fract(hash(i, 111) + vaporTravel)
         vaporPos[i * 3] = -1.5 + hash(i, 112) * 4 + Math.sin(t * 0.4 + i) * rise * 0.15
         vaporPos[i * 3 + 1] = level + 0.12 + rise * 2.3
         vaporPos[i * 3 + 2] = -1.8 + hash(i, 113) * 2

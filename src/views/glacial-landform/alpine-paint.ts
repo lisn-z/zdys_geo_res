@@ -136,9 +136,12 @@ const iceFragment=/* glsl */`
     float across=p.x-valleyAxis(p.y), d=abs(across);
     vec2 a=across<0.?vec2(-1160.,-2380.):vec2(1130.,-3320.);
     float mouth=across<0.?-1360.:-2090.;
-    vec2 v=normalize(vec2(valleyAxis(mouth),mouth)-a);
+    vec2 outlet=vec2(valleyAxis(mouth),mouth);
+    vec2 v=normalize(outlet-a);
     float t=smoothstep(260.,530.,d)*(1.-smoothstep(-1850.,-1270.,p.y-min(0.,mouth+1360.)));
-    return mix(vec2(across,p.y),vec2(dot(p-a,vec2(v.y,-v.x)),dot(p-a,v)),t);
+    // Anchor both distance fields at the confluence. Interpolating a positive
+    // branch distance into negative valley Z reverses the streaks near the join.
+    return mix(vec2(across,p.y),vec2(dot(p-a,vec2(v.y,-v.x)),mouth+dot(p-outlet,v)),t);
   }
   void main(){
     if(thickness<.08||(gCut>.5&&world.z>${SECTION_Z.toFixed(1)}))discard;

@@ -2144,7 +2144,9 @@ onBeforeUnmount(() => { disposed = true; ++revision; scene?.dispose(); scene = u
     max-height: calc(43dvh - 46px)
   }
 
-  .weather-panel:deep(.feature-resize-handle) {
+  /* 手机端手册固定在底部，不支持手动缩放。 */
+  .weather-panel:deep(.feature-resize-handle),
+  .weather-panel:deep(.feature-height-grip) {
     display: none
   }
 

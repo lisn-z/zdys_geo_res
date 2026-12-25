@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vMobileStory } from '@/components/common/landform-lab/mobileStory'
 import {computed,nextTick,onBeforeUnmount,onMounted,reactive,ref,watch} from 'vue'
 import FloatingFeatureCard from '@/components/common/FloatingFeatureCard.vue'
 import Icon from './Icon.vue'
@@ -6,13 +7,14 @@ import {createCoastalScene} from './scene'
 import {DEFAULTS,CLIFF_FAILURE,CLIFF_SETTLED,COLLAPSE,ARCH_SETTLED,STACK_FAILURE,STACK_SETTLED,advanceProgress,WAVE_NAMES,ROCK_NAMES,JOINT_NAMES,QUESTIONS,SOURCES,stateAt,metrics,describe,validConditions,dose,cliffFace,coastX,type Conditions,type Focus,type View,type Motion} from './model'
 import type {ReferenceView} from './model'
 import './coastal.css'
+import { useMobilePanels } from '@/components/common/landform-lab/mobile-panels'
+import '@/components/common/landform-lab/mobile-panels.css'
+
+const mobilePanels = useMobilePanels()
 
 const host=ref<HTMLElement>(),dialog=ref<HTMLDialogElement>(),ready=ref(false),error=ref('')
 const conditions=reactive<Conditions>({...DEFAULTS}),progress=ref(.57),playing=ref(false),speed=ref(1),initialPreview=ref(true)
-const panelOpen=ref(false),collapsed=ref(false),compareOpen=ref(false),original=ref(false),wavesMoving=ref(true),roaming=ref(false),modalOpen=ref(false)
-// Measure the card only once it is visible, then retain the user's size and position.
-const guideMounted=ref(false)
-watch(panelOpen,visible=>{if(visible)guideMounted.value=true})
+const panelOpen=ref(true),collapsed=ref(false),compareOpen=ref(false),original=ref(false),wavesMoving=ref(true),roaming=ref(false),modalOpen=ref(false)
 const labelsVisible=ref(true),lowTide=ref(false)
 const focus=ref<Focus>('headland'),view=ref<View|'landmark'>('overview'),notice=ref(''),infoTab=ref('lesson'),question=ref(-1)
 type RecordRow={id:string;name:string;conditions:Conditions;selected?:boolean}
@@ -160,7 +162,6 @@ function animate(t:number){
   raf=requestAnimationFrame(animate)
 }
 onMounted(async()=>{
-  panelOpen.value=window.innerWidth>=800
   restore()
   window.addEventListener('resize',viewport)
   await nextTick();try{if(host.value){scene=createCoastalScene(host.value,(_id,nextFocus)=>{playing.value=false;if(roaming.value){roaming.value=false;panelOpen.value=panelBeforeRoam}view.value=_id==='cliffCave'||_id==='twinStacks'||_id==='archRock'?_id:'landmark';if(nextFocus)focus.value=nextFocus;notice.value='';sync()});ready.value=true;sync()}}catch(e){console.error(e);error.value='三维场景未能启动，请检查硬件加速后刷新。'}
@@ -170,19 +171,19 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',viewport);cancelAnimati
 </script>
 
 <template>
-  <main class="coastal-page" :class="{'is-roaming':roaming,'is-comparing':compareVisible&&!compareCollapsed}" @contextmenu.prevent>
+  <main data-landform-panels class="coastal-page" :class="{'is-roaming':roaming,'is-comparing':compareVisible&&!compareCollapsed}" @contextmenu.prevent>
     <div ref="host" class="coastal-scene" />
     <div class="coastal-vignette" aria-hidden="true" />
     <header class="coastal-header">
       <div class="coastal-brand"><img src="https://jingan-deploy-test.oss-cn-shanghai.aliyuncs.com/geo/image/logo01.png" alt="智地有申" draggable="false" /><div><p>海浪与岩岸</p><h1>海蚀地貌的形成与演变</h1><span>形成与演变</span></div></div>
       <div class="coastal-header-actions"><button class="c-icon-button c-glass" title="重新开始" aria-label="重新开始" :disabled="!ready" @click="reset"><Icon name="reset" /></button><button class="c-icon-button c-glass" title="教材说明" aria-label="教材说明" @click="showInfo"><Icon name="info" /></button><button class="c-panel-button c-glass" :aria-label="panelOpen?'收起操作':'展开操作'" :title="panelOpen?'收起操作':'展开操作'" :aria-expanded="panelOpen" aria-controls="coastal-controls" @click="panelOpen=!panelOpen"><Icon name="panel" /><span>{{ panelOpen?'收起操作':'展开操作' }}</span></button></div>
     </header>
-    <section class="coastal-stage" aria-live="polite"><div class="c-stage-heading"><span>{{ stage.number }}</span><div><small>{{ roaming?'自由漫游':example?'同岸对照':lowTide?'退潮观察':initialPreview?'形态预览':playing?'演变中':'观察地貌' }}</small><h2>{{ stage.title }}</h2><p>{{ example?'保留形态':focus==='headland'?'岬角演变':'海崖后退' }}<span>·</span>{{ WAVE_NAMES[conditions.waves] }}<template v-if="lowTide"><span>·</span>低潮水位</template></p></div></div><p v-if="!roaming" class="c-stage-note c-glass">{{ !example&&lowTide&&focus==='cliff'?'海水逐渐退去，观察崖脚向海伸展的缓倾岩面。退潮使平台显露，平台由长期侵蚀形成。':stage.text }}</p></section>
+    <section v-mobile-story class="coastal-stage" aria-live="polite"><div class="c-stage-heading"><span>{{ stage.number }}</span><div><small>{{ roaming?'自由漫游':example?'同岸对照':lowTide?'退潮观察':initialPreview?'形态预览':playing?'演变中':'观察地貌' }}</small><h2>{{ stage.title }}</h2><p>{{ example?'保留形态':focus==='headland'?'岬角演变':'海崖后退' }}<span>·</span>{{ WAVE_NAMES[conditions.waves] }}<template v-if="lowTide"><span>·</span>低潮水位</template></p></div></div><p v-if="!roaming" class="c-stage-note c-glass">{{ !example&&lowTide&&focus==='cliff'?'海水逐渐退去，观察崖脚向海伸展的缓倾岩面。退潮使平台显露，平台由长期侵蚀形成。':stage.text }}</p></section>
     <div v-if="!ready" class="coastal-loading" role="status"><Icon name="wind" :size="32" /><p>{{ error||'正在进入岩岸…' }}</p></div>
 
-    <FloatingFeatureCard v-if="guideMounted" v-show="panelOpen" id="coastal-controls" v-model:collapsed="collapsed"
+    <FloatingFeatureCard mobile-slide v-show="panelOpen" id="coastal-controls" v-model:collapsed="collapsed"
       title="岩岸导览" variant="control" class="coastal-control"
-      :initial-top="92" :initial-right="24" :bottom-inset="127" :min-width="280" :min-height="260">
+      :initial-top="92" :initial-bottom="mobilePanels?148:undefined" :initial-right="mobilePanels?10:24" :bottom-inset="mobilePanels?148:127" :min-width="280" :min-height="260">
       <template #title-prefix>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 13c5 0 6-9 12-9a6 6 0 0 1 6 5c-2-2-5-1-5 1.5 0 2 2.5 3.5 6.5 2.5M2 17c2 1.5 4.5 1.5 6.5 0s4.5-1.5 6.5 0 4.5 1.5 6.5 0"/>
@@ -234,9 +235,9 @@ onBeforeUnmount(()=>{window.removeEventListener('resize',viewport);cancelAnimati
       </div>
     </FloatingFeatureCard>
 
-    <FloatingFeatureCard v-if="compareVisible&&!roaming" v-model:collapsed="compareCollapsed"
+    <FloatingFeatureCard mobile-slide v-if="compareVisible&&!roaming" v-model:collapsed="compareCollapsed"
       title="海崖剖面对照" variant="data" light class="coastal-compare"
-      :initial-left="28" :initial-bottom="190" :bottom-inset="180" :min-width="290" :min-height="225">
+      :initial-left="28" :initial-bottom="190" :bottom-inset="mobilePanels?148:180" :min-width="290" :min-height="225">
       <template #header-meta>
         <button aria-label="关闭对照" title="关闭对照" class="c-small-close" @pointerdown.stop @click="compareOpen=false">
           <Icon name="close" :size="17" />

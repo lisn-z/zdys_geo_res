@@ -5,7 +5,7 @@ import { shore, ramp } from './coast'
 export function makeShingle(scene:THREE.Scene,surface:(x:number,z:number)=>number){
   let seed=785
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-  const positions=[]
+  const positions: {x:number;z:number;r:number;spin:number;bury:number;width:number;rise:number;tint:number}[]=[]
   const colors=[0x655753,0x937668,0x766b61,0xab8e79,0xc9b191,0x89796c,0xd9c7ac,0x585455]
   for(let row=0;row<36;row++)for(let j=0;j<85;j++){
     const x=-77.65+(j+rand())*.139

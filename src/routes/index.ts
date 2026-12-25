@@ -141,16 +141,6 @@ export const routes = [
       import('@/views/general-atmospheric-circulation/index.vue'),
   },
   {
-    path: '/water-recycle',
-    name: 'water-recycle',
-    meta: {
-      title: '水循环',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/water-recycle/index.vue'),
-  },
-  {
     path: '/soil-erosion',
     name: 'soil-erosion',
     meta: {
@@ -169,26 +159,6 @@ export const routes = [
     },
     component: () =>
       import('@/views/earth-evolution/index.vue'),
-  },
-  {
-    path: '/frontal-system',
-    name: 'frontal-system',
-    meta: {
-      title: '锋面系统与气旋',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/frontal-system/index.vue'),
-  },
-  {
-    path: '/river-landforms',
-    name: 'river-landforms',
-    meta: {
-      title: '河流地貌的形成与演变',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/river-landforms/index.vue'),
   },
   {
     path: '/find-terrain',
@@ -219,16 +189,6 @@ export const routes = [
     },
     component: () =>
       import('@/views/the-twenty-four-solar-term/index.vue'),
-  },
-  {
-    path: '/atmosphere-vertical-layers',
-    name: 'atmosphere-vertical-layers',
-    meta: {
-      title: '大气垂直分层',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/atmosphere-vertical-layers/index.vue'),
   },
   {
     path: '/sunshine',
@@ -302,26 +262,6 @@ export const routes = [
   },
 
   {
-    path: '/sponge-city',
-    name: 'sponge-city',
-    meta: {
-      title: '海绵城市',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/sponge-city/index.vue'),
-  },
-  {
-    path: '/fold-fault',
-    name: 'fold-fault',
-    meta: {
-      title: '褶皱断层',
-      tags: ['第二批'],
-    },
-    component: () =>
-      import('@/views/fold-fault/index.vue'),
-  },
-  {
     path: '/shijing-shanhe',
     name: 'shijing-shanhe',
     meta: {
@@ -330,16 +270,6 @@ export const routes = [
     },
     component: () =>
       import('@/views/shijing-shanhe/index.vue'),
-  },
-  {
-    path: '/volcano',
-    name: 'volcano',
-    meta: {
-      title: '火山',
-      tags: ['第三批'],
-    },
-    component: () =>
-      import('@/views/volcano/index.vue'),
   },
   {
     path: '/karst-landform',
@@ -651,6 +581,12 @@ export const routes = [
     component: () => import('@/views/karst-evolution/index.vue'),
   },
   {
+    path: '/river-landforms',
+    name: 'river-landforms',
+    meta: { title: '河流地貌的形成与演变', tags: ['第七批', '重构'] },
+    component: () => import('@/views/river-landforms/index.vue'),
+  },
+  {
     path: '/urban-land-rent',
     name: 'urban-land-rent',
     meta: { title: '城市地租递减与土地利用分布', tags: ['第七批'] },
@@ -661,6 +597,133 @@ export const routes = [
     name: 'seawater-salinity',
     meta: { title: '海水盐度的影响因素', tags: ['第七批'] },
     component: () => import('@/views/seawater-salinity/index.vue'),
+  },
+  // 第八批按制作顺序放在目录末尾，重构课件沿用原路径。
+  {
+    path: '/volcano',
+    name: 'volcano',
+    meta: {
+      title: '火山地貌的形成与演变',
+      tags: ['第八批', '重构'],
+    },
+    component: () =>
+      import('@/views/volcano/index.vue'),
+  },
+  {
+    path: '/fold-fault',
+    name: 'fold-fault',
+    meta: {
+      title: '构造地貌——褶皱与断层',
+      tags: ['第八批', '重构'],
+    },
+    component: () =>
+      import('@/views/fold-fault/index.vue'),
+  },
+  {
+    path: '/atmosphere-vertical-layers',
+    name: 'atmosphere-vertical-layers',
+    meta: {
+      title: '大气垂直分层',
+      tags: ['第八批', '重构'],
+    },
+    component: () =>
+      import('@/views/atmosphere-vertical-layers/index.vue'),
+  },
+  {
+    path: '/rock-cycle',
+    name: 'rock-cycle',
+    meta: { title: '岩石圈的物质循环', tags: ['第八批'] },
+    component: () => import('@/views/rock-cycle/index.vue'),
+  },
+  {
+    path: '/coastal-engineering',
+    name: 'coastal-engineering',
+    meta: { title: '海岸工程与岸线变化', tags: ['第八批'] },
+    component: () => import('@/views/coastal-engineering/index.vue'),
+  },
+  {
+    path: '/mountain-zonation',
+    name: 'mountain-zonation',
+    meta: { title: '山地垂直自然带', tags: ['第八批'] },
+    component: () => import('@/views/mountain-zonation/index.vue'),
+  },
+  {
+    path: '/dujiangyan',
+    name: 'dujiangyan',
+    meta: { title: '都江堰水利工程', tags: ['第八批'] },
+    component: () => import('@/views/dujiangyan/index.vue'),
+  },
+  {
+    path: '/karez',
+    name: 'karez',
+    meta: { title: '坎儿井水利工程', tags: ['第八批'] },
+    component: () => import('@/views/karez/index.vue'),
+  },
+  {
+    path: '/three-gorges',
+    name: 'three-gorges',
+    meta: { title: '长江三峡工程', tags: ['第八批'] },
+    component: () => import('@/views/three-gorges/index.vue'),
+  },
+  {
+    path: '/river-recharge',
+    name: 'river-recharge',
+    meta: { title: '河流补给与流量的季节变化', tags: ['第八批'] },
+    component: () => import('@/views/river-recharge/index.vue'),
+  },
+  {
+    path: '/south-north-water',
+    name: 'south-north-water',
+    meta: { title: '南水北调工程', tags: ['第八批'] },
+    component: () => import('@/views/south-north-water/index.vue'),
+  },
+  {
+    path: '/river-ice-jam',
+    name: 'river-ice-jam',
+    meta: { title: '河流凌汛的形成与防治', tags: ['第八批'] },
+    component: () => import('@/views/river-ice-jam/index.vue'),
+  },
+  {
+    path: '/yangtze-salt-tide',
+    name: 'yangtze-salt-tide',
+    meta: { title: '长江口咸潮入侵与上海供水', tags: ['第八批'] },
+    component: () => import('@/views/yangtze-salt-tide/index.vue'),
+  },
+  {
+    path: '/qiantang-bore',
+    name: 'qiantang-bore',
+    meta: { title: '钱塘江涌潮的形成与传播', tags: ['第八批'] },
+    component: () => import('@/views/qiantang-bore/index.vue'),
+  },
+  {
+    path: '/water-recycle',
+    name: 'water-recycle',
+    meta: { title: '水循环', tags: ['第八批', '重构'] },
+    component: () => import('@/views/water-recycle/index.vue'),
+  },
+  {
+    path: '/sponge-city',
+    name: 'sponge-city',
+    meta: { title: '海绵城市', tags: ['第八批', '重构'] },
+    component: () => import('@/views/sponge-city/index.vue'),
+  },
+  {
+    path: '/ocean-currents',
+    name: 'ocean-currents',
+    meta: { title: '洋流的形成与全球分布', tags: ['第八批'] },
+    component: () => import('@/views/ocean-currents/index.vue'),
+  },
+  {
+    path: '/ocean-impacts',
+    name: 'ocean-impacts',
+    meta: { title: '洋流对地理环境和人类活动的影响', tags: ['第八批'] },
+    component: () => import('@/views/ocean-impacts/index.vue'),
+  },
+  {
+    path: '/frontal-system',
+    name: 'frontal-system',
+    meta: { title: '锋面系统与气旋', tags: ['第八批', '重构'] },
+    component: () => import('@/views/frontal-system/index.vue'),
   },
 ]
 

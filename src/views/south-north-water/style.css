@@ -1,0 +1,8 @@
+.sn-lab .ws-mark span.active{background:#0f546c;border-color:#ffdc89;color:#fff3bf}
+.sn-lab .sn-lines{margin-top:10px}
+.sn-lab .sn-profile{width:100%;display:block;margin:3px 0 7px}
+.sn-lab .ws-body input[type=range]{accent-color:var(--blue);width:100%;touch-action:none}
+.sn-lab .sn-balance{display:flex;margin:7px 0 4px;height:12px;background:#ebb385;border-radius:5px;overflow:hidden}
+.sn-lab .sn-balance i:first-child{background:#27648d}
+.sn-lab .sn-balance i+i{background:#6ebdb6}
+.sn-lab .ws-body .ws-station{min-height:34px}
